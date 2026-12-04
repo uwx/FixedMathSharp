@@ -316,8 +316,8 @@ public partial struct Fixed4x4
         if (halfAngle == Fixed64.Zero || halfAngle == Fixed64.HalfPi)
             throw new ArgumentOutOfRangeException(nameof(fieldOfView), "The rounded half angle must be greater than zero and less than PI/2.");
 
-        Fixed64 sine = FixedMath.Sin(halfAngle);
-        Fixed64 cosine = FixedMath.Sin(Fixed64.HalfPi - halfAngle);
+        Fixed64 sine = FixedMath.SinPrecise(halfAngle);
+        Fixed64 cosine = FixedMath.SinPrecise(Fixed64.HalfPi - halfAngle);
         Fixed64 yScale = cosine / sine;
         // sin(halfAngle) * aspect has at most 95 raw bits at Q64.64 scale.
         Signed192 horizontalDenominator = Signed192.NarrowValue(

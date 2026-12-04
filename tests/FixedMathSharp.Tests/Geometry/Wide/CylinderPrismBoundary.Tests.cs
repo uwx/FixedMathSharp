@@ -35,7 +35,7 @@ public class CylinderPrismBoundaryTests
         Fixed64 expectedDepth = FixedMath.Sqrt((Fixed64)3) / (Fixed64)4 - Fixed64.Quarter;
         Assert.True(FixedMath.Abs(contact.Depth - expectedDepth) <= Fixed64.FromRaw(2));
         Assert.True(FixedMath.Abs(exit.Z + expectedDepth) <= Fixed64.FromRaw(2));
-        Assert.Equal(Vector3d.Backward, contact.Normal);
+        Assert.Equal((-Vector3d.UnitZ), contact.Normal);
         Assert.False(contact.DepthIsClamped);
     }
 
@@ -64,7 +64,7 @@ public class CylinderPrismBoundaryTests
         Assert.Equal(source.X, exit.X); Assert.Equal(source.Y, exit.Y);
         Assert.True(FixedMath.Abs(contact.Depth - expectedDepth) <= Fixed64.FromRaw(8));
         Assert.True(FixedMath.Abs(exit.Z + expectedDepth) <= Fixed64.FromRaw(8));
-        Assert.Equal(Vector3d.Backward, contact.Normal);
+        Assert.Equal((-Vector3d.UnitZ), contact.Normal);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class CylinderPrismBoundaryTests
         Assert.True(FixedMath.Abs(source.Y - expectedY) <= Fixed64.FromRaw(12));
         Assert.True(FixedMath.Abs(contact.Depth - expectedDepth) <= Fixed64.FromRaw(12));
         Assert.True(FixedMath.Abs(exit.Z + expectedDepth) <= Fixed64.FromRaw(12));
-        Assert.Equal(Vector3d.Backward, contact.Normal); Assert.False(contact.DepthIsClamped);
+        Assert.Equal((-Vector3d.UnitZ), contact.Normal); Assert.False(contact.DepthIsClamped);
     }
 
     [Theory]

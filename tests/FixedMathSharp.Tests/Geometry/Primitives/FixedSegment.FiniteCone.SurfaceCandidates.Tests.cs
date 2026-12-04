@@ -285,7 +285,7 @@ public sealed class FixedSegmentFiniteConeSurfaceCandidatesTests
     public void SurfaceCandidates_SideStationaryEndpoint_PreservesFiniteEndpointProvenance(bool reverse)
     {
         var p = new Vector3d(Fixed64.Half, Fixed64.FromFraction(-1, 4), Fixed64.Zero);
-        var other = p - Vector3d.Forward;
+        var other = p - Vector3d.UnitZ;
         var segment = reverse ? new FixedSegment(p, other) : new FixedSegment(other, p);
         Span<SegmentConeSurfaceCandidate> storage = stackalloc SegmentConeSurfaceCandidate[SegmentConeSurfaceCandidates.MaximumCandidates];
         var selection = new ConeSurfaceSelection(storage);
@@ -435,7 +435,7 @@ public sealed class FixedSegmentFiniteConeSurfaceCandidatesTests
             Assert.True(lower.FirstAnchor.TryGetPoint(out Vector3d p));
             Assert.Equal(new Vector3d(Fixed64.FromFraction(-5, 4), -Fixed64.Half, Fixed64.Zero), p);
 
-            Assert.Empty(FamilyContacts(candidate, NormalRayHalfspaces(Covector(Vector3d.Forward))));
+            Assert.Empty(FamilyContacts(candidate, NormalRayHalfspaces(Covector(Vector3d.UnitZ))));
 
         }
         Assert.True(found);
@@ -646,7 +646,7 @@ public sealed class FixedSegmentFiniteConeSurfaceCandidatesTests
             FixedContactAnchors contact = FamilyContacts(candidate, NormalRayHalfspaces(normal))[0];
             Assert.True(contact.FirstAnchor.TryGetPoint(out Vector3d p));
             Assert.Equal(Vector3d.Zero, p);
-            Assert.Equal(Vector3d.Forward, contact.Normal);
+            Assert.Equal(Vector3d.UnitZ, contact.Normal);
 
             Assert.Empty(FamilyContacts(candidate, NormalRayHalfspaces(Covector(1, 0, 0))));
 
@@ -1347,7 +1347,7 @@ public sealed class FixedSegmentFiniteConeSurfaceCandidatesTests
     public void SurfaceCandidates_RigidFrameAndLargeTranslation_PreserveLocalCertificates()
     {
         FixedSegment segment = ExampleSegment(2);
-        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver6);
+        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver6);
         var origin = new Vector3d(Fixed64.MaxValue - (Fixed64)16, Fixed64.MinValue + (Fixed64)16, Fixed64.MaxValue - (Fixed64)32);
         Span<SegmentConeSurfaceCandidate> localStorage = stackalloc SegmentConeSurfaceCandidate[SegmentConeSurfaceCandidates.MaximumCandidates];
         Span<SegmentConeSurfaceCandidate> movedStorage = stackalloc SegmentConeSurfaceCandidate[SegmentConeSurfaceCandidates.MaximumCandidates];

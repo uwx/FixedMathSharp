@@ -43,7 +43,7 @@ public sealed class FixedConvex2dAnchorProjectionTests
         // Exact source X = cos(angle)*(radius + 0.5 raw) + translation.
         // BigInteger is a test oracle only; runtime retains fixed-width ratios.
         BigInteger denominator = BigInteger.One << 33;
-        BigInteger numerator = (BigInteger)FixedMath.Cos(angle).rawValue * ((BigInteger.One << 32) + 1)
+        BigInteger numerator = (BigInteger)FixedMath.CosPrecise(angle).rawValue * ((BigInteger.One << 32) + 1)
             + (BigInteger)Fixed64.Quarter.rawValue * denominator;
         BigInteger expected = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
         int half = (remainder * 2).CompareTo(denominator);

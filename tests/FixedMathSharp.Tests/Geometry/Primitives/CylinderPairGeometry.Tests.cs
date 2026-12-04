@@ -43,7 +43,7 @@ public sealed class CylinderPairGeometryTests
         Vector3d axis = new(Fixed64.FromFraction(3, 5), Fixed64.FromFraction(4, 5), Fixed64.Zero);
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity, axis,
             Signed192.Raw(Fixed64.FromRaw(1)), Fixed64.FromRaw(1), Vector3d.Zero,
-            FixedQuaternion.Identity, Vector3d.Forward, Signed192.Raw(Fixed64.FromRaw(1)), Fixed64.FromRaw(1));
+            FixedQuaternion.Identity, Vector3d.UnitZ, Signed192.Raw(Fixed64.FromRaw(1)), Fixed64.FromRaw(1));
         BigInteger q = BigInteger.One << 32;
         Assert.True(axis.IsNormalized());
         Assert.Equal(2 * q, Integer(geometry.RawScale));
@@ -93,7 +93,7 @@ public sealed class CylinderPairGeometryTests
     public void Prepare_PreservesOppositeLimitCenterDifferencesAndHalfRawAxes()
     {
         var geometry = new CylinderPairGeometry(new Vector3d(Fixed64.MinValue, Fixed64.Zero, Fixed64.Zero),
-            FixedQuaternion.Identity, Vector3d.Forward, Signed192.Raw(Fixed64.FromRaw(1)), Fixed64.FromRaw(1),
+            FixedQuaternion.Identity, Vector3d.UnitZ, Signed192.Raw(Fixed64.FromRaw(1)), Fixed64.FromRaw(1),
             new Vector3d(Fixed64.MaxValue, Fixed64.Zero, Fixed64.Zero), FixedQuaternion.Identity, Vector3d.Up,
             Signed192.Raw(Fixed64.FromRaw(1)), Fixed64.FromRaw(1));
         Assert.Equal((BigInteger)2, Integer(geometry.RawScale));

@@ -74,20 +74,20 @@ public sealed class CenteredCylinderPairParallelTests
         Assert.True(16 * ((BigInteger)(q - 1) * (q - 1) + 1) > 9 * (BigInteger)q * q);
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
             Vector3d.Zero, FixedQuaternion.Identity, axis, (Fixed64)4, Fixed64.One,
-            Vector3d.Forward, FixedQuaternion.Identity, axis, (Fixed64)4, Fixed64.One,
+            Vector3d.UnitZ, FixedQuaternion.Identity, axis, (Fixed64)4, Fixed64.One,
             out FixedContactAnchors forward));
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
-            Vector3d.Forward, FixedQuaternion.Identity, axis, (Fixed64)4, Fixed64.One,
+            Vector3d.UnitZ, FixedQuaternion.Identity, axis, (Fixed64)4, Fixed64.One,
             Vector3d.Zero, FixedQuaternion.Identity, axis, (Fixed64)4, Fixed64.One,
             out FixedContactAnchors reverse));
         Assert.Equal(Fixed64.One, forward.Depth);
         Assert.Equal(forward.Depth, reverse.Depth);
         Assert.False(forward.DepthIsClamped);
         Assert.False(reverse.DepthIsClamped);
-        Assert.Equal(Vector3d.Forward, forward.Normal);
+        Assert.Equal(Vector3d.UnitZ, forward.Normal);
         Assert.Equal(-forward.Normal, reverse.Normal);
         Assert.Equal(Vector3d.Zero, forward.FirstAnchor.Origin);
-        Assert.Equal(Vector3d.Forward, forward.SecondAnchor.Origin);
+        Assert.Equal(Vector3d.UnitZ, forward.SecondAnchor.Origin);
         Assert.Equal(forward.SecondAnchor.Origin, reverse.FirstAnchor.Origin);
         Assert.Equal(forward.FirstAnchor.Origin, reverse.SecondAnchor.Origin);
     }

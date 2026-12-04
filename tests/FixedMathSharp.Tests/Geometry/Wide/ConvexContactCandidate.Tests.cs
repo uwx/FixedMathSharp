@@ -105,7 +105,7 @@ public sealed class ConvexContactCandidateTests
         Assert.True(box.TryGetCenteredCylinderContact(Vector3d.Zero, rotation, Vector3d.Up,
             Fixed64.FromRaw(2 * radiusRaw), radius, out FixedContactAnchors contact));
         Assert.Equal(Fixed64.FromRaw(2 * radiusRaw), contact.Depth);
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.False(contact.DepthIsClamped);
     }
 
@@ -201,7 +201,7 @@ public sealed class ConvexContactCandidateTests
     {
         var geometry = new BoxCylinderGeometry(Vector3d.Zero, FixedQuaternion.Identity,
             new Vector3d(2, 1, 3), new Vector3d(0, centerY, 0),
-            FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4),
+            FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4),
             Vector3d.Up, Fixed64.Two, (Fixed64)radius);
         ulong[] values = new ulong[ConvexContactCandidate.Slots * ConvexContactCandidate.Words];
         int[] signs = new int[ConvexContactCandidate.Slots];

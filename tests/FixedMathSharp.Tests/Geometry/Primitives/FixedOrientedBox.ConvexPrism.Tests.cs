@@ -180,7 +180,7 @@ public sealed class FixedOrientedBoxConvexPrismTests
             cyclicZ,
             (Fixed64)4,
             out FixedContactAnchors cyclicZContact));
-        Assert.Equal(Vector3d.Forward, baselineZ.Normal);
+        Assert.Equal(Vector3d.UnitZ, baselineZ.Normal);
         Assert.Equal(baselineZ.Normal, reversedZContact.Normal);
         Assert.Equal(baselineZ.Normal, cyclicZContact.Normal);
         Assert.Equal(baselineZ.FirstAnchor, reversedZContact.FirstAnchor);
@@ -225,7 +225,7 @@ public sealed class FixedOrientedBoxConvexPrismTests
         var crossSeparated = new FixedOrientedBox(
             new Vector3d(Fixed64.Zero, Fixed64.Zero, (Fixed64)3),
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.PiOver4),
             Vector3d.One * Fixed64.FromFraction(1, 4));
 

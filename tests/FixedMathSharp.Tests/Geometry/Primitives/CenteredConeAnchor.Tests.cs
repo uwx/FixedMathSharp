@@ -10,7 +10,7 @@ public sealed class CenteredConeAnchorTests
     public void SupportAnchor_PreservesRigidFrameCancellationAtScalarFaces()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.HalfPi / Fixed64.Two);
         Vector3d direction = rotation.Rotate(
             new Vector3d(Fixed64.One, -Fixed64.One, Fixed64.Zero));

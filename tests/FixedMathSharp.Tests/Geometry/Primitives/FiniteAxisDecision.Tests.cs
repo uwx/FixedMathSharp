@@ -407,11 +407,11 @@ public sealed partial class FiniteAxisIntersectionTests
             Vector3d.Up,
             Fixed64.Two,
             Fixed64.One,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             out FixedContactAnchors contact));
-        Assert.Equal(Vector3d.Forward, contact.Normal);
-        Assert.Equal(Vector3d.Forward, contact.FirstAnchor.LocalDisplacement);
-        Assert.Equal(Vector3d.Backward, contact.SecondAnchor.LocalDisplacement);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.FirstAnchor.LocalDisplacement);
+        Assert.Equal((-Vector3d.UnitZ), contact.SecondAnchor.LocalDisplacement);
         Assert.Equal(Fixed64.Two, contact.Depth);
     }
 
@@ -502,7 +502,7 @@ public sealed partial class FiniteAxisIntersectionTests
             Vector3d.Up,
             Fixed64.Zero,
             Fixed64.One,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             out FixedContactAnchors contact));
         Assert.Equal(Vector3d.Right, contact.Normal);
         Assert.Equal(Fixed64.One, contact.Depth);

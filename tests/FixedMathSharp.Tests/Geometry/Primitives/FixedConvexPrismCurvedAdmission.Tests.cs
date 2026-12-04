@@ -221,7 +221,7 @@ public sealed class FixedConvexPrismCurvedAdmissionTests
             new(-Fixed64.Half, -Fixed64.Quarter), new(Fixed64.Half, -Fixed64.Quarter),
             new(Fixed64.Half, Fixed64.Quarter), new(-Fixed64.Half, Fixed64.Quarter)
         };
-        Vector3d center = origin + Vector3d.Forward * (Fixed64.Half + Fixed64.FromRaw(gapRaw));
+        Vector3d center = origin + Vector3d.UnitZ * (Fixed64.Half + Fixed64.FromRaw(gapRaw));
         // Quarter-turn yaw makes the footprint's world-Z range [-1/2,1/2].
         // The zero-radius segment has constant Z regardless of its rounded XY
         // axis length, and its center is a shared point exactly through this face.
@@ -274,7 +274,7 @@ public sealed class FixedConvexPrismCurvedAdmissionTests
         // The Z axis lies in the prism's upper plane Y=1, with its center
         // outside X in [-1,1]. The cylinder shares (1,1,0), and the cone's
         // base disk shares (1,1,-1). X=1 separates the interiors exactly.
-        Assert.True(TryContact(cone, new Vector3d(2, 1, 0), Vector3d.Forward, Fixed64.One,
+        Assert.True(TryContact(cone, new Vector3d(2, 1, 0), Vector3d.UnitZ, Fixed64.One,
             Vector3d.Zero, Fixed64.Zero, Square, Fixed64.One, out FixedContactAnchors contact));
         Assert.Equal(Fixed64.Zero, contact.Depth);
         Assert.False(contact.DepthIsClamped);

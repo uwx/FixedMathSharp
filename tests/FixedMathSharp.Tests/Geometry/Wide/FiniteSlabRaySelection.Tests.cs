@@ -297,7 +297,7 @@ public class FiniteSlabRaySelectionTests
     public void FreeHeightSupport_ShouldClipAgainstTheFiniteTriangleBeforeEitherCap(int orientation)
     {
         FixedTriangle triangle = new(new Vector3d(Fixed64.Zero, -Fixed64.Half, -Fixed64.One),
-            new(Fixed64.Zero, Fixed64.Half, -Fixed64.One), Vector3d.Forward);
+            new(Fixed64.Zero, Fixed64.Half, -Fixed64.One), Vector3d.UnitZ);
         FiniteSlabRayFrame frame = new(triangle, Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Zero, FixedQuaternion.Identity, Fixed64.Zero, Fixed64.One, Fixed64.One);
         var sources = new System.Collections.Generic.HashSet<Vector3d>();
@@ -335,7 +335,7 @@ public class FiniteSlabRaySelectionTests
         bool affine, bool rotated, bool reversed)
     {
         Vector3d center = new(20, 3, -5);
-        FixedQuaternion rotation = rotated ? FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4)
+        FixedQuaternion rotation = rotated ? FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4)
             : FixedQuaternion.Identity;
         Vector3d scale = affine ? new(2, 3, 4) : Vector3d.One;
         Span<Vector2d> offsets = stackalloc Vector2d[3];

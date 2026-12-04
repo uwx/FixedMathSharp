@@ -64,4 +64,36 @@ internal static class FixedMathTestHelper
                 ? $"Value {value} is not within the range [{min}, {max}]."
                 : message);
     }
+
+    /// <summary>
+    /// Asserts that every component of <paramref name="actual"/> is within <paramref name="rawTolerance"/> raw units of <paramref name="expected"/>.
+    /// </summary>
+    /// <remarks>Use for values produced through trigonometric rotation factories, whose last raw bits depend on the π constant.</remarks>
+    public static void AssertVectorWithinRaw(Vector3d expected, Vector3d actual, long rawTolerance)
+    {
+        AssertRawWithin(expected.X, actual.X, rawTolerance, "X", expected, actual);
+        AssertRawWithin(expected.Y, actual.Y, rawTolerance, "Y", expected, actual);
+        AssertRawWithin(expected.Z, actual.Z, rawTolerance, "Z", expected, actual);
+    }
+
+    /// <inheritdoc cref="AssertVectorWithinRaw(Vector3d, Vector3d, long)"/>
+    public static void AssertVectorWithinRaw(Vector2d expected, Vector2d actual, long rawTolerance)
+    {
+        AssertRawWithin(expected.X, actual.X, rawTolerance, "X", expected, actual);
+        AssertRawWithin(expected.Y, actual.Y, rawTolerance, "Y", expected, actual);
+    }
+
+    /// <summary>Asserts that two scalars are within <paramref name="rawTolerance"/> raw units of each other.</summary>
+    public static void AssertWithinRaw(Fixed64 expected, Fixed64 actual, long rawTolerance)
+    {
+        AssertRawWithin(expected, actual, rawTolerance, "value", expected, actual);
+    }
+
+    private static void AssertRawWithin(Fixed64 expected, Fixed64 actual, long rawTolerance, string component, object expectedValue, object actualValue)
+    {
+        long difference = Math.Abs(unchecked(expected.rawValue - actual.rawValue));
+        Assert.True(
+            difference <= rawTolerance,
+            $"{component} differs by {difference} raw (tolerance {rawTolerance}). Expected {expectedValue}, actual {actualValue}.");
+    }
 }

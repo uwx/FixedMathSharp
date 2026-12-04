@@ -386,9 +386,9 @@ public sealed class FixedOrientedBoxTests
             Vector3d.Zero,
             FixedQuaternion.Identity,
             new Vector3d(5, 4, 3));
-        Assert.Equal(Vector3d.Forward, zNearest.GetNearestFaceNormal(Vector3d.Zero));
+        Assert.Equal(Vector3d.UnitZ, zNearest.GetNearestFaceNormal(Vector3d.Zero));
         Assert.Equal(
-            -Vector3d.Forward,
+            -Vector3d.UnitZ,
             zNearest.GetNearestFaceNormal(new Vector3d(0, 0, -1)));
 
         var outside = new FixedOrientedBox(
@@ -403,10 +403,10 @@ public sealed class FixedOrientedBoxTests
         Assert.Equal(Vector3d.Up, outside.GetNearestFaceNormal(new Vector3d(0, 100, 0)));
         Assert.Equal(-Vector3d.Up, outside.GetNearestFaceNormal(new Vector3d(0, -100, 0)));
         Assert.Equal(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             outside.GetNearestFaceNormal(new Vector3d(0, 0, 100)));
         Assert.Equal(
-            -Vector3d.Forward,
+            -Vector3d.UnitZ,
             outside.GetNearestFaceNormal(new Vector3d(0, 0, -100)));
 
         FixedQuaternion orientation = FixedQuaternion.FromEulerAnglesInDegrees(
@@ -491,7 +491,7 @@ public sealed class FixedOrientedBoxTests
             Vector3d.Up);
         AssertMaterializationFailure(
             new Vector3d(Fixed64.Zero, Fixed64.Zero, Fixed64.MaxValue),
-            Vector3d.Forward);
+            Vector3d.UnitZ);
         Assert.False(new FixedOrientedBox(
             new Vector3d(Fixed64.MaxValue, Fixed64.Zero, Fixed64.Zero),
             halfEven.Orientation,

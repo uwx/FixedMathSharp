@@ -456,7 +456,7 @@ public class FixedQuaternionTests
         {
             0 => FixedQuaternion.FromAxisAngle(Vector3d.Right, Fixed64.Pi),
             1 => FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.Pi),
-            _ => FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.Pi),
+            _ => FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.Pi),
         };
 
         FixedQuaternion result = FixedQuaternion.FromMatrix(expected.ToMatrix3x3());
@@ -479,15 +479,15 @@ public class FixedQuaternionTests
     [Fact]
     public void FixedQuaternion_FromDirection_ForwardReturnsIdentity()
     {
-        Assert.Equal(FixedQuaternion.Identity, FixedQuaternion.FromDirection(Vector3d.Forward));
+        Assert.Equal(FixedQuaternion.Identity, FixedQuaternion.FromDirection(Vector3d.UnitZ));
         Assert.Equal(FixedQuaternion.Identity, FixedQuaternion.FromDirection(Vector3d.Zero));
     }
 
     [Fact]
     public void FixedQuaternion_CanonicalForwardDirection_ReturnsIdentityRotation()
     {
-        AssertRepresentsSameRotation(FixedQuaternion.FromDirection(Vector3d.Forward), FixedQuaternion.Identity);
-        AssertRepresentsSameRotation(FixedQuaternion.LookRotation(Vector3d.Forward), FixedQuaternion.Identity);
+        AssertRepresentsSameRotation(FixedQuaternion.FromDirection(Vector3d.UnitZ), FixedQuaternion.Identity);
+        AssertRepresentsSameRotation(FixedQuaternion.LookRotation(Vector3d.UnitZ), FixedQuaternion.Identity);
     }
 
     [Fact]
@@ -513,13 +513,13 @@ public class FixedQuaternionTests
     [Fact]
     public void FixedQuaternion_FromDirection_BackwardRotatesForwardToBackward()
     {
-        FixedQuaternion result = FixedQuaternion.FromDirection(Vector3d.Backward);
+        FixedQuaternion result = FixedQuaternion.FromDirection((-Vector3d.UnitZ));
 
-        Vector3d rotatedForward = result.Rotate(Vector3d.Forward);
+        Vector3d rotatedForward = result.Rotate(Vector3d.UnitZ);
 
         Assert.True(
-            rotatedForward.FuzzyEqual(Vector3d.Backward, Fixed64.FromDouble(0.0001)),
-            $"FromDirection returned {result}, which rotated forward to {rotatedForward} instead of {Vector3d.Backward}.");
+            rotatedForward.FuzzyEqual((-Vector3d.UnitZ), Fixed64.FromDouble(0.0001)),
+            $"FromDirection returned {result}, which rotated forward to {rotatedForward} instead of {(-Vector3d.UnitZ)}.");
     }
 
     [Fact]
@@ -529,7 +529,7 @@ public class FixedQuaternionTests
 
         FixedQuaternion result = FixedQuaternion.FromDirection(direction);
 
-        Vector3d rotatedForward = result.Rotate(Vector3d.Forward);
+        Vector3d rotatedForward = result.Rotate(Vector3d.UnitZ);
         Assert.True(
             rotatedForward.FuzzyEqual(direction, Fixed64.FromDouble(0.0001)),
             $"FromDirection returned {result}, which rotated forward to {rotatedForward} instead of {direction}.");
@@ -542,7 +542,7 @@ public class FixedQuaternionTests
 
         FixedQuaternion result = FixedQuaternion.FromDirection(direction);
 
-        Vector3d rotatedForward = result.Rotate(Vector3d.Forward);
+        Vector3d rotatedForward = result.Rotate(Vector3d.UnitZ);
         Assert.True(
             rotatedForward.FuzzyEqual(direction, Fixed64.FromDouble(0.0002)),
             $"FromDirection returned {result}, which rotated forward to {rotatedForward} instead of {direction}.");
@@ -555,21 +555,21 @@ public class FixedQuaternionTests
         var angle = Fixed64.HalfPi;  // 90 degrees
 
         var result = FixedQuaternion.FromAxisAngle(axis, angle);
-        var expected = new FixedQuaternion(Fixed64.Zero, FixedMath.Sin(Fixed64.PiOver4), Fixed64.Zero, FixedMath.Cos(Fixed64.PiOver4));
+        var expected = new FixedQuaternion(Fixed64.Zero, FixedMath.SinPrecise(Fixed64.PiOver4), Fixed64.Zero, FixedMath.CosPrecise(Fixed64.PiOver4));
 
         Assert.True(result.FuzzyEqual(expected), $"FromAxisAngle returned {result}, expected {expected}.");
 
-        axis = Vector3d.Forward;
+        axis = Vector3d.UnitZ;
 
         result = FixedQuaternion.FromAxisAngle(axis, angle);
-        expected = new FixedQuaternion(Fixed64.Zero, Fixed64.Zero, FixedMath.Sin(Fixed64.PiOver4), FixedMath.Cos(Fixed64.PiOver4));
+        expected = new FixedQuaternion(Fixed64.Zero, Fixed64.Zero, FixedMath.SinPrecise(Fixed64.PiOver4), FixedMath.CosPrecise(Fixed64.PiOver4));
 
         Assert.True(result.FuzzyEqual(expected), $"FromAxisAngle returned {result}, expected {expected}.");
 
         axis = Vector3d.Right;
 
         result = FixedQuaternion.FromAxisAngle(axis, angle);
-        expected = new FixedQuaternion(FixedMath.Sin(Fixed64.PiOver4), Fixed64.Zero, Fixed64.Zero, FixedMath.Cos(Fixed64.PiOver4));
+        expected = new FixedQuaternion(FixedMath.SinPrecise(Fixed64.PiOver4), Fixed64.Zero, Fixed64.Zero, FixedMath.CosPrecise(Fixed64.PiOver4));
 
         Assert.True(result.FuzzyEqual(expected), $"FromAxisAngle returned {result}, expected {expected}.");
 
@@ -652,8 +652,8 @@ public class FixedQuaternionTests
     public void FixedQuaternion_ForwardDirections_ReturnCanonicalForwardForIdentity()
     {
         var quaternion = FixedQuaternion.Identity;
-        Assert.Equal(Vector3d.Forward, quaternion.GetForwardDirection());
-        Assert.Equal(Vector3d.Forward, quaternion.GetWorldForwardInLocalFrame());
+        Assert.Equal(Vector3d.UnitZ, quaternion.GetForwardDirection());
+        Assert.Equal(Vector3d.UnitZ, quaternion.GetWorldForwardInLocalFrame());
     }
 
     [Fact]
@@ -938,7 +938,7 @@ public class FixedQuaternionTests
         Assert.Equal(Vector3d.Zero, zero);
 
         FixedQuaternion diagonal = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.PiOver4);
         Assert.False(diagonal.TryRotate(
             new Vector3d(Fixed64.MaxValue, Fixed64.MaxValue, Fixed64.Zero),
@@ -956,7 +956,7 @@ public class FixedQuaternionTests
         Assert.True(admittedRotation.IsNormalized());
         Assert.False(new Vector3d(admittedComponent + Fixed64.MinIncrement, Fixed64.Zero, Fixed64.Zero).IsNormalized());
 
-        Vector3d[] directions = { Vector3d.Zero, admittedAxis, -admittedAxis, Vector3d.Up, Vector3d.Forward };
+        Vector3d[] directions = { Vector3d.Zero, admittedAxis, -admittedAxis, Vector3d.Up, Vector3d.UnitZ };
         Fixed64[] scalarRotations =
         {
             Fixed64.MinIncrement, -Fixed64.MinIncrement,
@@ -1247,8 +1247,8 @@ public class FixedQuaternionTests
     public void FixedQuaternion_Rotated_WorksCorrectly()
     {
         var quaternion = FixedQuaternion.Identity;
-        var sin = FixedMath.Sin(Fixed64.PiOver4);  // 45° rotation
-        var cos = FixedMath.Cos(Fixed64.PiOver4);
+        var sin = FixedMath.SinPrecise(Fixed64.PiOver4);  // 45° rotation
+        var cos = FixedMath.CosPrecise(Fixed64.PiOver4);
 
         var result = quaternion.Rotated(sin, cos);
         var expected = FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.PiOver4);
@@ -1260,8 +1260,8 @@ public class FixedQuaternionTests
     public void FixedQuaternion_Rotated_UsesCustomAxis()
     {
         var quaternion = FixedQuaternion.Identity;
-        var sin = FixedMath.Sin(Fixed64.PiOver4);
-        var cos = FixedMath.Cos(Fixed64.PiOver4);
+        var sin = FixedMath.SinPrecise(Fixed64.PiOver4);
+        var cos = FixedMath.CosPrecise(Fixed64.PiOver4);
 
         var result = quaternion.Rotated(sin, cos, Vector3d.Right);
 
@@ -1476,8 +1476,8 @@ public class FixedQuaternionTests
     public void FixedQuanternion_NetSerialization_RoundTripMaintainsData()
     {
         var quaternion = FixedQuaternion.Identity;
-        var sin = FixedMath.Sin(Fixed64.PiOver4);  // 45° rotation
-        var cos = FixedMath.Cos(Fixed64.PiOver4);
+        var sin = FixedMath.SinPrecise(Fixed64.PiOver4);  // 45° rotation
+        var cos = FixedMath.CosPrecise(Fixed64.PiOver4);
 
         var originalRotation = quaternion.Rotated(sin, cos);
 
@@ -1498,8 +1498,8 @@ public class FixedQuaternionTests
     public void FixedQuanternion_MemoryPackSerialization_RoundTripMaintainsData()
     {
         var quaternion = FixedQuaternion.Identity;
-        var sin = FixedMath.Sin(Fixed64.PiOver4);  // 45° rotation
-        var cos = FixedMath.Cos(Fixed64.PiOver4);
+        var sin = FixedMath.SinPrecise(Fixed64.PiOver4);  // 45° rotation
+        var cos = FixedMath.CosPrecise(Fixed64.PiOver4);
 
         FixedQuaternion originalValue = quaternion.Rotated(sin, cos);
 

@@ -61,7 +61,7 @@ public class ZeroCoreContactBenchmarks
             default: throw new InvalidOperationException("Unknown contact geometry.");
         }
         _center3d = new Vector3d(_center.X, _center.Y, Fixed64.Zero);
-        _rotation3d = FixedQuaternion.FromAxisAngle(Vector3d.Forward, _rotation);
+        _rotation3d = FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, _rotation);
         _inverseRotation3d = _rotation3d.Inverse();
         bool circle = Circle(out FixedContactAnchors2d circleContact);
         bool sphere = Sphere(out FixedContactAnchors sphereContact);

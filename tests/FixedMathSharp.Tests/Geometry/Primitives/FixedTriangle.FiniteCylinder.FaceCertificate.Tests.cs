@@ -150,11 +150,11 @@ public sealed partial class FixedTriangleFiniteCylinderTests
         Assert.True(triangle.TryGetCenteredFiniteCylinderContact(Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Zero, FixedQuaternion.Identity, height, radius, out FixedContactAnchors contact));
         Assert.Equal(Fixed64.One, contact.Depth);
-        Assert.Equal(vertical ? Vector3d.Down : Vector3d.Backward, contact.Normal);
+        Assert.Equal(vertical ? Vector3d.Down : (-Vector3d.UnitZ), contact.Normal);
         Assert.False(contact.DepthIsClamped);
         Assert.True(contact.FirstAnchor.TryGetPoint(out Vector3d first));
         Assert.True(contact.SecondAnchor.TryGetPoint(out Vector3d second));
         Assert.Equal(Vector3d.Zero, first);
-        Assert.Equal(vertical ? Vector3d.Up : Vector3d.Forward, second);
+        Assert.Equal(vertical ? Vector3d.Up : Vector3d.UnitZ, second);
     }
 }

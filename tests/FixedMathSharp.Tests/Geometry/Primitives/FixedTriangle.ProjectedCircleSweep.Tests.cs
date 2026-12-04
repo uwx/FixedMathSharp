@@ -371,7 +371,7 @@ public sealed class FixedTriangleProjectedCircleSweepTests
     [Fact]
     public void AuthoredTinyDistanceMapping_RetainsExactFiniteEdgeRootAndWitness()
     {
-        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.Forward);
+        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.UnitZ);
         var segment = new FixedSegment2d(new Vector2d(-1, -1), new Vector2d(2, 1));
 
         Assert.True(triangle.TryGetFiniteSlabProjectedCircleSweep(
@@ -767,7 +767,7 @@ public sealed class FixedTriangleProjectedCircleSweepTests
         var triangle = new FixedTriangle(
             Vector3d.Zero,
             Vector3d.Right,
-            Vector3d.Forward);
+            Vector3d.UnitZ);
 
         Assert.True(triangle.TryGetFiniteSlabProjectedCircleSweep(
             Vector3d.Zero,
@@ -941,7 +941,7 @@ public sealed class FixedTriangleProjectedCircleSweepTests
         var triangle = new FixedTriangle(
             Vector3d.Zero,
             Vector3d.Right,
-            Vector3d.Forward);
+            Vector3d.UnitZ);
         FixedQuaternion nonUnitRotation = new(
             Fixed64.Two,
             Fixed64.Zero,

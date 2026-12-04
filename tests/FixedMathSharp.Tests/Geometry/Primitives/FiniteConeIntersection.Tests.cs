@@ -492,7 +492,7 @@ public sealed partial class FiniteAxisIntersectionTests
             Fixed64.FromRaw(squaredOffsetRaw));
         var leaving = new FixedSegment(
             sectionStart,
-            sectionStart + (Vector3d.Forward * oneRaw));
+            sectionStart + (Vector3d.UnitZ * oneRaw));
 
         Assert.True(leaving.TryGetFiniteConeIntersectionDistanceInterval(
             Vector3d.Zero,
@@ -513,7 +513,7 @@ public sealed partial class FiniteAxisIntersectionTests
         const long k = 9_000_000_000_000_000_000L;
         Fixed64 oneRaw = Fixed64.FromRaw(1);
         Vector3d inside = new(Fixed64.FromRaw(q), oneRaw, Fixed64.FromRaw(k));
-        Vector3d outside = inside + (Vector3d.Forward * Fixed64.FromRaw(2));
+        Vector3d outside = inside + (Vector3d.UnitZ * Fixed64.FromRaw(2));
         var entering = new FixedSegment(outside, inside);
 
         Assert.True(entering.TryGetFiniteConeIntersectionDistanceInterval(

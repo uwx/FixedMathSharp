@@ -20,6 +20,9 @@ namespace FixedMathSharp;
 /// Struct copies share the keyframe array. Preserve ascending time order when editing it.
 /// </remarks>
 [Serializable]
+#if MESSAGEPACK_ENABLED
+[MessagePack.MessagePackObject]
+#endif
 [MemoryPackable]
 public partial struct FixedCurve : IEquatable<FixedCurve>
 {
@@ -42,6 +45,9 @@ public partial struct FixedCurve : IEquatable<FixedCurve>
     /// <param name="keyframes">The array of keyframes. The constructor sorts it in place by ascending time and retains it. Null selects an empty array.</param>
     /// <remarks>Use distinct times when the order of equal-time keys matters. The sort is unstable.</remarks>
     [JsonConstructor]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.SerializationConstructor]
+#endif
     [MemoryPackConstructor]
     public FixedCurve(FixedCurveMode mode, params FixedCurveKey[] keyframes)
     {
@@ -67,6 +73,9 @@ public partial struct FixedCurve : IEquatable<FixedCurve>
     /// </summary>
     /// <value>The interpolation rule between successive keys. Unrecognized values are evaluated as linear interpolation.</value>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(0)]
+#endif
     [MemoryPackOrder(0)]
     [MemoryPackAllowSerialize]
     public FixedCurveMode Mode { get; private set; }
@@ -76,6 +85,9 @@ public partial struct FixedCurve : IEquatable<FixedCurve>
     /// </summary>
     /// <value>The mutable array retained by the constructor, ordered by ascending time. The default struct exposes a null array.</value>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(1)]
+#endif
     [MemoryPackOrder(1)]
     public FixedCurveKey[] Keyframes { get; private set; }
 

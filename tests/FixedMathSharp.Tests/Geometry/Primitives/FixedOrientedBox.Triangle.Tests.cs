@@ -37,7 +37,7 @@ public sealed class FixedOrientedBoxTriangleTests
             FixedQuaternion.Identity,
             overlapping,
             out FixedContactAnchors contact));
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.Equal(Fixed64.Half, contact.Depth);
         Assert.False(contact.DepthIsClamped);
         Assert.Equal(triangleOrigin, contact.SecondAnchor.Origin);
@@ -177,7 +177,7 @@ public sealed class FixedOrientedBoxTriangleTests
             contacts,
             out FixedContactAnchors primary,
             out int count));
-        Assert.Equal(Vector3d.Forward, primary.Normal);
+        Assert.Equal(Vector3d.UnitZ, primary.Normal);
         Assert.Equal(3, count);
         for (int index = 0; index < count; index++)
         {
@@ -355,7 +355,7 @@ public sealed class FixedOrientedBoxTriangleTests
                 (Fixed64)(-11));
         FixedQuaternion triangleRotation =
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.PiOver4);
         Vector3d triangleOrigin = new(
             Fixed64.Zero,
@@ -466,7 +466,7 @@ public sealed class FixedOrientedBoxTriangleTests
             contacts,
             out FixedContactAnchors primary,
             out int count));
-        Assert.Equal(Vector3d.Forward, primary.Normal);
+        Assert.Equal(Vector3d.UnitZ, primary.Normal);
         Assert.Equal(0, count);
     }
 
@@ -571,7 +571,7 @@ public sealed class FixedOrientedBoxTriangleTests
             new Vector3d(0, 0, 3));
         FixedQuaternion triangleRotation =
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.PiOver4);
         Vector3d triangleOrigin = new(
             Fixed64.Zero,

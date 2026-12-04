@@ -96,25 +96,29 @@ public sealed class FixedOrientedBoxBoxTests
             out FixedContactAnchors secondRun));
         Assert.Equal(firstRun.Normal, secondRun.Normal);
         Assert.Equal(firstRun.Depth, secondRun.Depth);
-        Assert.Equal(
+        // Golden values from rotation factories; the last raw bits depend on the π constant.
+        FixedMathTestHelper.AssertVectorWithinRaw(
             new Vector3d(
                 Fixed64.FromRaw(1702055563L),
                 Fixed64.FromRaw(271603553L),
                 Fixed64.FromRaw(3933952522L)),
-            firstRun.Normal);
-        Assert.Equal(Fixed64.FromRaw(3502736696L), firstRun.Depth);
-        Assert.Equal(
+            firstRun.Normal,
+            8);
+        FixedMathTestHelper.AssertWithinRaw(Fixed64.FromRaw(3502736696L), firstRun.Depth, 8);
+        FixedMathTestHelper.AssertVectorWithinRaw(
             new Vector3d(
                 Fixed64.FromRaw(6116972012L),
                 Fixed64.One,
                 Fixed64.One),
-            firstRun.FirstAnchor.LocalPoint);
-        Assert.Equal(
+            firstRun.FirstAnchor.LocalPoint,
+            8);
+        FixedMathTestHelper.AssertVectorWithinRaw(
             new Vector3d(
                 Fixed64.One,
                 Fixed64.FromRaw(3512911620L),
                 -Fixed64.One),
-            firstRun.SecondAnchor.LocalPoint);
+            firstRun.SecondAnchor.LocalPoint,
+            8);
         Assert.False(firstRun.DepthIsClamped);
     }
 
@@ -178,7 +182,7 @@ public sealed class FixedOrientedBoxBoxTests
         Assert.True(first.TryGetContact(
             second,
             out FixedContactAnchors contact));
-        Assert.Equal(secondX, contact.Normal);
+        FixedMathTestHelper.AssertVectorWithinRaw(secondX, contact.Normal, 4);
         Assert.False(contact.DepthIsClamped);
     }
 

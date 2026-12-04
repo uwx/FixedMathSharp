@@ -15,6 +15,9 @@ namespace FixedMathSharp;
 /// Represents a keyframe in a <see cref="FixedCurve"/>, defining a value at a specific time.
 /// </summary>
 [Serializable]
+#if MESSAGEPACK_ENABLED
+[MessagePack.MessagePackObject]
+#endif
 [MemoryPackable]
 public partial struct FixedCurveKey : IEquatable<FixedCurveKey>
 {
@@ -22,21 +25,33 @@ public partial struct FixedCurveKey : IEquatable<FixedCurveKey>
 
     /// <summary>The time at which this keyframe occurs.</summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(0)]
+#endif
     [MemoryPackOrder(0)]
     public Fixed64 Time;
 
     /// <summary>The value of the curve at this keyframe.</summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(1)]
+#endif
     [MemoryPackOrder(1)]
     public Fixed64 Value;
 
     /// <summary>The incoming tangent for cubic interpolation.</summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(2)]
+#endif
     [MemoryPackOrder(2)]
     public Fixed64 InTangent;
 
     /// <summary>The outgoing tangent for cubic interpolation.</summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(3)]
+#endif
     [MemoryPackOrder(3)]
     public Fixed64 OutTangent;
 

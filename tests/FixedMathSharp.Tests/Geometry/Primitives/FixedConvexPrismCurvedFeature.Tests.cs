@@ -279,10 +279,10 @@ public sealed class FixedConvexPrismCurvedFeatureTests
         Vector2d[] footprint = { Vector2d.Zero, new(width, Fixed64.One), new(-width, Fixed64.One) };
         Vector2d[] point = { Vector2d.Zero, Vector2d.Zero, Vector2d.Zero };
         Assert.True(FixedConvexPrismRelations.TryGetCenteredCylinderContact(Vector3d.Zero, rotation,
-            Vector3d.Up, (Fixed64)10, (Fixed64)25, Vector3d.Forward, Fixed64.Zero, point,
+            Vector3d.Up, (Fixed64)10, (Fixed64)25, Vector3d.UnitZ, Fixed64.Zero, point,
             (Fixed64)100, out FixedContactAnchors reference));
         Assert.True(FixedConvexPrismRelations.TryGetCenteredCylinderContact(Vector3d.Zero, rotation,
-            Vector3d.Up, (Fixed64)10, (Fixed64)25, Vector3d.Forward, Fixed64.Zero, footprint,
+            Vector3d.Up, (Fixed64)10, (Fixed64)25, Vector3d.UnitZ, Fixed64.Zero, footprint,
             (Fixed64)100, out FixedContactAnchors contact));
         // The Y projection is the ellipse with radii15,25 plus X segment[-4,4].
         // At(0,1), its two nearest boundary points lie on opposite cap ellipses.
@@ -308,7 +308,7 @@ public sealed class FixedConvexPrismCurvedFeatureTests
         AssertPairedWithinRaw(first, second, contact, 24);
         Assert.False(FixedConvexPrismRelations.TryGetCenteredCylinderContact(
             -contact.Normal * (contact.Depth + Fixed64.FromRaw(96)), rotation, Vector3d.Up,
-            (Fixed64)10, (Fixed64)25, Vector3d.Forward, Fixed64.Zero, footprint, (Fixed64)100, out _));
+            (Fixed64)10, (Fixed64)25, Vector3d.UnitZ, Fixed64.Zero, footprint, (Fixed64)100, out _));
     }
 
     [Theory]
@@ -352,7 +352,7 @@ public sealed class FixedConvexPrismCurvedFeatureTests
         Vector3d sourcePoint = new(Fixed64.FromRaw(375 * axisScale + 20 * rawScale),
             Fixed64.FromRaw(400 * axisScale - 12 * rawScale), Fixed64.FromRaw(300 * axisScale - 9 * rawScale));
         Vector3d targetPoint = sourcePoint - Vector3d.Right;
-        Vector3d origin = sourcePoint + Vector3d.Forward;
+        Vector3d origin = sourcePoint + Vector3d.UnitZ;
         Vector2d[] footprint = { new(-1, -1), new(-1, 1), new(1, 1), new(1, -1) };
         var box = new FixedOrientedBox(origin, FixedQuaternion.Identity, new Vector3d(1, 10, 1));
         Assert.True(box.TryGetCenteredCylinderContact(Vector3d.Zero, FixedQuaternion.Identity,
@@ -515,7 +515,7 @@ public sealed class FixedConvexPrismCurvedFeatureTests
     [InlineData(2)]
     public void ConeAxisVertex_RetainsTheFiniteGeneratorMinimum(int axisIndex)
     {
-        Vector3d axis = axisIndex == 0 ? Vector3d.Right : axisIndex == 1 ? Vector3d.Up : Vector3d.Forward;
+        Vector3d axis = axisIndex == 0 ? Vector3d.Right : axisIndex == 1 ? Vector3d.Up : Vector3d.UnitZ;
         Vector2d[] footprint = { new(0, 0), new(1, 0), new(0, 1) };
         Vector3d origin = Vector3d.Up;
         Assert.True(FixedConvexPrismRelations.TryGetCenteredConeContact(Vector3d.Zero,

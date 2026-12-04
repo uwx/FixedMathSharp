@@ -203,7 +203,7 @@ public sealed class FixedTrianglePairContactsTests
             crossing,
             out FixedContactAnchors ordinary));
         Assert.Equal(Fixed64.FromFraction(1, 4), ordinary.Depth);
-        Assert.Equal(Vector3d.Forward, ordinary.Normal);
+        Assert.Equal(Vector3d.UnitZ, ordinary.Normal);
         Assert.False(ordinary.DepthIsClamped);
 
         Assert.True(first.TryGetContact(
@@ -269,7 +269,7 @@ public sealed class FixedTrianglePairContactsTests
             halfTurn,
             second,
             out FixedContactAnchors contact));
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.Equal(Fixed64.FromFraction(1, 4), contact.Depth);
         Assert.False(contact.DepthIsClamped);
         Assert.True(Vector3d.Distance(
@@ -394,7 +394,7 @@ public sealed class FixedTrianglePairContactsTests
             reverseWound,
             out FixedContactAnchors contact));
 
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.Equal(Fixed64.Zero, contact.Depth);
         Assert.False(contact.DepthIsClamped);
     }

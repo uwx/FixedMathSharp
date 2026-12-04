@@ -165,9 +165,9 @@ public class QuaternionBenchmarks
     public FixedQuaternion FromDirectionCardinal()
     {
         FixedQuaternion accumulator = FixedQuaternion.Identity;
-        accumulator = accumulator * FixedQuaternion.FromDirection(Vector3d.Forward);
+        accumulator = accumulator * FixedQuaternion.FromDirection(Vector3d.UnitZ);
         accumulator = accumulator * FixedQuaternion.FromDirection(Vector3d.Right);
-        accumulator = accumulator * FixedQuaternion.FromDirection(Vector3d.Backward);
+        accumulator = accumulator * FixedQuaternion.FromDirection((-Vector3d.UnitZ));
         accumulator = accumulator * FixedQuaternion.FromDirection(Vector3d.Left);
         accumulator = accumulator * FixedQuaternion.FromDirection(Vector3d.Up);
         accumulator = accumulator * FixedQuaternion.FromDirection(Vector3d.Down);

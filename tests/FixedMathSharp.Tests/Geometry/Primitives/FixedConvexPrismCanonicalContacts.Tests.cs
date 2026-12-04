@@ -18,7 +18,7 @@ public sealed class FixedConvexPrismCanonicalContactsTests
     [InlineData(2, false, true)]
     public void EqualCubeExits_RetainTheFirstAxisAndBothPoleAnchors(int axisIndex, bool subdivided, bool reverse)
     {
-        Vector3d axis = axisIndex == 0 ? Vector3d.Up : axisIndex == 1 ? Vector3d.Right : Vector3d.Forward;
+        Vector3d axis = axisIndex == 0 ? Vector3d.Up : axisIndex == 1 ? Vector3d.Right : Vector3d.UnitZ;
         Vector2d[] footprint = subdivided
             ? new Vector2d[] { new(-1, -1), new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0) }
             : new Vector2d[] { new(-1, -1), new(1, -1), new(1, 1), new(-1, 1) };
@@ -147,7 +147,7 @@ public sealed class FixedConvexPrismCanonicalContactsTests
                 Vector3d.Zero, Fixed64.Zero, footprint, (Fixed64)10, out result);
         Assert.True(Query(center, out var contact));
         Assert.Equal((Fixed64)3, contact.Depth);
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.False(contact.DepthIsClamped);
         Assert.Equal(new FixedPointAnchor(center, FixedQuaternion.Identity,
             -axis + new Vector3d(0, 0, 2)), contact.FirstAnchor);

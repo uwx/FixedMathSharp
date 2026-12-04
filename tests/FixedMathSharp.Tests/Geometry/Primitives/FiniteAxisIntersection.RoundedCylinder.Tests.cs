@@ -798,7 +798,7 @@ public sealed partial class FiniteAxisIntersectionTests
             (BigInteger)axis.X.rawValue * axis.X.rawValue
             + (BigInteger)axis.Y.rawValue * axis.Y.rawValue);
         Vector3d Transform(Vector3d point) =>
-            perpendicular * point.X + axis * point.Y + Vector3d.Forward * point.Z;
+            perpendicular * point.X + axis * point.Y + Vector3d.UnitZ * point.Z;
 
         var query = new FixedSegment(
             Transform(new Vector3d((Fixed64)2, Fixed64.FromFraction(9, 10), Fixed64.Zero)),

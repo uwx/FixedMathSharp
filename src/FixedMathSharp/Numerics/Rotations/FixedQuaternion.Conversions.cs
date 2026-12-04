@@ -62,14 +62,14 @@ public partial struct FixedQuaternion
     }
 
     /// <summary>Gets this rotation's local forward axis in world coordinates.</summary>
-    /// <returns>The rotated <see cref="Vector3d.Forward"/> direction.</returns>
+    /// <returns>The rotated canonical <c>+Z</c> forward direction (<see cref="Vector3d.UnitZ"/>).</returns>
     /// <remarks>Uses <see cref="Rotate(Vector3d)"/>.</remarks>
     /// <exception cref="InvalidOperationException">This quaternion is zero.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Vector3d GetForwardDirection() => Rotate(Vector3d.Forward);
+    public Vector3d GetForwardDirection() => Rotate(Vector3d.UnitZ);
 
     /// <summary>Expresses canonical world forward in this rotation's local axes.</summary>
-    /// <returns>For a unit quaternion, the inverse-rotated <see cref="Vector3d.Forward"/> direction.</returns>
+    /// <returns>For a unit quaternion, the inverse-rotated canonical <c>+Z</c> forward direction.</returns>
     /// <remarks>The formula uses the supplied components directly. Normalize nonunit quaternions before using the result as a rotation direction.</remarks>
     /// <exception cref="InvalidOperationException">This quaternion is zero.</exception>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

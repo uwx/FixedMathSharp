@@ -21,7 +21,7 @@ public class FixedTriangleTests
         Assert.Equal(new Vector3d(6, 0, 0), triangle.B);
         Assert.Equal(new Vector3d(0, 6, 0), triangle.C);
         Assert.Equal(new Vector3d(0, 0, 36), triangle.UnnormalizedNormal);
-        Assert.Equal(Vector3d.Forward, triangle.Normal);
+        Assert.Equal(Vector3d.UnitZ, triangle.Normal);
         Assert.Equal(new Fixed64(18), triangle.Area);
         Assert.Equal(new Vector3d(2, 2, 0), triangle.Centroid);
         Assert.False(triangle.IsDegenerate);
@@ -42,8 +42,8 @@ public class FixedTriangleTests
             new Vector3d(0, 6, 0),
             new Vector3d(6, 0, 0));
 
-        Assert.Equal(Vector3d.Forward, counterClockwise.Normal);
-        Assert.Equal(Vector3d.Backward, clockwise.Normal);
+        Assert.Equal(Vector3d.UnitZ, counterClockwise.Normal);
+        Assert.Equal((-Vector3d.UnitZ), clockwise.Normal);
         Assert.Equal(counterClockwise.Area, clockwise.Area);
     }
 

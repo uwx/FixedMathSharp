@@ -565,7 +565,7 @@ public partial struct Vector2d
     /// </summary>
     /// <param name="angle">The angle in radians, positive from +X toward +Y.</param>
     /// <returns>The pair <c>(cos(angle), sin(angle))</c>, suitable for rotation.</returns>
-    public static Vector2d CreateRotation(Fixed64 angle) => new(FixedMath.Cos(angle), FixedMath.Sin(angle));
+    public static Vector2d CreateRotation(Fixed64 angle) => new(FixedMath.CosPrecise(angle), FixedMath.SinPrecise(angle));
 
     /// <summary>
     /// Linearly interpolates between two vectors.
@@ -713,8 +713,8 @@ public partial struct Vector2d
     /// <returns>A unit vector representing the forward direction.</returns>
     public static Vector2d ForwardDirection(Fixed64 angle)
     {
-        Fixed64 x = FixedMath.Cos(angle); // Forward in the x-direction
-        Fixed64 y = FixedMath.Sin(angle); // Forward in the y-direction
+        Fixed64 x = FixedMath.CosPrecise(angle); // Forward in the x-direction
+        Fixed64 y = FixedMath.SinPrecise(angle); // Forward in the y-direction
         return new Vector2d(x, y);
     }
 
@@ -743,8 +743,8 @@ public partial struct Vector2d
     /// <returns>The rotated vector.</returns>
     public static Vector2d Rotate(Vector2d vec, Fixed64 angleInRadians)
     {
-        Fixed64 cos = FixedMath.Cos(angleInRadians);
-        Fixed64 sin = FixedMath.Sin(angleInRadians);
+        Fixed64 cos = FixedMath.CosPrecise(angleInRadians);
+        Fixed64 sin = FixedMath.SinPrecise(angleInRadians);
         return new Vector2d(
             vec.X * cos - vec.Y * sin,
             vec.X * sin + vec.Y * cos
@@ -768,8 +768,8 @@ public partial struct Vector2d
         Fixed64 angleInRadians,
         out Vector2d result)
     {
-        Fixed64 cosine = FixedMath.Cos(angleInRadians);
-        Fixed64 sine = FixedMath.Sin(angleInRadians);
+        Fixed64 cosine = FixedMath.CosPrecise(angleInRadians);
+        Fixed64 sine = FixedMath.SinPrecise(angleInRadians);
         bool representable = Fixed64.TrySubtractProducts(
                 vector.X,
                 cosine,

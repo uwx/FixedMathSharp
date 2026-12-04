@@ -20,7 +20,7 @@ public sealed class WideTriangleRelationsFilteredContactsTests
         Assert.True(axis.X.IsZero && axis.Y.IsZero); Assert.Equal(sign, axis.Z.Sign);
         Fixed64 depth = result.GetRoundedDepth(out bool clamped);
         Assert.False(clamped); Assert.Equal(sign > 0 ? Fixed64.One : Fixed64.Quarter, depth);
-        Vector3d outward = Vector3d.Forward * (Fixed64)(-sign);
+        Vector3d outward = Vector3d.UnitZ * (Fixed64)(-sign);
         Assert.True(WideTriangleRelations.TryGetPenetration(moving, outward * depth, FixedQuaternion.Identity,
             sheet, Vector3d.Zero, FixedQuaternion.Identity, out _, Admit));
         Assert.False(WideTriangleRelations.TryGetPenetration(moving, outward * (depth + Fixed64.MinIncrement),

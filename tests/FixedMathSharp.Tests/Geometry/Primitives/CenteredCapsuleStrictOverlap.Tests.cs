@@ -74,7 +74,7 @@ public sealed class CenteredCapsuleStrictOverlapTests
     public void CapsulePairs_RotatedAxesRetainExactEndpointTangency()
     {
         Fixed64 rotation = Fixed64.Pi / (Fixed64)6;
-        Vector2d axis = new(-FixedMath.Sin(rotation), FixedMath.Cos(rotation));
+        Vector2d axis = new(-FixedMath.SinPrecise(rotation), FixedMath.CosPrecise(rotation));
         Vector2d center = new Vector2d(-3, 4) + axis;
         Assert.False(FixedSegment2d.DoCenteredCapsulesOverlapStrict(
             center, rotation, Fixed64.Two, (Fixed64)5,

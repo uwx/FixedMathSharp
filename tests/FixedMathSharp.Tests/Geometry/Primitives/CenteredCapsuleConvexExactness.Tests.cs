@@ -66,7 +66,7 @@ public sealed class CenteredCapsuleConvexExactnessTests
     public void Contacts_RotatedCapsuleRetainsExactEndpointTangency(int degrees)
     {
         Fixed64 rotation = FixedMath.DegToRad((Fixed64)degrees);
-        Vector2d direction = new(-FixedMath.Sin(rotation), FixedMath.Cos(rotation));
+        Vector2d direction = new(-FixedMath.SinPrecise(rotation), FixedMath.CosPrecise(rotation));
         Vector2d center = new Vector2d(3, 4) + direction;
         Span<FixedPointAnchor2d> capsuleContacts = stackalloc FixedPointAnchor2d[2];
         Span<FixedPointAnchor2d> convexContacts = stackalloc FixedPointAnchor2d[2];
@@ -351,8 +351,8 @@ public sealed class CenteredCapsuleConvexExactnessTests
         (BigInteger X, BigInteger Y) end = (
             2 * scale * center.X.rawValue + (BigInteger)axis.X.rawValue * length.rawValue,
             2 * scale * center.Y.rawValue + (BigInteger)axis.Y.rawValue * length.rawValue);
-        BigInteger cosine = FixedMath.Cos(rotation).rawValue;
-        BigInteger sine = FixedMath.Sin(rotation).rawValue;
+        BigInteger cosine = FixedMath.CosPrecise(rotation).rawValue;
+        BigInteger sine = FixedMath.SinPrecise(rotation).rawValue;
         var polygon = new (BigInteger X, BigInteger Y)[offsets.Length];
         for (int i = 0; i < offsets.Length; i++)
         {

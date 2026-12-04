@@ -38,7 +38,7 @@ public sealed class CylinderPairTripleRimTests
         long upper = firstRadius + length / 2 - System.Math.Abs(x); // X support gap.
         Assert.True(upper > 0 && (BigInteger)upper * upper < tripleSquared);
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
-            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Forward, (Fixed64)length, (Fixed64)firstRadius,
+            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.UnitZ, (Fixed64)length, (Fixed64)firstRadius,
             new Vector3d(x, y, z), FixedQuaternion.Identity, Vector3d.Right, (Fixed64)length, (Fixed64)secondRadius,
             out FixedContactAnchors contact));
         Assert.True(contact.Depth > Fixed64.Zero);
@@ -58,7 +58,7 @@ public sealed class CylinderPairTripleRimTests
         // radial square34-144/25<225. The Z support gap is11<25.
         Fixed64 s = Fixed64.FromRaw(1920767767);
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
-            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Forward, (Fixed64)10, (Fixed64)25,
+            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.UnitZ, (Fixed64)10, (Fixed64)25,
             new Vector3d(-9, 25, -7), new FixedQuaternion(Fixed64.Zero, -s, Fixed64.Zero, 2 * s),
             Vector3d.Right, (Fixed64)10, (Fixed64)15, out FixedContactAnchors contact));
         Assert.True(contact.Depth > Fixed64.Zero);
@@ -75,7 +75,7 @@ public sealed class CylinderPairTripleRimTests
         // P=(17,3,1/2) is strictly inside both cylinders. Their Z
         // support gap is1, strictly less than the triple distance9.
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
-            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Forward, Fixed64.Two, (Fixed64)25,
+            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.UnitZ, Fixed64.Two, (Fixed64)25,
             new Vector3d(17, 3, 5), FixedQuaternion.Identity, Vector3d.Right, Fixed64.Two, (Fixed64)5,
             out FixedContactAnchors contact));
         Assert.True(contact.Depth > Fixed64.Zero);
@@ -98,7 +98,7 @@ public sealed class CylinderPairTripleRimTests
         Vector3d second = new(Fixed64.One - cx, -cy, Fixed64.One - cz);
         Assert.True(Fixed64.One + secondRadius < -second.Z); // Strict Z separation.
         Assert.False(FixedSegment.TryGetCenteredFiniteCylindersContact(
-            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Forward, Fixed64.Two,
+            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.UnitZ, Fixed64.Two,
             Fixed64.FromRaw(a * 125 << 31), second, FixedQuaternion.Identity,
             Vector3d.Right, Fixed64.Two, secondRadius, out FixedContactAnchors contact));
         Assert.Equal(default, contact);

@@ -37,7 +37,7 @@ public sealed class FixedTriangleCapsulePlaneRayTests
     [InlineData(-1)]
     public void ObliqueBodySection_ProducesNoncollinearFiniteCoverage(int orientation)
     {
-        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4);
+        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4);
         var triangle = new FixedTriangle(new Vector3d(-8, 0, -8), new Vector3d(8, 0, -8), new Vector3d(0, 0, 8));
         var finite = new CapsuleFiniteSectionFrame(Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Zero, rotation, (Fixed64)8, Fixed64.Half);
@@ -61,8 +61,8 @@ public sealed class FixedTriangleCapsulePlaneRayTests
             });
         Assert.Equal(2, transverseCount);
         Assert.Equal(2, sagittalCount);
-        Assert.Contains(Vector3d.Forward * Fixed64.Half, transverse);
-        Assert.Contains(Vector3d.Backward * Fixed64.Half, transverse);
+        Assert.Contains(Vector3d.UnitZ * Fixed64.Half, transverse);
+        Assert.Contains((-Vector3d.UnitZ) * Fixed64.Half, transverse);
         // Both ray maxima lie on the sagittal diameter; the transverse diameter
         // gives the finite sample pool area rather than a collinear pair.
         Assert.True(Vector3d.Cross(sagittal[1] - sagittal[0], transverse[1] - transverse[0]).MagnitudeSquared > Fixed64.Zero);
@@ -73,7 +73,7 @@ public sealed class FixedTriangleCapsulePlaneRayTests
     [InlineData(-1)]
     public void ObliqueSectionWhollyInsideOneCap_ProducesNoncollinearFiniteCoverage(int orientation)
     {
-        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4);
+        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4);
         Vector3d center = new(Fixed64.Zero, -(Fixed64)3 / 2, Fixed64.Zero);
         var triangle = new FixedTriangle(new Vector3d(-8, 0, -8), new Vector3d(8, 0, -8), new Vector3d(0, 0, 8));
         var finite = new CapsuleFiniteSectionFrame(Vector3d.Zero, FixedQuaternion.Identity,
@@ -134,7 +134,7 @@ public sealed class FixedTriangleCapsulePlaneRayTests
         var triangle = new FixedTriangle(new Vector3d(-8, 0, -8), new Vector3d(8, 0, -8), new Vector3d(0, 0, 8));
         FixedQuaternion changed = FixedQuaternion.FromAxisAngle(sphere ? Vector3d.Right : Vector3d.Up, Fixed64.PiOver4);
         Vector3d[] original = GetCircularPoints(triangle, sphere, FixedQuaternion.Identity);
-        Assert.Equal(new[] { Vector3d.Forward, Vector3d.Backward, Vector3d.Right, Vector3d.Left }, original);
+        Assert.Equal(new[] { Vector3d.UnitZ, (-Vector3d.UnitZ), Vector3d.Right, Vector3d.Left }, original);
         Assert.Equal(original, GetCircularPoints(triangle, sphere, changed));
     }
 
@@ -199,10 +199,10 @@ public sealed class FixedTriangleCapsulePlaneRayTests
     public void SectionEndpoint_WithIndependentPointAndDepthRadicals_KeepsBothAnchors()
     {
         Vector3d basePoint = new(-Fixed64.FromFraction(3, 4), -(Fixed64)3 / 2, Fixed64.Zero);
-        var triangle = new FixedTriangle(basePoint + Vector3d.Backward * 2, basePoint + Vector3d.Forward * 2,
+        var triangle = new FixedTriangle(basePoint + (-Vector3d.UnitZ) * 2, basePoint + Vector3d.UnitZ * 2,
             basePoint + new Vector3d((Fixed64)3, -(Fixed64)5 / 4, Fixed64.Zero));
         var frame = new CapsulePlaneRayFrame(triangle, Frame(Vector3d.Zero, Fixed64.Two, Fixed64.One));
-        var source = new CapsulePlaneRayEventSource(new FixedSegment(basePoint + Vector3d.Backward, basePoint + Vector3d.Forward));
+        var source = new CapsulePlaneRayEventSource(new FixedSegment(basePoint + (-Vector3d.UnitZ), basePoint + Vector3d.UnitZ));
         Span<ulong> values = stackalloc ulong[CapsulePlaneRaySelection.StorageWords];
         Span<int> signs = stackalloc int[CapsulePlaneRaySelection.SignCount];
         Span<sbyte> valueSigns = stackalloc sbyte[CapsulePlaneRaySelection.ValueSignCount];
@@ -227,7 +227,7 @@ public sealed class FixedTriangleCapsulePlaneRayTests
         var triangle = new FixedTriangle(new Vector3d(-4, 3, -4), new Vector3d(4, -3, -4), new Vector3d(0, 0, 4));
         var frame = new CapsulePlaneRayFrame(triangle, Frame(Vector3d.Zero, (Fixed64)8, Fixed64.One));
         Vector3d middle = new(Fixed64.Quarter, -(Fixed64)3 / 16, Fixed64.Zero);
-        var source = new CapsulePlaneRayEventSource(new FixedSegment(middle + Vector3d.Backward, middle + Vector3d.Forward));
+        var source = new CapsulePlaneRayEventSource(new FixedSegment(middle + (-Vector3d.UnitZ), middle + Vector3d.UnitZ));
         CapsulePlaneRayEvent stationary = default;
         bool found = false;
         CapsulePlaneRayEvents.VisitEvents(source, frame, 1,

@@ -304,7 +304,7 @@ public sealed class CapsulePrismDomainTests
             var support = domain.Supports[index];
             Assert.True(support.Physical);
             Assert.Equal(Fixed64.Quarter, support.Contact.Depth);
-            Assert.Equal(Vector3d.Backward, support.Contact.Normal);
+            Assert.Equal((-Vector3d.UnitZ), support.Contact.Normal);
             Assert.True(support.Contact.SecondAnchor.TryGetPoint(out Vector3d target));
             Assert.Equal(new Vector3d(Fixed64.Zero, index == 0 ? Fixed64.Zero : index == 1 ? -Fixed64.Half : Fixed64.Half, Fixed64.One), target);
         }
@@ -671,7 +671,7 @@ public sealed class CapsulePrismDomainTests
         if (window != 1) { Assert.Empty(domain.Edges); return; }
         var edge = Assert.Single(domain.Edges);
         Assert.Equal(Fixed64.Quarter, edge.Contact.Depth);
-        Assert.Equal(Vector3d.Backward, edge.Contact.Normal);
+        Assert.Equal((-Vector3d.UnitZ), edge.Contact.Normal);
         Assert.True(edge.Contact.SecondAnchor.TryGetPoint(out Vector3d target));
         Assert.Equal(new Vector3d(0, 1, 1), target);
     }

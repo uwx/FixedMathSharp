@@ -400,7 +400,7 @@ internal static partial class WideOrientedBox
             && basis.Yy.IsZero
             && WideArithmetic.CompareMagnitude(basis.Yz, basis.Denominator) == 0)
         {
-            axisDirection = basis.Yz.Sign > 0 ? Vector3d.Forward : Vector3d.Backward;
+            axisDirection = basis.Yz.Sign > 0 ? Vector3d.UnitZ : -Vector3d.UnitZ;
             return true;
         }
 

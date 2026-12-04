@@ -107,7 +107,7 @@ public sealed class SegmentSlabSurfaceContactTests
         Assert.True(contact.SecondAnchor.TryGetPoint(out Vector3d second));
         Assert.Equal(new Vector3d(0, 0, 2), second);
         Assert.Equal(Fixed64.Two, contact.Depth);
-        Assert.Equal(Vector3d.Backward, contact.Normal);
+        Assert.Equal((-Vector3d.UnitZ), contact.Normal);
     }
 
     [Theory]
@@ -400,13 +400,13 @@ public sealed class SegmentSlabSurfaceContactTests
     [Fact]
     public void ZeroRadiusStadiumEndpoint_ShouldRejectItsInwardFreeRay()
     {
-        Vector3d point = Vector3d.Forward;
+        Vector3d point = Vector3d.UnitZ;
         WideAxis3[] fan = { Axis(1, 0, 0), Axis(-1, 0, 0), Axis(0, 1, 0), Axis(0, -1, 0), Axis(0, 0, 1) };
         Assert.True(SegmentSlabSurfaceContact.TryGetContact(new(point, point), Vector3d.Zero,
             FixedQuaternion.Identity, Vector3d.Zero, FixedQuaternion.Identity, Fixed64.Two, Fixed64.Zero,
             Fixed64.One, Array.Empty<Vector2d>(), fan, interiorOnly: false, out FixedContactAnchors contact));
-        Assert.Equal(Fixed64.Two, contact.Depth); Assert.Equal(Vector3d.Forward, contact.Normal);
-        Assert.True(contact.SecondAnchor.TryGetPoint(out Vector3d q)); Assert.Equal(Vector3d.Backward, q);
+        Assert.Equal(Fixed64.Two, contact.Depth); Assert.Equal(Vector3d.UnitZ, contact.Normal);
+        Assert.True(contact.SecondAnchor.TryGetPoint(out Vector3d q)); Assert.Equal((-Vector3d.UnitZ), q);
     }
 
     [Theory]

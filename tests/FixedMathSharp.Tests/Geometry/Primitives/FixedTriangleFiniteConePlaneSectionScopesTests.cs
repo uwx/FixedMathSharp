@@ -115,7 +115,7 @@ public sealed class FixedTriangleFiniteConePlaneSectionScopesTests
     [Fact]
     public void CanonicalWorldNormal_UsesExactAuthoredSignBeforeFinalRotationAndRounding()
     {
-        var plane = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.Forward);
+        var plane = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.UnitZ);
         var reverse = new FixedTriangle(plane.C, plane.B, plane.A);
         WideAxis3 canonical = Frame(plane).AuthoredNormal;
         WideAxis3 reversed = Frame(reverse).AuthoredNormal;
@@ -133,7 +133,7 @@ public sealed class FixedTriangleFiniteConePlaneSectionScopesTests
         // away. Re-canonicalizing the materialized normal would reverse Z.
         var subRaw = new FixedTriangle(Vector3d.Zero,
             new Vector3d(Fixed64.Two, Fixed64.Zero, Fixed64.FromRaw(1)), Vector3d.Up);
-        Assert.Equal(-Vector3d.Forward, Frame(subRaw).GetWorldNormal(FixedQuaternion.Identity));
+        Assert.Equal(-Vector3d.UnitZ, Frame(subRaw).GetWorldNormal(FixedQuaternion.Identity));
         Assert.Equal(Vector3d.Zero, Frame(new FixedTriangle()).GetWorldNormal(FixedQuaternion.Identity));
     }
 
@@ -448,11 +448,11 @@ public sealed class FixedTriangleFiniteConePlaneSectionScopesTests
         {
             0 => -Vector3d.Right * Fixed64.FromFraction(3, 4),
             1 => Vector3d.Right * Fixed64.FromFraction(3, 4),
-            2 => Vector3d.Forward * Fixed64.Quarter,
+            2 => Vector3d.UnitZ * Fixed64.Quarter,
             3 => segment.Start,
             4 => segment.End,
             6 => quarter,
-            8 => quarter + Vector3d.Forward * Fixed64.Quarter,
+            8 => quarter + Vector3d.UnitZ * Fixed64.Quarter,
             _ => Vector3d.Zero
         };
         Span<ulong> words = stackalloc ulong[ConePlaneRayPoint.StorageWords];
@@ -512,7 +512,7 @@ public sealed class FixedTriangleFiniteConePlaneSectionScopesTests
     public void StationaryOppositeExits_CompareTheirExactSharedPointWithoutExitReplay()
     {
         var frame = Frame(new FixedTriangle(new Vector3d(0, -3, -3), new Vector3d(0, -3, 3), new Vector3d(0, 3, 0)));
-        var source = new ConePlaneRayEventSource(new FixedSegment(-Vector3d.Forward * Fixed64.Half, Vector3d.Forward * Fixed64.Half));
+        var source = new ConePlaneRayEventSource(new FixedSegment(-Vector3d.UnitZ * Fixed64.Half, Vector3d.UnitZ * Fixed64.Half));
         var first = new ConePlaneRayEvent(ConePlaneRayEventKind.EdgeStationary, branch: -1);
         var second = new ConePlaneRayEvent(ConePlaneRayEventKind.EdgeStationary, branch: 1);
         Assert.Equal(0, ConePlaneRayEvents.CompareEventAnchors(source, first, source, second, frame, includeCoincidentProvenance: false));
@@ -571,7 +571,7 @@ public sealed class FixedTriangleFiniteConePlaneSectionScopesTests
         ConePlaneRayEventSource source = fixture switch
         {
             8 => new(new FixedSegment(-Vector3d.Right * 2, Vector3d.Right * 2)),
-            9 => new(new FixedSegment(-Vector3d.Forward * Fixed64.Half, Vector3d.Forward * Fixed64.Half)),
+            9 => new(new FixedSegment(-Vector3d.UnitZ * Fixed64.Half, Vector3d.UnitZ * Fixed64.Half)),
             10 => new(new FixedSegment(new Vector3d(-2, -2, 1), new Vector3d(2, -2, 1))),
             11 => new(new FixedSegment(Vector3d.Zero, Vector3d.Zero)),
             13 => new(new FixedSegment(new Vector3d(-2, -1, -2), new Vector3d(2, 3, 2))),

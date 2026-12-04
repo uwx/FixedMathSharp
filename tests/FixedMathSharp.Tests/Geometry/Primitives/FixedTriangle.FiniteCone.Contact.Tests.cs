@@ -122,7 +122,7 @@ public sealed partial class FixedTriangleFiniteConeContactTests
         if (useZ)
             triangle = new FixedTriangle(Swap(triangle.A), Swap(triangle.B), Swap(triangle.C));
         Assert.True(Contact(triangle, out FixedContactAnchors contact));
-        Assert.Equal(useZ ? Vector3d.Backward : Vector3d.Left, contact.Normal);
+        Assert.Equal(useZ ? (-Vector3d.UnitZ) : Vector3d.Left, contact.Normal);
         Assert.Equal(Fixed64.FromFraction(1, 4), contact.Depth);
         Vector3d first = new(x, -Fixed64.One, Fixed64.Zero), second = new(1, -1, 0);
         AssertPoints(contact, useZ ? Swap(first) : first, useZ ? Swap(second) : second);

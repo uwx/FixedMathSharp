@@ -101,7 +101,7 @@ public sealed class CenteredFiniteCapsuleStrictOverlapTests
     {
         Assert.Equal(expected, Cylinder(new Vector3d((Fixed64)43 / 4,
             Fixed64.Two + Fixed64.FromRaw(rawStep), Fixed64.Zero),
-            Vector3d.Forward, (Fixed64)20, (Fixed64)5 / 4));
+            Vector3d.UnitZ, (Fixed64)20, (Fixed64)5 / 4));
     }
 
     [Theory]
@@ -128,7 +128,7 @@ public sealed class CenteredFiniteCapsuleStrictOverlapTests
         Assert.Equal(expected, WideFiniteAxisIntersection.DoesCenteredFiniteConePenetrateCapsule(
             Vector3d.Zero, FixedQuaternion.Identity, (Fixed64)4, (Fixed64)3,
             new Vector3d((Fixed64)4 + Fixed64.FromRaw(rawStep), Fixed64.Zero, Fixed64.Zero),
-            FixedQuaternion.Identity, Vector3d.Forward, Fixed64.Two, Fixed64.Two));
+            FixedQuaternion.Identity, Vector3d.UnitZ, Fixed64.Two, Fixed64.Two));
     }
 
     [Theory]
@@ -195,7 +195,7 @@ public sealed class CenteredFiniteCapsuleStrictOverlapTests
         Assert.True(WideFiniteAxisIntersection.DoesCenteredFiniteCylinderPenetrateCapsule(
             Vector3d.Zero, FixedQuaternion.Identity, Fixed64.Two, Fixed64.One,
             new Vector3d((Fixed64)3 / 2, (Fixed64)5 / 2, (Fixed64)4), FixedQuaternion.Identity,
-            Vector3d.Forward, (Fixed64)12, (Fixed64)3));
+            Vector3d.UnitZ, (Fixed64)12, (Fixed64)3));
     }
 
     [Fact]
@@ -231,12 +231,12 @@ public sealed class CenteredFiniteCapsuleStrictOverlapTests
         Action queries = () =>
         {
             if (Cylinder(new Vector3d((Fixed64)43 / 4, Fixed64.Two, Fixed64.Zero),
-                    Vector3d.Forward, (Fixed64)20, (Fixed64)5 / 4))
+                    Vector3d.UnitZ, (Fixed64)20, (Fixed64)5 / 4))
                 penetrations++;
             if (WideFiniteAxisIntersection.DoesCenteredFiniteConePenetrateCapsule(
                     Vector3d.Zero, FixedQuaternion.Identity, (Fixed64)4, (Fixed64)3,
                     new Vector3d(4, 0, 0), FixedQuaternion.Identity,
-                    Vector3d.Forward, Fixed64.Two, Fixed64.Two))
+                    Vector3d.UnitZ, Fixed64.Two, Fixed64.Two))
                 penetrations++;
         };
         Assert.Equal(0L, FixedMathTestHelper.MeasureWarmedAllocations(queries));

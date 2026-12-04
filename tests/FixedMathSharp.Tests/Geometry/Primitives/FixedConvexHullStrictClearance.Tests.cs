@@ -143,7 +143,7 @@ public sealed class FixedConvexHullStrictClearanceTests
         Fixed64 radius) =>
         WideOrientedBox.DoesConvexHullCenteredCapsuleStrictlyOverlap(
             origin, rotation, CubePoints, CubeTriangles, CubeEdges,
-            center, rotation, Vector3d.Forward, axisLength, radius);
+            center, rotation, Vector3d.UnitZ, axisLength, radius);
 
     private static bool GetContact(
         Vector3d origin,
@@ -154,5 +154,5 @@ public sealed class FixedConvexHullStrictClearanceTests
         out FixedContactAnchors contact) =>
         WideOrientedBox.TryGetConvexHullCenteredCapsuleContact(
             origin, rotation, CubePoints, CubeTriangles, CubeEdges,
-            center, rotation, Vector3d.Forward, axisLength, radius, out contact);
+            center, rotation, Vector3d.UnitZ, axisLength, radius, out contact);
 }

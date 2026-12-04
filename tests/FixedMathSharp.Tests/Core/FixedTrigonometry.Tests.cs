@@ -368,8 +368,8 @@ public class FixedTrigonometryTests
     [Fact]
     public void DegToRad_MatchesFullDomainBigIntegerOracle()
     {
-        long evenMidpointRaw = 48_318_382_080L;
-        long oddMidpointRaw = 144_955_146_240L;
+        long evenMidpointRaw = 77_309_411_328L;
+        long oddMidpointRaw = 25_769_803_776L;
         AssertExactHalfRemainder(
             evenMidpointRaw,
             Fixed64.Pi.rawValue,
@@ -411,8 +411,8 @@ public class FixedTrigonometryTests
     [Fact]
     public void RadToDeg_MatchesFullDomainBigIntegerOracleAndSaturatesOnlyFinalOverflow()
     {
-        long closestBelowHalfRaw = 562_694_588L;
-        long closestAboveHalfRaw = 1_123_935_125L;
+        long closestBelowHalfRaw = 99_212_320L;
+        long closestAboveHalfRaw = 800_323_527L;
         AssertClosestHalfRemainder(
             closestBelowHalfRaw,
             Fixed64.OneEighty.rawValue,
@@ -471,6 +471,49 @@ public class FixedTrigonometryTests
     }
 
     [Fact]
+    public void Pi_UsesTheForkRoundedRawValue()
+    {
+        Assert.Equal(13_493_037_705L, Fixed64.Pi.rawValue);
+        Assert.Equal(Fixed64.Pi.rawValue, FixedMath.PI_LONG);
+    }
+
+    [Fact]
+    public void ForkSinAndCos_KeepQuadrantAnchorsExactAndStayWithinTheForkErrorBound()
+    {
+        // The fork's single-range polynomial is accurate to roughly 1e-4; SinPrecise/CosPrecise are the accurate forms.
+        const double forkBound = 2e-4;
+
+        Assert.Equal(Fixed64.One, FixedMath.Sin(Fixed64.HalfPi));
+        Assert.Equal(-Fixed64.One, FixedMath.Sin(-Fixed64.HalfPi));
+        Assert.Equal(Fixed64.Zero, FixedMath.Sin(Fixed64.Pi));
+        Assert.Equal(Fixed64.Zero, FixedMath.Sin(Fixed64.TwoPi));
+        Assert.Equal(Fixed64.One, FixedMath.Cos(Fixed64.Zero));
+        Assert.Equal(-Fixed64.One, FixedMath.Cos(Fixed64.Pi));
+
+        for (int halfDegrees = -360; halfDegrees <= 360; halfDegrees++)
+        {
+            Fixed64 angle = FixedMath.DegToRad(Fixed64.FromFraction(halfDegrees, 2));
+            double angleDouble = (double)angle;
+            Assert.InRange(Math.Abs((double)FixedMath.Sin(angle) - Math.Sin(angleDouble)), 0d, forkBound);
+            Assert.InRange(Math.Abs((double)FixedMath.Cos(angle) - Math.Cos(angleDouble)), 0d, forkBound);
+        }
+    }
+
+    [Fact]
+    public void SinPrecise_AndCosPrecise_AgreeWithTheForkFunctionsAtExactAnchors()
+    {
+        // The reduction anchors are exact for both implementations. Cos(-π) is not one of them for the fork
+        // polynomial: -π + π/2 rounds one raw unit away from -HalfPi.
+        Fixed64[] sinAnchors = { Fixed64.Zero, Fixed64.HalfPi, -Fixed64.HalfPi, Fixed64.Pi, -Fixed64.Pi, Fixed64.TwoPi };
+        foreach (Fixed64 anchor in sinAnchors)
+            Assert.Equal(FixedMath.Sin(anchor), FixedMath.SinPrecise(anchor));
+
+        Fixed64[] cosAnchors = { Fixed64.Zero, Fixed64.Pi };
+        foreach (Fixed64 anchor in cosAnchors)
+            Assert.Equal(FixedMath.Cos(anchor), FixedMath.CosPrecise(anchor));
+    }
+
+    [Fact]
     public void Cos_NegativePiOver2_ReturnsZero()
     {
         var result = FixedMath.Cos(-Fixed64.HalfPi);
@@ -492,12 +535,12 @@ public class FixedTrigonometryTests
     {
         Fixed64 offset = Fixed64.MinIncrement;
 
-        AssertNear(Fixed64.One, FixedMath.Sin(Fixed64.HalfPi - offset));
-        AssertNear(Fixed64.One, FixedMath.Sin(Fixed64.HalfPi + offset));
-        AssertNear(-Fixed64.One, FixedMath.Sin(-Fixed64.HalfPi - offset));
-        AssertNear(-Fixed64.One, FixedMath.Sin(-Fixed64.HalfPi + offset));
-        AssertNear(Fixed64.One, FixedMath.Cos(-offset));
-        AssertNear(Fixed64.One, FixedMath.Cos(offset));
+        AssertNear(Fixed64.One, FixedMath.SinPrecise(Fixed64.HalfPi - offset));
+        AssertNear(Fixed64.One, FixedMath.SinPrecise(Fixed64.HalfPi + offset));
+        AssertNear(-Fixed64.One, FixedMath.SinPrecise(-Fixed64.HalfPi - offset));
+        AssertNear(-Fixed64.One, FixedMath.SinPrecise(-Fixed64.HalfPi + offset));
+        AssertNear(Fixed64.One, FixedMath.CosPrecise(-offset));
+        AssertNear(Fixed64.One, FixedMath.CosPrecise(offset));
 
         static void AssertNear(Fixed64 expected, Fixed64 actual)
         {
@@ -521,8 +564,8 @@ public class FixedTrigonometryTests
         {
             Fixed64 angle = FixedMath.DegToRad(Fixed64.FromFraction(halfDegrees, 2));
             double angleDouble = Fixed64.ToDouble(angle.rawValue);
-            Fixed64 sinError = (Fixed64.FromDouble(Math.Sin(angleDouble)) - FixedMath.Sin(angle)).Abs();
-            Fixed64 cosError = (Fixed64.FromDouble(Math.Cos(angleDouble)) - FixedMath.Cos(angle)).Abs();
+            Fixed64 sinError = (Fixed64.FromDouble(Math.Sin(angleDouble)) - FixedMath.SinPrecise(angle)).Abs();
+            Fixed64 cosError = (Fixed64.FromDouble(Math.Cos(angleDouble)) - FixedMath.CosPrecise(angle)).Abs();
             if (sinError > maxSinError)
             {
                 maxSinError = sinError;
@@ -577,8 +620,8 @@ public class FixedTrigonometryTests
                 double angleDouble = Fixed64.ToDouble(angle.rawValue);
                 Fixed64 expectedSin = Fixed64.FromDouble(Math.Sin(angleDouble));
                 Fixed64 expectedCos = Fixed64.FromDouble(Math.Cos(angleDouble));
-                Fixed64 sinError = (expectedSin - FixedMath.Sin(angle)).Abs();
-                Fixed64 cosError = (expectedCos - FixedMath.Cos(angle)).Abs();
+                Fixed64 sinError = (expectedSin - FixedMath.SinPrecise(angle)).Abs();
+                Fixed64 cosError = (expectedCos - FixedMath.CosPrecise(angle)).Abs();
 
                 Assert.True(
                     sinError <= tolerance,
@@ -1119,7 +1162,8 @@ public class FixedTrigonometryTests
         BigInteger remainder = BigInteger.Abs((BigInteger)leftRaw * rightRaw) % divisor;
         BigInteger twiceRemainder = remainder << 1;
 
-        Assert.Equal(new BigInteger(8), gcd);
+        // gcd(180 * 2^32, Pi raw) for the fork's rounded Pi raw (13493037705 = 15 * 899535847).
+        Assert.Equal(new BigInteger(15), gcd);
         Assert.Equal(gcd, BigInteger.Abs(twiceRemainder - divisor));
         Assert.Equal(expectedAboveHalf, twiceRemainder > divisor);
     }

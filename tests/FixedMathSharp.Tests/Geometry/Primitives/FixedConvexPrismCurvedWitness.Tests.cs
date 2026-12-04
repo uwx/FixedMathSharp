@@ -26,7 +26,7 @@ public sealed class FixedConvexPrismCurvedWitnessTests
         Vector3d origin = normal * Fixed64.FromRaw(gapRaw);
         // An exterior footprint still has zero vertical gap: complete admission
         // must reject it before that projection can certify a global minimum.
-        if (exterior) origin += Vector3d.Forward * (Fixed64)20;
+        if (exterior) origin += Vector3d.UnitZ * (Fixed64)20;
         Vector2d[] footprint = Square((Fixed64)10);
         bool hit = cone
             ? FixedConvexPrismRelations.TryGetCenteredConeContact(center, rotation, Vector3d.Up,
@@ -209,7 +209,7 @@ public sealed class FixedConvexPrismCurvedWitnessTests
         // Either cardinal support plane attains depth one. The nonzero
         // diagonal vertex direction has zero minimum projection and the same
         // depth throughout its patch; the earlier real edge owns this tie.
-        Vector3d normal = reverse ? Vector3d.Forward : Vector3d.Right;
+        Vector3d normal = reverse ? Vector3d.UnitZ : Vector3d.Right;
         Assert.Equal(normal, contact.Normal);
         Assert.Equal(Fixed64.One, contact.Depth);
         Assert.False(contact.DepthIsClamped);

@@ -70,11 +70,11 @@ public sealed class WideTriangleRelationsEdgeCoverageTests
         var source = new FixedTriangle(new(0, 0, 0), new(4, 0, 0), new(0, 2, 0));
         var target = new FixedTriangle(new(-1, 0, -1), new(-3, 0, -1), new(-1, 1, -1));
         Assert.True(WideTriangleRelations.TryGetEdgeCoverage(source, origin, rotation, target,
-            origin + Vector3d.Forward, otherRotation, out RationalSegmentInterval interval, out int sides));
+            origin + Vector3d.UnitZ, otherRotation, out RationalSegmentInterval interval, out int sides));
         Assert.Equal(2, sides);
         AssertBounds(interval, 1, 4, 3, 4);
         Assert.True(WideTriangleRelations.TryGetEdgeCoverage(new(source.B, source.A, source.C), origin,
-            rotation, target, origin + Vector3d.Forward, otherRotation, out interval, out sides));
+            rotation, target, origin + Vector3d.UnitZ, otherRotation, out interval, out sides));
         Assert.Equal(2, sides);
         AssertBounds(interval, 1, 4, 3, 4);
     }

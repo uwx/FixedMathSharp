@@ -140,7 +140,7 @@ public sealed class FixedConvexHullRelationsTests
             Vector3d.Zero, FixedQuaternion.Identity, second, triangles, edges, penetration, contacts,
             static (pool, contact) => pool.Add(contact)));
         var contact = Assert.Single(contacts);
-        Assert.Equal(Fixed64.Zero, contact.Depth); Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Fixed64.Zero, contact.Depth); Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.True(contact.FirstAnchor.TryGetPoint(out var a)); Assert.Equal(Vector3d.Zero, a);
         Assert.True(contact.SecondAnchor.TryGetPoint(out var b)); Assert.Equal(a, b);
         var domain = new RetainedEdgeQuarterDomain();
@@ -256,7 +256,7 @@ public sealed class FixedConvexHullRelationsTests
     public void LowerDimensionalHullWithIndependentRigidFrames_ShouldPreserveItsFiniteCapsuleExit(bool line)
     {
         Vector3d[] points = line
-            ? new[] { Vector3d.Backward, Vector3d.Zero, Vector3d.Forward }
+            ? new[] { (-Vector3d.UnitZ), Vector3d.Zero, Vector3d.UnitZ }
             : new[] { new Vector3d(0, -1, -1), new Vector3d(0, 1, -1),
                 new Vector3d(0, 1, 1), new Vector3d(0, -1, 1) };
         int[] triangles = line ? new[] { 0, 1, 2 } : new[] { 0, 1, 2, 0, 2, 3 };
@@ -509,7 +509,7 @@ public sealed class FixedConvexHullRelationsTests
     {
         Assert.False(WideTriangleRelations.TryGetClosestNonparallelSegmentParameters(
             Vector3d.Zero, FixedQuaternion.Identity, new FixedSegment(Vector3d.Left, Vector3d.Right),
-            new Vector3d(x, 1, z), FixedQuaternion.Identity, new FixedSegment(Vector3d.Backward, Vector3d.Forward),
+            new Vector3d(x, 1, z), FixedQuaternion.Identity, new FixedSegment((-Vector3d.UnitZ), Vector3d.UnitZ),
             out _, out _, out _, out _));
     }
 
@@ -520,7 +520,7 @@ public sealed class FixedConvexHullRelationsTests
         Vector3d[] second = Array.ConvertAll(first, point => new Vector3d(point.X, point.Y, -point.Z));
         int[] triangles = { 0, 2, 1, 0, 1, 3, 1, 2, 3, 2, 0, 3 };
         int[] edges = { 0, 1, 1, 2, 2, 0, 0, 3, 1, 3, 2, 3 };
-        Vector3d offset = Vector3d.Forward * 2;
+        Vector3d offset = Vector3d.UnitZ * 2;
         Assert.True(WideOrientedBox.TryGetConvexHullPenetration(
             Vector3d.Zero, FixedQuaternion.Identity, first, triangles, edges,
             offset, FixedQuaternion.Identity, second, triangles, edges, out WidePointSpanPenetration penetration));
@@ -1045,7 +1045,7 @@ public sealed class FixedConvexHullRelationsTests
             CubeEdges,
             Vector3d.Zero,
             FixedQuaternion.Identity,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Two,
             Fixed64.Half,
             out FixedContactAnchors contact));
@@ -1236,7 +1236,7 @@ public sealed class FixedConvexHullRelationsTests
             Fixed64.Zero,
             Fixed64.Zero);
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.PiOver4);
 
         Assert.True(FixedConvexHullRelations.ContainsPoint(
@@ -1558,7 +1558,8 @@ public sealed class FixedConvexHullRelationsTests
     public void TryGetCenteredCapsuleContact_DistinguishesRawFaceProjectionBoundary(long beyondRaw)
     {
         Vector3d origin = new(Fixed64.MaxValue - (Fixed64)2, Fixed64.MinValue + (Fixed64)2, Fixed64.Zero);
-        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.PiOver6);
+        // The raw boundary is calibrated to the angle π/6 computed from the exact raw value 13493037704.
+        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.FromRaw(13_493_037_704L) / 6);
         Vector3d center = origin + rotation.Rotate(new Vector3d(
             Fixed64.FromFraction(5, 4), Fixed64.One + Fixed64.FromRaw(beyondRaw), Fixed64.Zero));
         Assert.True(FixedConvexHullRelations.TryGetCenteredCapsuleContact(
@@ -1871,7 +1872,7 @@ public sealed class FixedConvexHullRelationsTests
         var box = new FixedOrientedBox(Vector3d.Zero,
             FixedQuaternion.FromEulerAnglesInDegrees((Fixed64)7, (Fixed64)19, (Fixed64)(-11)),
             new Vector3d(2, 1, 3));
-        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4);
+        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4);
         Vector3d center = new(Fixed64.FromFraction(5, 4), Fixed64.Zero, Fixed64.Zero);
         Vector3d[] points = new Vector3d[CubePoints.Length];
         for (int index = 0; index < points.Length; index++)

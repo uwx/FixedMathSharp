@@ -13,7 +13,7 @@ public sealed class CenteredCylinderRigidFrameTests
     {
         FixedQuaternion firstRotation =
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.PiOver6);
         FixedQuaternion secondRotation =
             FixedQuaternion.FromAxisAngle(
@@ -100,7 +100,7 @@ public sealed class CenteredCylinderRigidFrameTests
     {
         FixedQuaternion quarterTurn =
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.HalfPi);
 
         Assert.True(WideConvexPrismRelations
@@ -246,7 +246,7 @@ public sealed class CenteredCylinderRigidFrameTests
     {
         FixedQuaternion rotation =
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.Pi / (Fixed64)12);
         Assert.True(FixedSegment
             .TryGetCenteredFiniteCylindersContact(
@@ -480,7 +480,7 @@ public sealed class CenteredCylinderRigidFrameTests
             Vector3d.Up,
             Fixed64.Two,
             Fixed64.One,
-            Vector3d.Forward * (Fixed64)3,
+            Vector3d.UnitZ * (Fixed64)3,
             FixedQuaternion.Identity,
             Vector3d.Right,
             Fixed64.Two,
@@ -790,7 +790,7 @@ public sealed class CenteredCylinderRigidFrameTests
                 Vector3d.Right,
                 Fixed64.PiOver6),
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.PiOver6),
             FixedQuaternion.FromAxisAngle(
                 Vector3d.Up,
@@ -800,7 +800,7 @@ public sealed class CenteredCylinderRigidFrameTests
         {
             Vector3d.Up,
             Vector3d.Right,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
         };
         Vector3d[] centers =
         {
@@ -808,7 +808,7 @@ public sealed class CenteredCylinderRigidFrameTests
             new(Fixed64.Half, Fixed64.One + Fixed64.Half, Fixed64.Zero),
             Vector3d.Right * (Fixed64)4,
             Vector3d.Up * (Fixed64)4,
-            Vector3d.Forward * (Fixed64)4,
+            Vector3d.UnitZ * (Fixed64)4,
             new(-2, -2, -1),
             Vector3d.One,
             new(
@@ -906,14 +906,14 @@ public sealed class CenteredCylinderRigidFrameTests
                 Vector3d.Up,
                 Fixed64.Pi / (Fixed64)4),
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.Pi / (Fixed64)3),
         };
         Vector3d[] axes =
         {
             Vector3d.Right,
             Vector3d.Up,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
         };
         ulong state = 0xA076_1D64_78BD_642FUL;
         int contacts = 0;
@@ -1010,7 +1010,7 @@ public sealed class CenteredCylinderRigidFrameTests
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
             Vector3d.Zero,
             FixedQuaternion.Identity,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             firstLength,
             firstRadius,
             secondCenter,
@@ -1027,7 +1027,7 @@ public sealed class CenteredCylinderRigidFrameTests
             secondRadius,
             Vector3d.Zero,
             FixedQuaternion.Identity,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             firstLength,
             firstRadius,
             out FixedContactAnchors reverse));
@@ -1200,7 +1200,7 @@ public sealed class CenteredCylinderRigidFrameTests
         FixedQuaternion firstRotation = FixedQuaternion.Identity;
         FixedQuaternion secondRotation =
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.Pi / (Fixed64)3);
         Fixed64 firstLength =
             Fixed64.FromRaw(4_611_686_769_793_122_804L);
@@ -1226,12 +1226,12 @@ public sealed class CenteredCylinderRigidFrameTests
             .TryGetCenteredFiniteCylindersContact(
                 firstCenter,
                 firstRotation,
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 firstLength,
                 firstRadius,
                 secondCenter,
                 secondRotation,
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 secondLength,
                 secondRadius,
                 out contact);
@@ -1314,7 +1314,7 @@ public sealed class CenteredCylinderRigidFrameTests
             .TryGetCenteredFiniteCylindersContact(
                 Vector3d.Zero,
                 FixedQuaternion.FromAxisAngle(
-                    Vector3d.Forward,
+                    Vector3d.UnitZ,
                     Fixed64.PiOver6),
                 Vector3d.Up,
                 (Fixed64)4,

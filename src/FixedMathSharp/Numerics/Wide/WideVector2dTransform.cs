@@ -28,8 +28,8 @@ internal static class WideVector2dTransform
             return true;
         }
 
-        Fixed64 cosine = FixedMath.Cos(angleInRadians);
-        Fixed64 sine = FixedMath.Sin(angleInRadians);
+        Fixed64 cosine = FixedMath.CosPrecise(angleInRadians);
+        Fixed64 sine = FixedMath.SinPrecise(angleInRadians);
         Signed320 denominatorWide = Product(Fixed64.One, Fixed64.One);
         Signed576 denominator =
             Signed576.ExtendValue(denominatorWide);
@@ -74,8 +74,8 @@ internal static class WideVector2dTransform
         Fixed64 angleInRadians,
         out Vector2d localPoint)
     {
-        Fixed64 cosine = FixedMath.Cos(angleInRadians);
-        Fixed64 sine = FixedMath.Sin(angleInRadians);
+        Fixed64 cosine = FixedMath.CosPrecise(angleInRadians);
+        Fixed64 sine = FixedMath.SinPrecise(angleInRadians);
         Signed192 offsetX = WideArithmetic.SubtractSigned192(
             Signed192.Raw(worldPoint.X),
             Signed192.Raw(origin.X));
@@ -128,8 +128,8 @@ internal static class WideVector2dTransform
         Fixed64 innerAngleInRadians,
         out Vector2d result)
     {
-        Fixed64 cosine = FixedMath.Cos(innerAngleInRadians);
-        Fixed64 sine = FixedMath.Sin(innerAngleInRadians);
+        Fixed64 cosine = FixedMath.CosPrecise(innerAngleInRadians);
+        Fixed64 sine = FixedMath.SinPrecise(innerAngleInRadians);
         Signed320 one =
             Signed320.ExtendValue(Signed192.One);
         Signed576 denominator = Signed576.ExtendValue(
@@ -195,8 +195,8 @@ internal static class WideVector2dTransform
         Fixed64 angleInRadians,
         out Vector2d result)
     {
-        Fixed64 cosine = FixedMath.Cos(angleInRadians);
-        Fixed64 sine = FixedMath.Sin(angleInRadians);
+        Fixed64 cosine = FixedMath.CosPrecise(angleInRadians);
+        Fixed64 sine = FixedMath.SinPrecise(angleInRadians);
         Signed576 denominator = Signed576.One;
         GetRotationNumerators(
             localPoint,
@@ -234,8 +234,8 @@ internal static class WideVector2dTransform
         Fixed64 angleInRadians,
         out Vector2d result)
     {
-        Fixed64 cosine = FixedMath.Cos(angleInRadians);
-        Fixed64 sine = FixedMath.Sin(angleInRadians);
+        Fixed64 cosine = FixedMath.CosPrecise(angleInRadians);
+        Fixed64 sine = FixedMath.SinPrecise(angleInRadians);
         Signed576 denominator = Signed576.One;
         GetRotationNumerators(
             localPoint,
@@ -275,8 +275,8 @@ internal static class WideVector2dTransform
         Fixed64 angleInRadians,
         out Vector2d result)
     {
-        Fixed64 cosine = FixedMath.Cos(angleInRadians);
-        Fixed64 sine = FixedMath.Sin(angleInRadians);
+        Fixed64 cosine = FixedMath.CosPrecise(angleInRadians);
+        Fixed64 sine = FixedMath.SinPrecise(angleInRadians);
         Signed576 denominator = Signed576.One;
         GetRotationNumerators(
             secondLocalPoint,
@@ -319,10 +319,10 @@ internal static class WideVector2dTransform
         Fixed64 frameAngleInRadians,
         out Vector2d localPoint)
     {
-        Fixed64 pointCosine = FixedMath.Cos(pointAngleInRadians);
-        Fixed64 pointSine = FixedMath.Sin(pointAngleInRadians);
-        Fixed64 frameCosine = FixedMath.Cos(frameAngleInRadians);
-        Fixed64 frameSine = FixedMath.Sin(frameAngleInRadians);
+        Fixed64 pointCosine = FixedMath.CosPrecise(pointAngleInRadians);
+        Fixed64 pointSine = FixedMath.SinPrecise(pointAngleInRadians);
+        Fixed64 frameCosine = FixedMath.CosPrecise(frameAngleInRadians);
+        Fixed64 frameSine = FixedMath.SinPrecise(frameAngleInRadians);
         GetRotationNumerators(
             pointLocalPoint,
             pointLocalDisplacement,
@@ -401,10 +401,10 @@ internal static class WideVector2dTransform
         Fixed64 secondAngleInRadians,
         out Vector2d result)
     {
-        Fixed64 firstCosine = FixedMath.Cos(firstAngleInRadians);
-        Fixed64 firstSine = FixedMath.Sin(firstAngleInRadians);
-        Fixed64 secondCosine = FixedMath.Cos(secondAngleInRadians);
-        Fixed64 secondSine = FixedMath.Sin(secondAngleInRadians);
+        Fixed64 firstCosine = FixedMath.CosPrecise(firstAngleInRadians);
+        Fixed64 firstSine = FixedMath.SinPrecise(firstAngleInRadians);
+        Fixed64 secondCosine = FixedMath.CosPrecise(secondAngleInRadians);
+        Fixed64 secondSine = FixedMath.SinPrecise(secondAngleInRadians);
         Signed576 denominator = Signed576.One;
         GetRotationNumerators(
             firstLocalPoint,

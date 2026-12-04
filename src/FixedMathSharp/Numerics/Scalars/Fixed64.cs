@@ -24,7 +24,7 @@ namespace FixedMathSharp;
 [Serializable]
 [MemoryPackable]
 #if MESSAGEPACK_ENABLED
-[MessagePack.MessagePackObject]
+[MessagePack.MessagePackObject(AllowPrivate = true)]
 #endif
 public readonly partial struct Fixed64 : IEquatable<Fixed64>, IComparable<Fixed64>, IEqualityComparer<Fixed64>, IFormattable
 #if NET10_0_OR_GREATER
@@ -151,6 +151,9 @@ public readonly partial struct Fixed64 : IEquatable<Fixed64>, IComparable<Fixed6
     /// Internal constructor for a Fixed64 from a raw long value.
     /// </summary>
     /// <param name="rawValue">Raw long value representing the fixed-point number.</param>
+#if MESSAGEPACK_ENABLED
+    [MessagePack.SerializationConstructor]
+#endif
     [MethodImpl(MethodImplOptions.AggressiveInlining), JsonConstructor]
     internal Fixed64(long rawValue) => this.rawValue = rawValue;
 

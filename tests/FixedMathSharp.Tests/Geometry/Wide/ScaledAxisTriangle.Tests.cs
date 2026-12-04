@@ -111,7 +111,7 @@ public sealed class ScaledAxisTriangleTests
         var clip = new RationalSegmentInterval(unit, four, three, four);
         Assert.True(triangle.TryGetClippedCenteredCapsuleContact(source, new(Fixed64.Zero, Fixed64.Quarter, -Fixed64.Quarter),
             FixedQuaternion.Identity, Fixed64.One, Fixed64.One, Vector3d.Up, clip, out var contact, out var feature, out int endpoint, out bool local));
-        Assert.Equal(Fixed64.One - Fixed64.Quarter, contact.Depth); Assert.Equal(-Vector3d.Forward, contact.Normal);
+        Assert.Equal(Fixed64.One - Fixed64.Quarter, contact.Depth); Assert.Equal(-Vector3d.UnitZ, contact.Normal);
         Assert.Equal(1, feature.EdgeMask); Assert.Equal(0, endpoint); Assert.False(local);
         Assert.Equal(new Vector3d(Fixed64.Zero, -Fixed64.Quarter, Fixed64.Quarter), contact.FirstAnchor.LocalPoint);
     }

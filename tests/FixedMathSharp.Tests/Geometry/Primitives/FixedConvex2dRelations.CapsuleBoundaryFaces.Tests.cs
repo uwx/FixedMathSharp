@@ -117,7 +117,7 @@ public sealed class FixedConvex2dCapsuleBoundaryFaceTests
             Fixed64.PiOver4, (Fixed64)128, Fixed64.Half, Vector2d.Zero, Fixed64.Zero,
             new(new(-128, 0), new(128, 0)), new(0, -1), default, contacts);
         Assert.Equal(1, count);
-        Fixed64 halfCoreProjection = (Fixed64)64 * FixedMath.Cos(Fixed64.PiOver4);
+        Fixed64 halfCoreProjection = (Fixed64)64 * FixedMath.CosPrecise(Fixed64.PiOver4);
         Assert.Equal(Fixed64.Quarter + halfCoreProjection, contacts[0].Depth);
         Assert.Equal(-halfCoreProjection - Fixed64.Half, contacts[0].FirstAnchor.LocalPoint.Y);
     }

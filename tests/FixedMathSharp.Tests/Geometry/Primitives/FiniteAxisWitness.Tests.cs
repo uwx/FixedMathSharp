@@ -135,7 +135,7 @@ public sealed partial class FiniteAxisIntersectionTests
 
         Assert.True(FixedSegment.TryGetCenteredCapsuleSupport(
             Vector3d.Zero,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Zero,
             Fixed64.MaxValue,
             direction,
@@ -143,7 +143,7 @@ public sealed partial class FiniteAxisIntersectionTests
         Assert.Equal(expected, capsule);
         Assert.True(FixedSegment.TryGetCenteredFiniteCylinderSupport(
             Vector3d.Zero,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.One,
             Fixed64.MaxValue,
             direction,
@@ -166,7 +166,7 @@ public sealed partial class FiniteAxisIntersectionTests
 
         Assert.True(FixedSegment.TryGetCenteredCapsuleSupport(
             Vector3d.Zero,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Zero,
             radius,
             positiveDirection,
@@ -174,7 +174,7 @@ public sealed partial class FiniteAxisIntersectionTests
         Assert.Equal(Fixed64.FromRaw(positiveRaw), positive.X);
         Assert.True(FixedSegment.TryGetCenteredCapsuleSupport(
             Vector3d.Zero,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Zero,
             radius,
             negativeDirection,
@@ -194,7 +194,7 @@ public sealed partial class FiniteAxisIntersectionTests
 
         Assert.True(FixedSegment.TryGetCenteredCapsuleSupport(
             new Vector3d(Fixed64.FromRaw(long.MaxValue - radialRaw), Fixed64.Zero, Fixed64.Zero),
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Zero,
             radius,
             direction,
@@ -203,7 +203,7 @@ public sealed partial class FiniteAxisIntersectionTests
 
         Assert.True(FixedSegment.TryGetCenteredCapsuleSupport(
             new Vector3d(Fixed64.FromRaw(long.MinValue + radialRaw), Fixed64.Zero, Fixed64.Zero),
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Zero,
             radius,
             -direction,
@@ -270,22 +270,22 @@ public sealed partial class FiniteAxisIntersectionTests
             : new Vector3d(Fixed64.Zero, face, Fixed64.Zero);
         Fixed64 length = Fixed64.FromRaw(lengthRaw);
         FixedPointAnchor publicAnchor = FixedSegment.GetCenteredFiniteCylinderSupportAnchor(
-            center, rotation, length, Fixed64.One, Vector3d.Forward);
+            center, rotation, length, Fixed64.One, Vector3d.UnitZ);
         Assert.Equal(Vector3d.Down * (length / Fixed64.Two), publicAnchor.LocalPoint);
         FixedPointAnchor defaultAnchor = WideGeometry.GetCenteredCylinderSupportAnchor(
-            center, rotation, length, Fixed64.One, Vector3d.Forward, preferAxialCenter: false);
+            center, rotation, length, Fixed64.One, Vector3d.UnitZ, preferAxialCenter: false);
         Assert.Equal(publicAnchor.LocalPoint, defaultAnchor.LocalPoint);
         Assert.Equal(publicAnchor.LocalDisplacement, defaultAnchor.LocalDisplacement);
         FixedPointAnchor anchor = WideGeometry.GetCenteredCylinderSupportAnchor(
-            center, rotation, length, Fixed64.One, Vector3d.Forward, preferAxialCenter: true);
+            center, rotation, length, Fixed64.One, Vector3d.UnitZ, preferAxialCenter: true);
 
         Assert.Equal(Vector3d.Zero, anchor.LocalPoint);
-        Assert.Equal(Vector3d.Forward, anchor.LocalDisplacement);
+        Assert.Equal(Vector3d.UnitZ, anchor.LocalDisplacement);
         Assert.True(anchor.TryGetPoint(out Vector3d support));
-        Assert.Equal(center + Vector3d.Forward, support);
+        Assert.Equal(center + Vector3d.UnitZ, support);
         Assert.True(anchor.TryGetOffsetFrom(
             new FixedPointAnchor(center, rotation, Vector3d.Zero), out Vector3d offset));
-        Assert.Equal(Vector3d.Forward, offset);
+        Assert.Equal(Vector3d.UnitZ, offset);
     }
 
     [Theory]

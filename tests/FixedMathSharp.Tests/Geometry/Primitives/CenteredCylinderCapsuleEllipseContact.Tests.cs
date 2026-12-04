@@ -218,7 +218,7 @@ public sealed class CenteredCylinderCapsuleEllipseContactTests
             (Fixed64)10000, Fixed64.Zero, out FixedContactAnchors contact));
 
         Assert.Equal((Fixed64)2101, contact.Depth);
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.False(contact.DepthIsClamped);
     }
 

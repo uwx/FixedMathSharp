@@ -686,8 +686,8 @@ public partial struct FixedBoundArea : IEquatable<FixedBoundArea>
         if (radius < Fixed64.Zero)
             throw new ArgumentOutOfRangeException(nameof(radius));
 
-        Fixed64 axisX = -FixedMath.Sin(rotation);
-        Fixed64 axisY = FixedMath.Cos(rotation);
+        Fixed64 axisX = -FixedMath.SinPrecise(rotation);
+        Fixed64 axisY = FixedMath.CosPrecise(rotation);
         return FromMinMax(
             new Vector2d(
                 WideGeometry.GetCenteredFiniteAxisBoundClippedToDomain(

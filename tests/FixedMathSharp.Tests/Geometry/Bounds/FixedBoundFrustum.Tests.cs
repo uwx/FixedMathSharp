@@ -6,8 +6,8 @@ namespace FixedMathSharp.Tests.Bounds;
 
 public class FixedBoundFrustumTests
 {
-    private static readonly FixedPlane CustomNear = new(Vector3d.Backward, Fixed64.One);
-    private static readonly FixedPlane CustomFar = new(Vector3d.Forward, new Fixed64(-5));
+    private static readonly FixedPlane CustomNear = new((-Vector3d.UnitZ), Fixed64.One);
+    private static readonly FixedPlane CustomFar = new(Vector3d.UnitZ, new Fixed64(-5));
     private static readonly FixedPlane CustomLeft = new(Vector3d.Left, new Fixed64(-2));
     private static readonly FixedPlane CustomRight = new(Vector3d.Right, new Fixed64(-2));
     private static readonly FixedPlane CustomTop = new(Vector3d.Up, new Fixed64(-3));
@@ -309,7 +309,7 @@ public class FixedBoundFrustumTests
     public void Intersects_Ray_ReturnsNullWhenFrustumIsBehindRay()
     {
         var frustum = new FixedBoundFrustum(Fixed4x4.Identity);
-        var ray = new FixedRay(new Vector3d(0, 0, 2), Vector3d.Forward);
+        var ray = new FixedRay(new Vector3d(0, 0, 2), Vector3d.UnitZ);
 
         Assert.Null(frustum.Intersects(ray));
     }
@@ -368,7 +368,7 @@ public class FixedBoundFrustumTests
         };
 
         var frustum = new FixedBoundFrustum(planes);
-        planes[0] = new FixedPlane(Vector3d.Forward, Fixed64.Zero);
+        planes[0] = new FixedPlane(Vector3d.UnitZ, Fixed64.Zero);
 
         Assert.Equal(CustomNear, frustum.Near);
         Assert.Throws<ArgumentNullException>(() => new FixedBoundFrustum(null!));
@@ -389,7 +389,7 @@ public class FixedBoundFrustumTests
         Assert.Equal(CustomTop, planes[4]);
         Assert.Equal(CustomBottom, planes[5]);
 
-        planes[0] = new FixedPlane(Vector3d.Forward, Fixed64.Zero);
+        planes[0] = new FixedPlane(Vector3d.UnitZ, Fixed64.Zero);
 
         Assert.Equal(CustomNear, frustum.GetPlanes()[0]);
         Assert.Throws<ArgumentOutOfRangeException>(() => frustum.GetPlane(-1));

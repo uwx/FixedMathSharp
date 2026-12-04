@@ -45,7 +45,7 @@ public sealed class FixedSlabProjectionTests
     public void UnclippedWinnerAdmission_PreservesEndpointTiesAndShapeKinds()
     {
         Assert.True(FixedSlabProjection.TryGetCapsuleSupport(
-            Vector3d.Zero, Vector3d.Forward, (Fixed64)4, Fixed64.One,
+            Vector3d.Zero, Vector3d.UnitZ, (Fixed64)4, Fixed64.One,
             WideSlab, Vector2d.Right, out Vector2d capsule));
         Assert.Equal(new Vector2d(Fixed64.One, (Fixed64)(-2)), capsule);
 
@@ -75,7 +75,7 @@ public sealed class FixedSlabProjectionTests
         Assert.True(cylinder.X > Fixed64.Zero);
 
         Assert.True(FixedSlabProjection.TryGetCapsuleSupport(
-            Vector3d.Zero, Vector3d.Backward, (Fixed64)4, Fixed64.One,
+            Vector3d.Zero, (-Vector3d.UnitZ), (Fixed64)4, Fixed64.One,
             WideSlab, Vector2d.Right, out Vector2d reversedTie));
         Assert.Equal(new Vector2d(Fixed64.One, (Fixed64)(-2)), reversedTie);
 

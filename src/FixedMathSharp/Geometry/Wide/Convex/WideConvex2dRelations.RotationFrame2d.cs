@@ -21,8 +21,8 @@ internal static partial class WideConvex2dRelations
 
         internal RotationFrame2d(Fixed64 rotation)
             : this(
-                Signed192.Raw(FixedMath.Cos(rotation)),
-                Signed192.Raw(FixedMath.Sin(rotation)))
+                Signed192.Raw(FixedMath.CosPrecise(rotation)),
+                Signed192.Raw(FixedMath.SinPrecise(rotation)))
         {
         }
 

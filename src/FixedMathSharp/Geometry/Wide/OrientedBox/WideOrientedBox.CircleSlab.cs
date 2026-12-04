@@ -467,8 +467,8 @@ internal static partial class WideOrientedBox
         Signed576 worldY = WideArithmetic.SubtractSigned576(
             default,
             Signed576.ExtendValue(boxToSlabAxis.Z));
-        Signed192 cosine = Signed192.Raw(FixedMath.Cos(frameRotation));
-        Signed192 sine = Signed192.Raw(FixedMath.Sin(frameRotation));
+        Signed192 cosine = Signed192.Raw(FixedMath.CosPrecise(frameRotation));
+        Signed192 sine = Signed192.Raw(FixedMath.SinPrecise(frameRotation));
         Signed576 localX = WideArithmetic.AddSigned576(
             WideArithmetic.MultiplySigned576(worldX, cosine),
             WideArithmetic.MultiplySigned576(worldY, sine));

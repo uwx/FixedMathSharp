@@ -98,7 +98,7 @@ public class CurvedPrismDomainTests
         // or stationary rim candidate; the native-Up axis point is inside.
         Assert.Equal((Fixed64)4, contact.Depth);
         Assert.False(contact.DepthIsClamped);
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Fixed64 baseY = reverseAxis ? Fixed64.Half : -Fixed64.Half;
         Assert.Equal(new FixedPointAnchor(Vector3d.Zero, FixedQuaternion.Identity,
             new Vector3d(Fixed64.Zero, baseY, Fixed64.One)), contact.FirstAnchor);
@@ -234,7 +234,7 @@ public class CurvedPrismDomainTests
         Assert.True(CurvedPrismContact.TryGetContact(own, new(default, default, certificates: certificates),
             center, FixedQuaternion.Identity, Vector3d.Zero, out FixedContactAnchors contact, out int face, out bool physical, out int certificate));
         Assert.True(physical); Assert.Equal(2, face); Assert.Equal(0, certificate);
-        Assert.Equal(Fixed64.Quarter, contact.Depth); Assert.Equal(Vector3d.Backward, contact.Normal);
+        Assert.Equal(Fixed64.Quarter, contact.Depth); Assert.Equal((-Vector3d.UnitZ), contact.Normal);
         Assert.Equal(supplied.FirstAnchor, contact.FirstAnchor); Assert.Equal(supplied.SecondAnchor, contact.SecondAnchor);
     }
     [Theory]
@@ -785,7 +785,7 @@ public class CurvedPrismDomainTests
         Assert.True(CurvedPrismContact.TryGetContact(geometry, new(edges, default, certificates: certificates), center,
             FixedQuaternion.Identity, Vector3d.Zero, out var contact, out int face, out physical, out int certificate));
         Assert.Equal(2, face); Assert.Equal(0, certificate); Assert.True(physical);
-        Assert.Equal(Fixed64.Zero, contact.Depth); Assert.Equal(Vector3d.Backward, contact.Normal);
+        Assert.Equal(Fixed64.Zero, contact.Depth); Assert.Equal((-Vector3d.UnitZ), contact.Normal);
     }
 
     [Theory]
@@ -807,7 +807,7 @@ public class CurvedPrismDomainTests
         Span<PrismCurvedBoundaryLine> lines = stackalloc PrismCurvedBoundaryLine[1] { line };
         int visits = 0;
         void Visit(int ordinal, in FixedContactAnchors contact, int comparison)
-        { visits++; Assert.Equal(0, comparison); Assert.Equal(vertical ? Vector3d.Down : Vector3d.Backward, contact.Normal); Assert.Equal(Fixed64.FromFraction(7, 8), contact.Depth); }
+        { visits++; Assert.Equal(0, comparison); Assert.Equal(vertical ? Vector3d.Down : (-Vector3d.UnitZ), contact.Normal); Assert.Equal(Fixed64.FromFraction(7, 8), contact.Depth); }
         Assert.True(CurvedPrismContact.TryGetContact(geometry, new(default, default, certificates: certificates), center,
             FixedQuaternion.Identity, Vector3d.Zero, out _, out _, out _, out _, lines, Visit));
         Assert.Equal(1, visits);

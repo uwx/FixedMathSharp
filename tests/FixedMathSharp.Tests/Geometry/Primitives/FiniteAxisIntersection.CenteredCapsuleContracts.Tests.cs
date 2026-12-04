@@ -213,7 +213,7 @@ public sealed partial class FiniteAxisIntersectionTests
         Assert.Equal(Vector3d.Zero, surface3d);
         Assert.False(TryGetUnrepresentableSurface3d(Vector3d.Up, out surface3d));
         Assert.Equal(Vector3d.Zero, surface3d);
-        Assert.False(TryGetUnrepresentableSurface3d(Vector3d.Forward, out surface3d));
+        Assert.False(TryGetUnrepresentableSurface3d(Vector3d.UnitZ, out surface3d));
         Assert.Equal(Vector3d.Zero, surface3d);
     }
 

@@ -606,7 +606,7 @@ public class Fixed64Tests
         int fourth, int divisorSign, long expectedRaw)
     {
         Assert.True(Fixed64.TryMultiplyDivideBySum(
-            Fixed64.Pi, Fixed64.Quarter, Fixed64.Quarter, (Fixed64)fourth,
+            Fixed64.FromRaw(13_493_037_704L), Fixed64.Quarter, Fixed64.Quarter, (Fixed64)fourth, // raw π whose product has exact binary ties
             (Fixed64)(3 * divisorSign), Fixed64.Zero, Fixed64.Zero, Fixed64.Zero,
             out Fixed64 result));
         Assert.Equal(Fixed64.FromRaw(expectedRaw), result);
@@ -2348,8 +2348,8 @@ public class Fixed64Tests
     {
         Assert.Equal(FixedMath.DegToRad(new Fixed64(90)), new Fixed64(90).ToRadians());
         Assert.Equal(FixedMath.RadToDeg(Fixed64.HalfPi), Fixed64.HalfPi.ToDegrees());
-        Assert.Equal(FixedMath.Sin(Fixed64.HalfPi), Fixed64.HalfPi.Sin());
-        Assert.Equal(FixedMath.Cos(Fixed64.HalfPi), Fixed64.HalfPi.Cos());
+        Assert.Equal(FixedMath.SinPrecise(Fixed64.HalfPi), Fixed64.HalfPi.Sin());
+        Assert.Equal(FixedMath.CosPrecise(Fixed64.HalfPi), Fixed64.HalfPi.Cos());
         Assert.Equal(FixedMath.Tan(Fixed64.PiOver4), Fixed64.PiOver4.Tan());
         Assert.Equal(FixedMath.Acos(Fixed64.Half), Fixed64.Half.Acos());
         Assert.Equal(FixedMath.Asin(Fixed64.Half), Fixed64.Half.Asin());

@@ -41,10 +41,13 @@ public static partial class FixedMath
 
     internal const double PI_DOUBLE = 3.14159265358979323846d;
     /// <summary>
-    /// Represents the mathematical constant π (pi).
+    /// Represents the mathematical constant π (pi), rounded to the nearest raw unit.
     /// </summary>
-    /// <remarks>The value is approximately 3.14159265358979323846.</remarks>
-    internal const long PI_LONG = (long)(PI_DOUBLE * ONE_L);
+    /// <remarks>
+    /// The value is approximately 3.14159265358979323846. This is the fork's rounded raw payload
+    /// (13493037705); upstream truncates to 13493037704.
+    /// </remarks>
+    internal const long PI_LONG = 13493037705L;
 
     internal const double LN2_DOUBLE = 0.6931471805599453d;
     /// <summary>
@@ -63,6 +66,12 @@ public static partial class FixedMath
     internal const long SIN_COEFF_3_LONG = 715827922L;
     internal const long SIN_COEFF_5_LONG = 35789249L;
     internal const long SIN_COEFF_7_LONG = 841334L;
+
+    // The fork's single-range sine polynomial on [0, pi/2] (rounded raw payloads of
+    // 0.16666667605750263, 0.008332834113389254 and 0.00019588856957852840).
+    internal const long FORK_SIN_COEFF_3_LONG = 715827923L;
+    internal const long FORK_SIN_COEFF_5_LONG = 35789250L;
+    internal const long FORK_SIN_COEFF_7_LONG = 841335L;
 
     // Nearest Q32.32 Taylor coefficients for cosine on [0, pi/4].
     internal const long COS_COEFF_2_LONG = 2147483648L; // round(2^32 / 2!)
@@ -458,15 +467,15 @@ public static partial class FixedMath
         Fixed64.MultiplyDivide(deg, Fixed64.Pi, Fixed64.OneEighty, out _);
 
     /// <summary>
-    /// Computes the sine of a given angle in radians using complementary
-    /// reduced-range polynomial approximations.
+    /// Computes the sine of a given angle in radians using the fork's
+    /// single-range minimax polynomial approximation.
     /// </summary>
     /// <param name="x">The angle in radians.</param>
     /// <returns>The sine of the given angle, in fixed-point format.</returns>
     /// <remarks>
     /// The input is normalized to [-π, π], reflected into [0, π/2], and
-    /// evaluated as sine on [0, π/4] or cosine on [0, π/4]. Exact quadrant
-    /// anchors remain exact without introducing a discontinuity beside them.
+    /// evaluated with a Chebyshev-style odd polynomial. Exact quadrant
+    /// anchors remain exact.
     /// </remarks>
     public static Fixed64 Sin(Fixed64 x)
     {
@@ -495,7 +504,13 @@ public static partial class FixedMath
         if (x > Fixed64.HalfPi)
             x = Fixed64.Pi - x;
 
-        Fixed64 result = SinReduced(x);
+        // Fork sine polynomial on the reflected range [0, π/2].
+        Fixed64 x2 = x * x;
+        Fixed64 x4 = x2 * x2;
+        Fixed64 result = x * (Fixed64.One
+                              - x2 * Fixed64.FromRaw(FORK_SIN_COEFF_3_LONG)
+                              + x4 * Fixed64.FromRaw(FORK_SIN_COEFF_5_LONG)
+                              - x4 * x2 * Fixed64.FromRaw(FORK_SIN_COEFF_7_LONG));
 
         return flip ? -result : result;
     }
@@ -506,10 +521,10 @@ public static partial class FixedMath
     /// <param name="x">The angle in radians.</param>
     /// <returns>The cosine of the given angle, in fixed-point format.</returns>
     /// <remarks>
-    /// - Instead of directly approximating cosine, this function derives <c>cos(x)</c> using 
+    /// - Instead of directly approximating cosine, this function derives <c>cos(x)</c> using
     ///   the identity <c>cos(x) = sin(x + π/2)</c>.
-    /// - The underlying sine function uses complementary reduced-range
-    ///   sine and cosine polynomials so quadrant anchors remain continuous.
+    /// - The underlying sine function is the fork's single-range polynomial; use
+    ///   <see cref="CosPrecise(Fixed64)"/> when accuracy matters.
     /// - The function automatically normalizes input values to the range [-π, π] for stability.
     /// </remarks>
     public static Fixed64 Cos(Fixed64 x)
@@ -517,6 +532,59 @@ public static partial class FixedMath
         long xl = x.rawValue;
         long rawAngle = xl + (xl > 0 ? -Fixed64.Pi.rawValue - Fixed64.HalfPi.rawValue : Fixed64.HalfPi.rawValue);
         return Sin(Fixed64.FromRaw(rawAngle));
+    }
+
+    /// <summary>
+    /// Computes the sine of a given angle in radians using upstream's complementary
+    /// reduced-range polynomial approximations (absolute error around 2⁻³²).
+    /// </summary>
+    /// <param name="x">The angle in radians.</param>
+    /// <returns>The sine of the given angle, in fixed-point format.</returns>
+    /// <remarks>
+    /// <see cref="Sin(Fixed64)"/> keeps the fork's single-range polynomial, whose absolute error is
+    /// roughly 1e-4. Rotation factories and geometry use this accurate form so that the quaternions
+    /// and frames they build pass the strict normalization checks of the geometry APIs.
+    /// </remarks>
+    public static Fixed64 SinPrecise(Fixed64 x)
+    {
+        if (x == Fixed64.Zero) return Fixed64.Zero;
+        if (x == Fixed64.HalfPi) return Fixed64.One;
+        if (x == -Fixed64.HalfPi) return -Fixed64.One;
+        if (x == Fixed64.Pi) return Fixed64.Zero;
+        if (x == -Fixed64.Pi) return Fixed64.Zero;
+        if (x == Fixed64.TwoPi || x == -Fixed64.TwoPi) return Fixed64.Zero;
+
+        x %= Fixed64.TwoPi;
+        if (x < -Fixed64.Pi)
+            x += Fixed64.TwoPi;
+        else if (x > Fixed64.Pi)
+            x -= Fixed64.TwoPi;
+
+        bool flip = false;
+        if (x < Fixed64.Zero)
+        {
+            x = -x;
+            flip = true;
+        }
+
+        if (x > Fixed64.HalfPi)
+            x = Fixed64.Pi - x;
+
+        Fixed64 result = SinReduced(x);
+
+        return flip ? -result : result;
+    }
+
+    /// <summary>
+    /// Computes the cosine of a given angle in radians as <c>sin(x + π/2)</c> using <see cref="SinPrecise(Fixed64)"/>.
+    /// </summary>
+    /// <param name="x">The angle in radians.</param>
+    /// <returns>The cosine of the given angle, in fixed-point format.</returns>
+    public static Fixed64 CosPrecise(Fixed64 x)
+    {
+        long xl = x.rawValue;
+        long rawAngle = xl + (xl > 0 ? -Fixed64.Pi.rawValue - Fixed64.HalfPi.rawValue : Fixed64.HalfPi.rawValue);
+        return SinPrecise(Fixed64.FromRaw(rawAngle));
     }
 
     /// <summary>

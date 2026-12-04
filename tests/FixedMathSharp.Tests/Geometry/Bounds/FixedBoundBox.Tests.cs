@@ -52,7 +52,7 @@ public class FixedBoundBoxTests
         Vector3d ySupport = baseCenter
             + Vector3d.GetNormalizedProjectionOnPlane(Vector3d.Up, axis);
         Vector3d zSupport = baseCenter
-            + Vector3d.GetNormalizedProjectionOnPlane(Vector3d.Forward, axis);
+            + Vector3d.GetNormalizedProjectionOnPlane(Vector3d.UnitZ, axis);
         Assert.True(box.Contains(apex));
         Assert.True(box.Contains(xSupport));
         Assert.True(box.Contains(ySupport));

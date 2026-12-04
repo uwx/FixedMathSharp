@@ -34,6 +34,9 @@ namespace FixedMathSharp;
 /// - Useful for fixed-point math scenarios where floating-point precision is insufficient or not desired.
 /// </remarks>
 [Serializable]
+#if MESSAGEPACK_ENABLED
+[MessagePack.MessagePackObject]
+#endif
 [MemoryPackable]
 public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IEqualityComparer<Vector2d>, IFormattable
 #if NET10_0_OR_GREATER
@@ -95,6 +98,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// The X component of the vector.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(0)]
+#endif
     [MemoryPackOrder(0)]
     public Fixed64 X;
 
@@ -102,6 +108,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// The Y component of the vector.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(1)]
+#endif
     [MemoryPackOrder(1)]
     public Fixed64 Y;
 
@@ -144,6 +153,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// </summary>
     /// <value>The perpendicular copy <c>(Y, −X)</c>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector2d RotatedRight
     {
@@ -156,6 +168,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// </summary>
     /// <value>The perpendicular copy <c>(−Y, X)</c>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector2d RotatedLeft
     {
@@ -168,6 +183,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// </summary>
     /// <value>The perpendicular copy <c>(−Y, X)</c>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector2d RightHandNormal
     {
@@ -180,6 +198,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// </summary>
     /// <value>The perpendicular copy <c>(Y, −X)</c>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector2d LeftHandNormal
     {
@@ -190,6 +211,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// <summary>Gets a normalized copy of the vector.</summary>
     /// <value>The approximate unit vector in the same direction, or zero for a zero vector.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector2d Normalized
     {
@@ -202,6 +226,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// </summary>
     /// <value>The Euclidean length in input units, saturated to <see cref="Fixed64.MaxValue"/> when too large. Values within the normalization tolerance report one.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 Magnitude
     {
@@ -212,6 +239,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// <summary>Gets the squared length of the vector.</summary>
     /// <value>The rounded sum of the squared components, in squared input units and saturated at <see cref="Fixed64.MaxValue"/>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 MagnitudeSquared
     {
@@ -224,6 +254,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// </summary>
     /// <value>A deterministic weighted sum of the raw components using wrapping 64-bit arithmetic.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public long LongStateHash
     {
@@ -236,6 +269,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// </summary>
     /// <value>The signed remainder of <see cref="LongStateHash"/> modulo <see cref="int.MaxValue"/>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public int StateHash
     {
@@ -250,6 +286,9 @@ public partial struct Vector2d : IEquatable<Vector2d>, IComparable<Vector2d>, IE
     /// <value>The selected component. Setting it replaces only that component.</value>
     /// <exception cref="IndexOutOfRangeException"><paramref name="index"/> is outside the interval [0, 1].</exception>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 this[int index]
     {

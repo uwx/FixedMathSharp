@@ -18,7 +18,7 @@ public class FixedBoundBoxRigidFiniteAxisTests
         Fixed64 inwardTwo = Fixed64.FromRaw(maximumFace ? -2L : 2L);
         Vector3d center = new(face, Fixed64.Zero, Fixed64.Zero);
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             maximumFace ? -Fixed64.HalfPi : Fixed64.HalfPi);
         Vector3d expectedMin = maximumFace
             ? new Vector3d(face + inwardTwo, Fixed64.Zero, Fixed64.Zero)
@@ -59,7 +59,7 @@ public class FixedBoundBoxRigidFiniteAxisTests
     public void RigidConeBounds_RoundCombinedBaseRimOnlyOnce()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             -FixedMath.Acos(Fixed64.FromFraction(3, 5)));
 
         FixedBoundBox bounds =
@@ -77,7 +77,7 @@ public class FixedBoundBoxRigidFiniteAxisTests
             FixedBoundBox.FromCenteredFiniteConeClippedToDomain(
                 Vector3d.Zero,
                 FixedQuaternion.FromAxisAngle(
-                    Vector3d.Forward,
+                    Vector3d.UnitZ,
                     FixedMath.Acos(Fixed64.FromFraction(3, 5))),
                 Vector3d.Up,
                 Fixed64.FromRaw(2L),

@@ -19,9 +19,9 @@ public sealed class WideTriangleProjectionTests
     {
         Vector3d center = new(x, y, 7);
         FixedPointAnchor first = WideGeometry.GetCenteredCapsuleSupportAnchor(center,
-            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)length, Fixed64.Zero, -Vector3d.Forward, -1);
+            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)length, Fixed64.Zero, -Vector3d.UnitZ, -1);
         FixedPointAnchor second = WideGeometry.GetCenteredCapsuleSupportAnchor(center,
-            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)length, Fixed64.Zero, -Vector3d.Forward, 1);
+            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)length, Fixed64.Zero, -Vector3d.UnitZ, 1);
         Assert.Equal(expected, WideTriangleRelations.TryGetProjectedCoreParameter(
             Triangle, Vector3d.Zero, FixedQuaternion.Identity, first, second,
             center, FixedQuaternion.Identity, Vector3d.Right, (Fixed64)length, out var n, out var d));
@@ -48,9 +48,9 @@ public sealed class WideTriangleProjectionTests
         Vector3d start = new(ax, ay, 7), end = new(bx, by, 7);
         var feature = new FixedTriangle(start, end, end);
         FixedPointAnchor first = WideGeometry.GetCenteredCapsuleSupportAnchor(Vector3d.Zero,
-            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, Fixed64.Zero, -Vector3d.Forward, -1);
+            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, Fixed64.Zero, -Vector3d.UnitZ, -1);
         FixedPointAnchor second = WideGeometry.GetCenteredCapsuleSupportAnchor(Vector3d.Zero,
-            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, Fixed64.Zero, -Vector3d.Forward, 1);
+            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, Fixed64.Zero, -Vector3d.UnitZ, 1);
         Assert.Equal(expected, WideTriangleRelations.TryGetProjectedCoreParameter(
             feature, Vector3d.Zero, FixedQuaternion.Identity, first, second,
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, out var n, out var d));
@@ -69,9 +69,9 @@ public sealed class WideTriangleProjectionTests
         Vector3d center = new(Fixed64.FromRaw(4), Fixed64.MinIncrement, Fixed64.One);
         Fixed64 length = Fixed64.FromRaw(5);
         FixedPointAnchor first = WideGeometry.GetCenteredCapsuleSupportAnchor(center,
-            FixedQuaternion.Identity, Vector3d.Right, length, Fixed64.Zero, -Vector3d.Forward, -1);
+            FixedQuaternion.Identity, Vector3d.Right, length, Fixed64.Zero, -Vector3d.UnitZ, -1);
         FixedPointAnchor second = WideGeometry.GetCenteredCapsuleSupportAnchor(center,
-            FixedQuaternion.Identity, Vector3d.Right, length, Fixed64.Zero, -Vector3d.Forward, 1);
+            FixedQuaternion.Identity, Vector3d.Right, length, Fixed64.Zero, -Vector3d.UnitZ, 1);
         Assert.True(WideTriangleRelations.TryGetProjectedCoreParameter(
             triangle, Vector3d.Zero, FixedQuaternion.Identity, first, second,
             center, FixedQuaternion.Identity, Vector3d.Right, length, out var n, out var d));
@@ -101,9 +101,9 @@ public sealed class WideTriangleProjectionTests
         // their admitted finite intervals never intersect inside the triangle.
         Vector3d center = new(0, 3, 7), axis = new Vector3d(1, 1, 0).Normalized;
         FixedPointAnchor first = WideGeometry.GetCenteredCapsuleSupportAnchor(center,
-            FixedQuaternion.Identity, axis, (Fixed64)8, Fixed64.Zero, -Vector3d.Forward, -1);
+            FixedQuaternion.Identity, axis, (Fixed64)8, Fixed64.Zero, -Vector3d.UnitZ, -1);
         FixedPointAnchor second = WideGeometry.GetCenteredCapsuleSupportAnchor(center,
-            FixedQuaternion.Identity, axis, (Fixed64)8, Fixed64.Zero, -Vector3d.Forward, 1);
+            FixedQuaternion.Identity, axis, (Fixed64)8, Fixed64.Zero, -Vector3d.UnitZ, 1);
         Assert.False(WideTriangleRelations.TryGetProjectedCoreParameter(
             Triangle, Vector3d.Zero, FixedQuaternion.Identity, first, second,
             center, FixedQuaternion.Identity, axis, (Fixed64)8, out _, out _));
@@ -114,9 +114,9 @@ public sealed class WideTriangleProjectionTests
     {
         Vector3d center = new(-3, -3, 7), axis = new Vector3d(1, 1, 0).Normalized;
         FixedPointAnchor first = WideGeometry.GetCenteredCapsuleSupportAnchor(center,
-            FixedQuaternion.Identity, axis, (Fixed64)12, Fixed64.Zero, -Vector3d.Forward, -1);
+            FixedQuaternion.Identity, axis, (Fixed64)12, Fixed64.Zero, -Vector3d.UnitZ, -1);
         FixedPointAnchor second = WideGeometry.GetCenteredCapsuleSupportAnchor(center,
-            FixedQuaternion.Identity, axis, (Fixed64)12, Fixed64.Zero, -Vector3d.Forward, 1);
+            FixedQuaternion.Identity, axis, (Fixed64)12, Fixed64.Zero, -Vector3d.UnitZ, 1);
         Assert.True(WideTriangleRelations.TryGetProjectedCoreParameter(
             Triangle, Vector3d.Zero, FixedQuaternion.Identity, first, second,
             center, FixedQuaternion.Identity, axis, (Fixed64)12, out var n, out var d));
@@ -133,9 +133,9 @@ public sealed class WideTriangleProjectionTests
     {
         var triangle = new FixedTriangle(new Vector3d(a, 0, 7), new Vector3d(b, 0, 7), new Vector3d(c, 0, 7));
         FixedPointAnchor first = WideGeometry.GetCenteredCapsuleSupportAnchor(Vector3d.Zero,
-            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, Fixed64.Zero, -Vector3d.Forward, -1);
+            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, Fixed64.Zero, -Vector3d.UnitZ, -1);
         FixedPointAnchor second = WideGeometry.GetCenteredCapsuleSupportAnchor(Vector3d.Zero,
-            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, Fixed64.Zero, -Vector3d.Forward, 1);
+            FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, Fixed64.Zero, -Vector3d.UnitZ, 1);
         Assert.True(WideTriangleRelations.TryGetProjectedCoreParameter(
             triangle, Vector3d.Zero, FixedQuaternion.Identity, first, second,
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right, (Fixed64)4, out var n, out var d));

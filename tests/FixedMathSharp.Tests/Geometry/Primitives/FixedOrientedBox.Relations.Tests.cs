@@ -140,7 +140,7 @@ public sealed class FixedOrientedBoxRelationTests
         {
             0 => negative ? -Vector3d.Right : Vector3d.Right,
             1 => negative ? -Vector3d.Up : Vector3d.Up,
-            _ => negative ? -Vector3d.Forward : Vector3d.Forward
+            _ => negative ? -Vector3d.UnitZ : Vector3d.UnitZ
         };
         var box = new FixedOrientedBox(
             Vector3d.Zero,

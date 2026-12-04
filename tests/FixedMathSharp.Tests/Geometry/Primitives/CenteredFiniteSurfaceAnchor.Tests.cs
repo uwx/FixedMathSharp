@@ -10,7 +10,7 @@ public sealed class CenteredFiniteSurfaceAnchorTests
     public void CylinderSurfaceAnchor_RetainsTheAuthoritativeRigidFrame()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Pi / (Fixed64)5);
         Vector3d center = new(
             (Fixed64)7,
@@ -49,7 +49,7 @@ public sealed class CenteredFiniteSurfaceAnchorTests
     {
         Fixed64 rawUnit = Fixed64.FromRaw(1L);
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.HalfPi);
         Vector3d point = new(
             (Fixed64)(-2),
@@ -78,7 +78,7 @@ public sealed class CenteredFiniteSurfaceAnchorTests
     public void CylinderSurfaceAnchor_ProjectsAgainstTheExactQuaternionBasis()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Pi / (Fixed64)7);
         Vector3d center = new(
             Fixed64.MinValue,
@@ -149,7 +149,7 @@ public sealed class CenteredFiniteSurfaceAnchorTests
     public void ConeSurfaceAnchor_ClassifiesTheExactRotatedBasePlane()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Pi / (Fixed64)7);
         Vector3d center = new(
             Fixed64.MinValue,

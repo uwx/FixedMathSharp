@@ -36,7 +36,7 @@ public sealed class ZeroCoreContactTests
         Vector3d center = new(Fixed64.FromRaw(1L), Fixed64.FromRaw(2L), Fixed64.FromRaw(2L));
         Assert.Equal(hit, FixedSegment.TryGetCenteredCapsulesContact(
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Up, Fixed64.Zero, Fixed64.FromRaw(1L),
-            center, FixedQuaternion.Identity, Vector3d.Forward, Fixed64.Zero, Fixed64.FromRaw(secondRadius),
+            center, FixedQuaternion.Identity, Vector3d.UnitZ, Fixed64.Zero, Fixed64.FromRaw(secondRadius),
             Vector3d.Right, out FixedContactAnchors contact));
         Assert.Equal(depth, contact.Depth.rawValue);
         Assert.False(contact.DepthIsClamped);
@@ -57,11 +57,11 @@ public sealed class ZeroCoreContactTests
         Vector3d center = new(Fixed64.FromRaw(3L), Fixed64.FromRaw(4L), Fixed64.Zero);
         Assert.Equal(closed, FixedSegment.TryGetCenteredCapsulesContact(
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Up, Fixed64.Zero, Fixed64.FromRaw(2L),
-            center, FixedQuaternion.Identity, Vector3d.Forward, Fixed64.Zero, Fixed64.FromRaw(secondRadius),
+            center, FixedQuaternion.Identity, Vector3d.UnitZ, Fixed64.Zero, Fixed64.FromRaw(secondRadius),
             Vector3d.Right, out _));
         Assert.Equal(strict, FixedSegment.DoCenteredCapsulesOverlapStrict(
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Up, Fixed64.Zero, Fixed64.FromRaw(2L),
-            center, FixedQuaternion.Identity, Vector3d.Forward, Fixed64.Zero, Fixed64.FromRaw(secondRadius)));
+            center, FixedQuaternion.Identity, Vector3d.UnitZ, Fixed64.Zero, Fixed64.FromRaw(secondRadius)));
     }
 
     // All values are raw Q32.32 units. Expectations come from rA + rB -
@@ -103,7 +103,7 @@ public sealed class ZeroCoreContactTests
         FixedQuaternion turn = new(Fixed64.Zero, Fixed64.Zero, Fixed64.One, Fixed64.Zero);
         Assert.Equal(expectedHit, FixedSegment.TryGetCenteredCapsulesContact(
             new Vector3d(a.X, a.Y, Fixed64.Zero), turn, Vector3d.Up, Fixed64.Zero, firstRadius,
-            new Vector3d(b.X, b.Y, Fixed64.Zero), turn, Vector3d.Forward, Fixed64.Zero, secondRadius,
+            new Vector3d(b.X, b.Y, Fixed64.Zero), turn, Vector3d.UnitZ, Fixed64.Zero, secondRadius,
             Vector3d.Right, out FixedContactAnchors spatial));
         Assert.Equal(expectedDepth, spatial.Depth.rawValue);
         Assert.Equal(expectedClamp, spatial.DepthIsClamped);
@@ -134,7 +134,7 @@ public sealed class ZeroCoreContactTests
             Vector2d.Right, out FixedContactAnchors2d planar));
         Assert.True(FixedSegment.TryGetCenteredCapsulesContact(
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Up, Fixed64.Zero, unit,
-            new Vector3d(unit, unit, Fixed64.Zero), FixedQuaternion.Identity, Vector3d.Forward,
+            new Vector3d(unit, unit, Fixed64.Zero), FixedQuaternion.Identity, Vector3d.UnitZ,
             Fixed64.Zero, unit, Vector3d.Right, out FixedContactAnchors spatial));
 
         Assert.True(planar.FirstAnchor.TryGetPoint(out Vector2d first));

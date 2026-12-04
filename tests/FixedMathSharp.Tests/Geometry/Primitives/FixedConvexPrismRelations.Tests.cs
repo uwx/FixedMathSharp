@@ -338,7 +338,7 @@ public sealed class FixedConvexPrismRelationsTests
     {
         FixedQuaternion rotation = horizontalAxis
             ? FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.HalfPi)
             : FixedQuaternion.Identity;
 
@@ -360,7 +360,7 @@ public sealed class FixedConvexPrismRelationsTests
     public void HorizontalCapsule_BeyondPrismEdgeRadius_ShouldRejectEndpointAxisSeparation()
     {
         FixedQuaternion horizontal = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.HalfPi);
 
         Assert.False(FixedConvexPrismRelations
@@ -526,7 +526,7 @@ public sealed class FixedConvexPrismRelationsTests
             point);
         // The first planar face has axis -Z. Equal straddling depths
         // retain its negative-depth branch, whose physical normal is +Z.
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.Equal(Fixed64.MaxValue, contact.Depth);
         Assert.True(contact.DepthIsClamped);
     }
@@ -650,7 +650,7 @@ public sealed class FixedConvexPrismRelationsTests
     public void FiniteShapeContacts_RetainTheSuppliedRigidAxisFrame()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.PiOver4);
 
         Assert.True(FixedConvexPrismRelations.TryGetCenteredCapsuleContact(

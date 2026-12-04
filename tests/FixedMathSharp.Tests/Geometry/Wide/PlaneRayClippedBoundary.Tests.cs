@@ -123,7 +123,7 @@ public class PlaneRayClippedBoundaryTests
     {
         Fixed64 extent = Fixed64.MaxValue;
         FixedTriangle plane = new(new Vector3d(-extent, extent, -extent), new(extent, -extent, -extent), new(Fixed64.Zero, Fixed64.Zero, extent));
-        Vector3d middle = curvedExit ? Vector3d.Forward : Vector3d.Zero;
+        Vector3d middle = curvedExit ? Vector3d.UnitZ : Vector3d.Zero;
         FixedSegment segment = new(new Vector3d(-extent, extent, middle.Z), new(extent, -extent, middle.Z));
         Fixed64 height = curvedExit ? Fixed64.MaxValue : Fixed64.FromRaw(1L << 58);
         Fixed64 radius = curvedExit ? Fixed64.Two : Fixed64.MaxValue;
@@ -233,7 +233,7 @@ public class PlaneRayClippedBoundaryTests
         ConePlaneRayFrame frame = new(plane, Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Zero, FixedQuaternion.Identity, (Fixed64)4, Fixed64.Two);
         FixedSegment segment = vertical ? new(-Vector3d.Up * (Fixed64)4, Vector3d.Up * (Fixed64)4)
-            : geometry == 1 ? new(-Vector3d.Forward * Fixed64.Two, Vector3d.Forward * Fixed64.Two)
+            : geometry == 1 ? new(-Vector3d.UnitZ * Fixed64.Two, Vector3d.UnitZ * Fixed64.Two)
             : new(Vector3d.Zero, Vector3d.Zero);
         var source = new ConePlaneRayEventSource(segment);
         RationalSegmentInterval clip = vertical ? Interval(1, 8, 7, 8) : Interval(1, 4, 3, 4);
@@ -246,7 +246,7 @@ public class PlaneRayClippedBoundaryTests
             if (e.Kind != ConePlaneRayEventKind.EdgeEndpoint) return;
             endpoints++;
             Vector3d expected = vertical ? Vector3d.Up * (e.Endpoint == 0 ? -Fixed64.Two : Fixed64.Two)
-                : geometry == 1 ? Vector3d.Forward * (e.Endpoint == 0 ? -Fixed64.One : Fixed64.One) : Vector3d.Zero;
+                : geometry == 1 ? Vector3d.UnitZ * (e.Endpoint == 0 ? -Fixed64.One : Fixed64.One) : Vector3d.Zero;
             WideAxis3 native = frame.Transform(expected);
             Span<ulong> expectedValues = stackalloc ulong[4 * ConePlaneRaySelection.FieldWords]; Span<int> expectedSigns = stackalloc int[4];
             ContactQuadratic n = ContactQuadratic.At(expectedValues, expectedSigns, 0, ConePlaneRaySelection.FieldWords);

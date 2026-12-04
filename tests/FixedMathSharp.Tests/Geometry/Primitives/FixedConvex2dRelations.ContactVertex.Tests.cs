@@ -25,7 +25,7 @@ public sealed class FixedConvex2dContactVertexTests
         RationalPoint3d spatial = RationalPoint3d.FromAnchor(composite);
         var frame = new NativePrismYawFrame3d(Vector3d.Zero, Fixed64.Quarter);
         Assert.Equal(0, RationalPoint3d.CompareProjection(spatial, frame.GetPoint(new(2, 0, 0)), Vector3d.Right));
-        Assert.Equal(0, RationalPoint3d.CompareProjection(spatial, frame.GetPoint(new(2, 0, 0)), Vector3d.Forward));
+        Assert.Equal(0, RationalPoint3d.CompareProjection(spatial, frame.GetPoint(new(2, 0, 0)), Vector3d.UnitZ));
     }
 
     [Theory]

@@ -12,7 +12,7 @@ public class FixedRayTests
     public void Constructor_AssignsPositionAndDirection()
     {
         var position = new Vector3d(1, 2, 3);
-        var direction = Vector3d.Forward;
+        var direction = Vector3d.UnitZ;
 
         var ray = new FixedRay(position, direction);
 
@@ -23,8 +23,8 @@ public class FixedRayTests
     [Fact]
     public void Intersects_Plane_ReturnsHitParameter()
     {
-        var ray = new FixedRay(new Vector3d(0, 0, -5), Vector3d.Forward);
-        var plane = new FixedPlane(Vector3d.Forward, new Fixed64(-2));
+        var ray = new FixedRay(new Vector3d(0, 0, -5), Vector3d.UnitZ);
+        var plane = new FixedPlane(Vector3d.UnitZ, new Fixed64(-2));
 
         Fixed64? hit = ray.Intersects(plane);
 
@@ -34,9 +34,9 @@ public class FixedRayTests
     [Fact]
     public void Intersects_Plane_ReturnsNullWhenParallelOrBehind()
     {
-        var plane = new FixedPlane(Vector3d.Forward, new Fixed64(-2));
+        var plane = new FixedPlane(Vector3d.UnitZ, new Fixed64(-2));
         var parallel = new FixedRay(Vector3d.Zero, Vector3d.Right);
-        var behind = new FixedRay(Vector3d.Zero, Vector3d.Backward);
+        var behind = new FixedRay(Vector3d.Zero, (-Vector3d.UnitZ));
 
         Assert.Null(parallel.Intersects(plane));
         Assert.Null(behind.Intersects(plane));
@@ -113,7 +113,7 @@ public class FixedRayTests
         var parallelBelow = new FixedRay(new Vector3d(-5, -2, 0), Vector3d.Right);
         var parallelOutsideZ = new FixedRay(new Vector3d(0, 0, 3), Vector3d.Right);
         var behind = new FixedRay(new Vector3d(5, 0, 0), Vector3d.Right);
-        var behindOnZ = new FixedRay(new Vector3d(0, 0, 5), Vector3d.Forward);
+        var behindOnZ = new FixedRay(new Vector3d(0, 0, 5), Vector3d.UnitZ);
 
         Assert.Null(parallelOutside.Intersects(box));
         Assert.Null(parallelBelow.Intersects(box));
@@ -126,7 +126,7 @@ public class FixedRayTests
     public void Intersects_MinMaxBoundingBox_UsesBoxLikeBounds()
     {
         var box = FixedBoundBox.FromMinMax(new Vector3d(-1, -1, -1), new Vector3d(1, 1, 1));
-        var ray = new FixedRay(new Vector3d(0, 0, -5), Vector3d.Forward);
+        var ray = new FixedRay(new Vector3d(0, 0, -5), Vector3d.UnitZ);
 
         Fixed64? hit = ray.Intersects(box);
 
@@ -341,7 +341,7 @@ public class FixedRayTests
     public void Intersects_BoundingFrustum_ReturnsNearestForwardHit()
     {
         var frustum = new FixedBoundFrustum(Fixed4x4.Identity);
-        var ray = new FixedRay(new Vector3d(0, 0, -5), Vector3d.Forward);
+        var ray = new FixedRay(new Vector3d(0, 0, -5), Vector3d.UnitZ);
 
         Fixed64? hit = ray.Intersects(frustum);
 
@@ -353,7 +353,7 @@ public class FixedRayTests
     public void Intersects_BoundingFrustum_ReturnsZeroWhenRayStartsInside()
     {
         var frustum = new FixedBoundFrustum(Fixed4x4.Identity);
-        var ray = new FixedRay(new Vector3d(Fixed64.Zero, Fixed64.Zero, Fixed64.Half), Vector3d.Forward);
+        var ray = new FixedRay(new Vector3d(Fixed64.Zero, Fixed64.Zero, Fixed64.Half), Vector3d.UnitZ);
 
         Fixed64? hit = ray.Intersects(frustum);
 
@@ -364,8 +364,8 @@ public class FixedRayTests
     public void Intersects_BoundingFrustum_ReturnsNullWhenMissingOrPointingAway()
     {
         var frustum = new FixedBoundFrustum(Fixed4x4.Identity);
-        var miss = new FixedRay(new Vector3d(2, 0, -5), Vector3d.Forward);
-        var away = new FixedRay(new Vector3d(0, 0, -5), Vector3d.Backward);
+        var miss = new FixedRay(new Vector3d(2, 0, -5), Vector3d.UnitZ);
+        var away = new FixedRay(new Vector3d(0, 0, -5), (-Vector3d.UnitZ));
 
         Assert.Null(miss.Intersects(frustum));
         Assert.Null(away.Intersects(frustum));
@@ -523,8 +523,8 @@ public class FixedRayTests
     [Fact]
     public void Equality_UsesPositionAndDirection()
     {
-        var ray = new FixedRay(Vector3d.Zero, Vector3d.Forward);
-        var same = new FixedRay(Vector3d.Zero, Vector3d.Forward);
+        var ray = new FixedRay(Vector3d.Zero, Vector3d.UnitZ);
+        var same = new FixedRay(Vector3d.Zero, Vector3d.UnitZ);
         var different = new FixedRay(Vector3d.Zero, Vector3d.Right);
 
         Assert.True(ray == same);
@@ -532,19 +532,19 @@ public class FixedRayTests
         Assert.False(ray == different);
         Assert.NotEqual(ray, different);
         Assert.False(ray.Equals(different));
-        Assert.False(ray.Equals(new FixedRay(Vector3d.One, Vector3d.Forward)));
+        Assert.False(ray.Equals(new FixedRay(Vector3d.One, Vector3d.UnitZ)));
     }
 
     [Fact]
     public void DeconstructHashCodeAndObjectEquality_UsePositionAndDirection()
     {
-        var ray = new FixedRay(new Vector3d(1, 2, 3), Vector3d.Forward);
-        var same = new FixedRay(new Vector3d(1, 2, 3), Vector3d.Forward);
+        var ray = new FixedRay(new Vector3d(1, 2, 3), Vector3d.UnitZ);
+        var same = new FixedRay(new Vector3d(1, 2, 3), Vector3d.UnitZ);
 
         ray.Deconstruct(out var position, out var direction);
 
         Assert.Equal(new Vector3d(1, 2, 3), position);
-        Assert.Equal(Vector3d.Forward, direction);
+        Assert.Equal(Vector3d.UnitZ, direction);
         Assert.Equal(ray.GetHashCode(), same.GetHashCode());
         Assert.True(ray.Equals((object)same));
         Assert.False(ray.Equals((object)new object()));
@@ -554,7 +554,7 @@ public class FixedRayTests
     [Fact]
     public void Serialization_RoundTripsState()
     {
-        var ray = new FixedRay(new Vector3d(1, 2, 3), Vector3d.Forward);
+        var ray = new FixedRay(new Vector3d(1, 2, 3), Vector3d.UnitZ);
 
         byte[] json = JsonSerializer.SerializeToUtf8Bytes(ray);
         var jsonRoundTrip = JsonSerializer.Deserialize<FixedRay>(json);

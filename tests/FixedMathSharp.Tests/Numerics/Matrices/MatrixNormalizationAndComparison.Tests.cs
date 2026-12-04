@@ -11,7 +11,7 @@ public class MatrixNormalizationAndComparisonTests
         Fixed3x3 matrix = new(new Vector3d(2, 0, 0), skewedUp, new Vector3d(0, 0, -4));
         Fixed3x3 normalized = Fixed3x3.GetNormalized(matrix);
 
-        Assert.Equal(new Fixed3x3(Vector3d.Right, skewedUp.Normalized, Vector3d.Forward), normalized);
+        Assert.Equal(new Fixed3x3(Vector3d.Right, skewedUp.Normalized, Vector3d.UnitZ), normalized);
         Assert.Equal(new Fixed64(-4), matrix.M33);
         Assert.Equal(normalized, matrix.NormalizeInPlace());
         Assert.Equal(normalized, matrix);

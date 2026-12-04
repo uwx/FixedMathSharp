@@ -50,7 +50,7 @@ public sealed class CylinderPairRepeatedRimTests
         // c=(0,0,1), radii2/4. The larger stationary value is 21+4sqrt17,
         // with minimal polynomial S²-42S+169 and normals (0,+-4,1)/sqrt17.
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right,
-            Signed192.Raw((Fixed64)10), (Fixed64)2, new Vector3d(5, 0, 4), FixedQuaternion.Identity, Vector3d.Forward,
+            Signed192.Raw((Fixed64)10), (Fixed64)2, new Vector3d(5, 0, 4), FixedQuaternion.Identity, Vector3d.UnitZ,
             Signed192.Raw((Fixed64)10), (Fixed64)4);
         BigInteger unit = Integer(geometry.FirstRadius) / 2;
         BigInteger square = unit * unit;
@@ -94,7 +94,7 @@ public sealed class CylinderPairRepeatedRimTests
         // c and b are dependent, so their zero-eigenvalue compatibility is
         // identically zero rather than a linear equation selecting S.
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right,
-            Signed192.Raw((Fixed64)10), (Fixed64)2, new Vector3d(5, 0, 2), FixedQuaternion.Identity, Vector3d.Forward,
+            Signed192.Raw((Fixed64)10), (Fixed64)2, new Vector3d(5, 0, 2), FixedQuaternion.Identity, Vector3d.UnitZ,
             Signed192.Raw((Fixed64)10), (Fixed64)4);
         BigInteger radius = Integer(geometry.FirstRadius);
         BigInteger constant = 49 * radius * radius;
@@ -133,7 +133,7 @@ public sealed class CylinderPairRepeatedRimTests
         // v=t*b+q has S=50 and positive radial/cap signs.
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right,
             Signed192.Raw((Fixed64)10), (Fixed64)5, new Vector3d(5, 3, centerZ), FixedQuaternion.Identity,
-            secondAxisSign > 0 ? Vector3d.Forward : Vector3d.Backward,
+            secondAxisSign > 0 ? Vector3d.UnitZ : (-Vector3d.UnitZ),
             Signed192.Raw((Fixed64)10), (Fixed64)5);
         BigInteger radius = Integer(geometry.FirstRadius);
         BigInteger constant = squaredValue * radius * radius;
@@ -162,7 +162,7 @@ public sealed class CylinderPairRepeatedRimTests
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right, (Fixed64)10, (Fixed64)5,
             new Vector3d(5, 3, centerZ), FixedQuaternion.Identity,
-            secondAxisSign > 0 ? Vector3d.Forward : Vector3d.Backward,
+            secondAxisSign > 0 ? Vector3d.UnitZ : (-Vector3d.UnitZ),
             (Fixed64)10, (Fixed64)5, out FixedContactAnchors contact));
         Assert.InRange(contact.Depth.rawValue, 1L, 5L << 32);
         Assert.False(contact.DepthIsClamped);
@@ -176,7 +176,7 @@ public sealed class CylinderPairRepeatedRimTests
         // gap15/4. The point (4,2,3) is strictly inside both cylinders.
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right, (Fixed64)10, (Fixed64)5,
-            new Vector3d(5, 3, 4), FixedQuaternion.Identity, Vector3d.Forward,
+            new Vector3d(5, 3, 4), FixedQuaternion.Identity, Vector3d.UnitZ,
             (Fixed64)10, Fixed64.FromRaw(15L << 30), out FixedContactAnchors contact));
         Assert.InRange(contact.Depth.rawValue, 1L, 15L << 30);
         Assert.False(contact.DepthIsClamped);
@@ -193,17 +193,17 @@ public sealed class CylinderPairRepeatedRimTests
         Vector3d center = new(5, 5, 5);
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right, (Fixed64)10, (Fixed64)5,
-            center, FixedQuaternion.Identity, Vector3d.Forward, (Fixed64)10, (Fixed64)5,
+            center, FixedQuaternion.Identity, Vector3d.UnitZ, (Fixed64)10, (Fixed64)5,
             out FixedContactAnchors contact));
         Assert.Equal((Fixed64)5, contact.Depth);
         Assert.Equal(Vector3d.Right, contact.Normal);
         Assert.False(contact.DepthIsClamped);
         Assert.True(FixedSegment.TryGetCenteredFiniteCylindersContact(
-            center, FixedQuaternion.Identity, Vector3d.Forward, (Fixed64)10, (Fixed64)5,
+            center, FixedQuaternion.Identity, Vector3d.UnitZ, (Fixed64)10, (Fixed64)5,
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right, (Fixed64)10, (Fixed64)5,
             out FixedContactAnchors reversed));
         Assert.Equal(contact.Depth, reversed.Depth);
-        Assert.Equal(Vector3d.Backward, reversed.Normal);
+        Assert.Equal((-Vector3d.UnitZ), reversed.Normal);
         Assert.False(reversed.DepthIsClamped);
     }
 
@@ -215,7 +215,7 @@ public sealed class CylinderPairRepeatedRimTests
         // dot is zero, so this exact touch belongs to side/cap admission.
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right,
             Signed192.Raw((Fixed64)10), (Fixed64)5, new Vector3d(8, 4, 10),
-            FixedQuaternion.Identity, Vector3d.Forward, Signed192.Raw((Fixed64)10), (Fixed64)5);
+            FixedQuaternion.Identity, Vector3d.UnitZ, Signed192.Raw((Fixed64)10), (Fixed64)5);
         for (int branch = 0; branch < 2; branch++)
         {
             Assert.False(CylinderPairRepeatedRim.TryGetZeroNormal(geometry, 1, 1, branch, out Vector3d normal));
@@ -232,7 +232,7 @@ public sealed class CylinderPairRepeatedRimTests
         // orientation is (9,12,16), so the gap is exactly zero.
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Right,
             Signed192.Raw((Fixed64)10), (Fixed64)5, new Vector3d(8 * direction, 7 * direction, 9 * direction),
-            FixedQuaternion.Identity, Vector3d.Forward,
+            FixedQuaternion.Identity, Vector3d.UnitZ,
             Signed192.Raw((Fixed64)10), (Fixed64)5);
         Vector3d expected = new(Fixed64.FromRaw(direction * RoundRootRatio(81, 481)),
             Fixed64.FromRaw(direction * RoundRootRatio(144, 481)), Fixed64.FromRaw(direction * RoundRootRatio(256, 481)));
@@ -307,7 +307,7 @@ public sealed class CylinderPairRepeatedRimTests
         // p.dot=100 and q.dot=-75, so neither orientation supports both.
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Right, Signed192.Raw((Fixed64)10), (Fixed64)5,
-            new Vector3d(8, -1, 9), FixedQuaternion.Identity, Vector3d.Forward,
+            new Vector3d(8, -1, 9), FixedQuaternion.Identity, Vector3d.UnitZ,
             Signed192.Raw((Fixed64)10), (Fixed64)5);
         for (int branch = 0; branch < 2; branch++)
         {
@@ -326,7 +326,7 @@ public sealed class CylinderPairRepeatedRimTests
         // the whole pencil matrix vanishes, not an isolated rank-one line.
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Right, Signed192.Raw((Fixed64)10), (Fixed64)2,
-            new Vector3d(5, 4, 5), FixedQuaternion.Identity, Vector3d.Forward,
+            new Vector3d(5, 4, 5), FixedQuaternion.Identity, Vector3d.UnitZ,
             Signed192.Raw((Fixed64)10), (Fixed64)4);
         BigInteger radius = Integer(geometry.FirstRadius);
         const int words = 10;
@@ -356,7 +356,7 @@ public sealed class CylinderPairRepeatedRimTests
         // constant: projected c and b are orthogonal, while b.c=4/5.
         Fixed64 s = Fixed64.FromRaw(1920767767);
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity,
-            Vector3d.Forward, Signed192.Raw((Fixed64)10), Fixed64.FromRaw(5L << 30),
+            Vector3d.UnitZ, Signed192.Raw((Fixed64)10), Fixed64.FromRaw(5L << 30),
             new Vector3d(3, -1, 8),
             new FixedQuaternion(Fixed64.Zero, -s, Fixed64.Zero, 2 * s), Vector3d.Right,
             Signed192.Raw((Fixed64)10), Fixed64.One);
@@ -376,7 +376,7 @@ public sealed class CylinderPairRepeatedRimTests
         // minor is proportional to (4-1)*(4-1), and also cannot give rank one.
         Fixed64 s = Fixed64.FromRaw(1920767767);
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity,
-            Vector3d.Forward, Signed192.Raw((Fixed64)10), Fixed64.One,
+            Vector3d.UnitZ, Signed192.Raw((Fixed64)10), Fixed64.One,
             new Vector3d(3, -1, 9),
             new FixedQuaternion(Fixed64.Zero, -s, Fixed64.Zero, 2 * s), Vector3d.Right,
             Signed192.Raw((Fixed64)10), (Fixed64)2);
@@ -394,7 +394,7 @@ public sealed class CylinderPairRepeatedRimTests
         // v=(3,0,-4) (radial dots8 and12). Only the second admits (+,-).
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Right, Signed192.Raw((Fixed64)10), (Fixed64)2,
-            new Vector3d(6, 0, -3), FixedQuaternion.Identity, Vector3d.Forward,
+            new Vector3d(6, 0, -3), FixedQuaternion.Identity, Vector3d.UnitZ,
             Signed192.Raw((Fixed64)10), (Fixed64)4);
         BigInteger unit = Integer(geometry.FirstRadius) / 2;
         Vector3d expected = new(Fixed64.FromRaw(RoundRootRatio(9, 25)), Fixed64.Zero,

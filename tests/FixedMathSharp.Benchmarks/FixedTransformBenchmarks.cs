@@ -36,12 +36,12 @@ public class FixedTransformBenchmarks
         _reparentParentA = new FixedTransform(Vector3d.Right, FixedQuaternion.Identity, Vector3d.One);
         _reparentParentB = new FixedTransform(Vector3d.Right, FixedQuaternion.Identity, Vector3d.One);
         _successfulChild = new FixedTransform(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             FixedQuaternion.Identity,
             Vector3d.One,
             _reparentParentA);
         _singularParent = new FixedTransform(Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Zero);
-        _failedChild = new FixedTransform(Vector3d.Forward, FixedQuaternion.Identity, Vector3d.One);
+        _failedChild = new FixedTransform(Vector3d.UnitZ, FixedQuaternion.Identity, Vector3d.One);
     }
 
     [Benchmark]

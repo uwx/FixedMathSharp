@@ -23,6 +23,9 @@ namespace FixedMathSharp;
 /// before calling these APIs when their semantic basis differs.
 /// </remarks>
 [Serializable]
+#if MESSAGEPACK_ENABLED
+[MessagePack.MessagePackObject]
+#endif
 [MemoryPackable]
 public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattable
 #if NET10_0_OR_GREATER
@@ -55,6 +58,9 @@ public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattabl
     /// Represents the X component of the vector as a fixed-point value.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(0)]
+#endif
     [MemoryPackOrder(0)]
     public Fixed64 X;
 
@@ -62,6 +68,9 @@ public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattabl
     /// Represents the Y component of the vector as a fixed-point value.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(1)]
+#endif
     [MemoryPackOrder(1)]
     public Fixed64 Y;
 
@@ -69,6 +78,9 @@ public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattabl
     /// Represents the Z component of the vector as a fixed-point value.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(2)]
+#endif
     [MemoryPackOrder(2)]
     public Fixed64 Z;
 
@@ -76,6 +88,9 @@ public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattabl
     /// Represents the W component of the vector as a fixed-point value.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(3)]
+#endif
     [MemoryPackOrder(3)]
     public Fixed64 W;
 
@@ -106,6 +121,9 @@ public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattabl
     /// </summary>
     /// <value>An approximately unit quaternion, or <see cref="Identity"/> for zero. A value already within the normalization tolerance is returned as supplied.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public FixedQuaternion Normalized
     {
@@ -118,6 +136,9 @@ public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattabl
     /// </summary>
     /// <value>The 4D Euclidean length, rounded once and saturated to <see cref="Fixed64.MaxValue"/> if needed.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 Magnitude
     {
@@ -130,6 +151,9 @@ public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattabl
     /// </summary>
     /// <value>The sum of the individually rounded squares, saturated to <see cref="Fixed64.MaxValue"/> if needed.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 MagnitudeSquared
     {
@@ -143,6 +167,9 @@ public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattabl
     /// <value>Pitch, yaw, and roll in degrees in X, Y, and Z order. Setting it replaces this quaternion with the corresponding normalized YXZ composition.</value>
     /// <exception cref="InvalidOperationException">The getter is called on a zero quaternion.</exception>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector3d EulerAngles
     {
@@ -160,6 +187,9 @@ public partial struct FixedQuaternion : IEquatable<FixedQuaternion>, IFormattabl
     /// <exception cref="IndexOutOfRangeException">Thrown when the specified index is less than 0 or greater than 3.</exception>
     /// <value>The selected component. Setting it replaces only that component.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 this[int index]
     {

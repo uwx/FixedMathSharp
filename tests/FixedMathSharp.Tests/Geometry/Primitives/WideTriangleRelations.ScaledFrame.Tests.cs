@@ -324,7 +324,7 @@ public sealed class WideTriangleRelationsScaledFrameTests
     [InlineData(2, true)]
     public void IndependentScaledEdges_ShouldRetainFiniteIncidenceEndpointsAndClippedInterior(int axis, bool reverse)
     {
-        Vector3d direction = axis == 0 ? Vector3d.Right : axis == 1 ? Vector3d.Up : Vector3d.Forward;
+        Vector3d direction = axis == 0 ? Vector3d.Right : axis == 1 ? Vector3d.Up : Vector3d.UnitZ;
         ScaledRigidFrame3d sourceFrame = Scaled(Fixed64.Quarter), targetFrame = Scaled(Fixed64.Half);
         var source = new FixedSegment(Vector3d.Zero, direction * 4);
         Vector3d first = direction * Fixed64.Half, last = direction * ((Fixed64)3 / 2);
@@ -352,7 +352,7 @@ public sealed class WideTriangleRelationsScaledFrameTests
     public void NativeScalarEdges_ShouldMapExactRationalPointsAcrossIndependentForwardCharts(int degrees, bool reverse)
     {
         Fixed64 yaw = Fixed64.FromFraction(degrees, 180) * Fixed64.Pi;
-        Fixed64 cosine = FixedMath.Cos(yaw), sine = FixedMath.Sin(yaw);
+        Fixed64 cosine = FixedMath.CosPrecise(yaw), sine = FixedMath.SinPrecise(yaw);
         Vector3d origin = new(1900000000, -3, -1800000000);
         var native = new NativePrismYawFrame3d(origin, yaw);
         var shiftedNative = new NativePrismYawFrame3d(origin + Vector3d.Up * 2, yaw);
@@ -427,7 +427,7 @@ public sealed class WideTriangleRelationsScaledFrameTests
         Assert.Equal(folded ? 4 : 2, sides);
         Assert.Equal(0, WideArithmetic.CompareNonNegativeProducts(lowerN, W(4), W(1), lowerD));
         Assert.Equal(0, WideArithmetic.CompareNonNegativeProducts(upperN, W(4), W(3), upperD));
-        var away = new FixedTriangle(target.A + Vector3d.Forward, target.B + Vector3d.Forward, target.C + Vector3d.Forward);
+        var away = new FixedTriangle(target.A + Vector3d.UnitZ, target.B + Vector3d.UnitZ, target.C + Vector3d.UnitZ);
         Assert.False(WideTriangleRelations.TryGetEdgeCoverage(source, firstFrame, away, secondFrame, out _, out _, out _, out _, out _));
         var degenerate = new FixedTriangle(target.A, target.B, target.B);
         Assert.False(WideTriangleRelations.TryGetEdgeCoverage(source, firstFrame, degenerate, secondFrame, out _, out _, out _, out _, out _));
@@ -657,7 +657,7 @@ public sealed class WideTriangleRelationsScaledFrameTests
             W(0), W(1), Vector3d.Zero, Vector3d.Zero, 0, out _, out _, requirePhysicalTargetBoundary: false));
         Assert.False(WideTriangleRelations.TryGetProjectedSegmentFaceAnchors(collapsed, frame, outside, outside,
             W(0), W(1), Vector3d.Zero, Vector3d.Zero, 0, out _, out _, requirePhysicalTargetBoundary: false));
-        var source = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 4, Vector3d.Forward * 4);
+        var source = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 4, Vector3d.UnitZ * 4);
         var remote = new FixedTriangle(new(100, 0, 100), new(104, 0, 100), new(100, 0, 104));
         Assert.False(WideTriangleRelations.TryGetEdgeCoverage(source, frame, remote, Scaled(Fixed64.Half),
             out _, out _, out _, out _, out _));

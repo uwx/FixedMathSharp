@@ -19,7 +19,7 @@ public sealed class FixedOrientedBoxCylinderTests
                 Fixed64.FromFraction(5, 4),
                 Fixed64.Zero,
                 Fixed64.Zero),
-            WideGeometry.GetCanonicalAxisRotation(Vector3d.Forward),
+            WideGeometry.GetCanonicalAxisRotation(Vector3d.UnitZ),
             Vector3d.Up,
             (Fixed64)2,
             Fixed64.Half,
@@ -57,7 +57,7 @@ public sealed class FixedOrientedBoxCylinderTests
             new Vector3d(Fixed64.Half, Fixed64.Half, Fixed64.Half));
         Assert.False(separated.TryGetCenteredCylinderContact(
             Vector3d.Zero,
-            WideGeometry.GetCanonicalAxisRotation(Vector3d.Forward),
+            WideGeometry.GetCanonicalAxisRotation(Vector3d.UnitZ),
             Vector3d.Up,
             (Fixed64)2,
             Fixed64.Half,
@@ -70,7 +70,7 @@ public sealed class FixedOrientedBoxCylinderTests
             Vector3d.One);
         Assert.True(tangent.TryGetCenteredCylinderContact(
             new Vector3d(2, 0, 0),
-            WideGeometry.GetCanonicalAxisRotation(Vector3d.Forward),
+            WideGeometry.GetCanonicalAxisRotation(Vector3d.UnitZ),
             Vector3d.Up,
             Fixed64.One,
             Fixed64.One,
@@ -92,7 +92,7 @@ public sealed class FixedOrientedBoxCylinderTests
                 centerCoordinate,
                 centerCoordinate,
                 centerCoordinate),
-            WideGeometry.GetCanonicalAxisRotation(Vector3d.Forward),
+            WideGeometry.GetCanonicalAxisRotation(Vector3d.UnitZ),
             Vector3d.Up,
             Fixed64.Two,
             Fixed64.Half,
@@ -134,7 +134,7 @@ public sealed class FixedOrientedBoxCylinderTests
 
         Assert.False(box.TryGetCenteredCylinderContact(
             new Vector3d(4, 0, 0),
-            WideGeometry.GetCanonicalAxisRotation(Vector3d.Forward),
+            WideGeometry.GetCanonicalAxisRotation(Vector3d.UnitZ),
             Vector3d.Up,
             Fixed64.Two,
             Fixed64.Half,
@@ -544,7 +544,7 @@ public sealed class FixedOrientedBoxCylinderTests
 
         Assert.True(box.TryGetCenteredCylinderContact(
             new Vector3d(Fixed64.Zero, Fixed64.Zero, Fixed64.FromFraction(3, 4)),
-            WideGeometry.GetCanonicalAxisRotation(Vector3d.Forward),
+            WideGeometry.GetCanonicalAxisRotation(Vector3d.UnitZ),
             Vector3d.Up,
             Fixed64.One,
             Fixed64.Half,
@@ -552,7 +552,7 @@ public sealed class FixedOrientedBoxCylinderTests
             out FixedContactAnchors zContact,
             out int zCount));
         Assert.Equal(4, zCount);
-        Assert.Equal(Vector3d.Forward, zContact.Normal);
+        Assert.Equal(Vector3d.UnitZ, zContact.Normal);
 
         Assert.True(box.TryGetCenteredCylinderContact(
             new Vector3d(Fixed64.Zero, Fixed64.FromFraction(3, 4), Fixed64.Zero),
@@ -603,14 +603,14 @@ public sealed class FixedOrientedBoxCylinderTests
                 Fixed64.Zero,
                 Fixed64.MaxValue * Fixed64.FromFraction(99, 100),
                 Fixed64.FromFraction(99, 100)),
-            WideGeometry.GetCanonicalAxisRotation(Vector3d.Forward),
+            WideGeometry.GetCanonicalAxisRotation(Vector3d.UnitZ),
             Vector3d.Up,
             Fixed64.One,
             Fixed64.MaxValue * Fixed64.FromFraction(4, 5),
             contacts,
             out FixedContactAnchors primary,
             out int count));
-        Assert.Equal(Vector3d.Forward, primary.Normal);
+        Assert.Equal(Vector3d.UnitZ, primary.Normal);
         Assert.Equal(4, count);
         for (int index = 0; index < count; index++)
         {

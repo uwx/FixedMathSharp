@@ -25,7 +25,7 @@ public sealed class CenteredCylinderPairStrictRegressionTests
                 second, FixedQuaternion.Identity, Vector3d.Up, Fixed64.Two, Fixed64.One, out contact);
         Assert.True(hit);
         Assert.Equal(Fixed64.Zero, contact.Depth);
-        Assert.Equal(reverse ? -Vector3d.Forward : Vector3d.Forward, contact.Normal);
+        Assert.Equal(reverse ? -Vector3d.UnitZ : Vector3d.UnitZ, contact.Normal);
         Assert.False(contact.DepthIsClamped);
     }
 

@@ -23,8 +23,8 @@ public sealed class FixedConvexPrismCapsuleAxisTests
     {
         Vector2d[] footprint = { new(-1, -1), new(1, -1), new(1, 1), new(-1, 1) };
         if (sign < 0) Array.Reverse(footprint);
-        Vector3d outward = (component == 0 ? Vector3d.Up : component == 1 ? Vector3d.Right : Vector3d.Forward) * (Fixed64)sign;
-        Vector3d coreAxis = component == 1 ? Vector3d.Forward : Vector3d.Right;
+        Vector3d outward = (component == 0 ? Vector3d.Up : component == 1 ? Vector3d.Right : Vector3d.UnitZ) * (Fixed64)sign;
+        Vector3d coreAxis = component == 1 ? Vector3d.UnitZ : Vector3d.Right;
         // The selected half-extent is 1/4. A center offset of 1/2 leaves
         // an exit of 3/4; every other coordinate needs at least 5/4.
         AssertExit(capsule, outward * Fixed64.Half, coreAxis, footprint,
@@ -153,7 +153,7 @@ public sealed class FixedConvexPrismCapsuleAxisTests
     public void InitialCapsuleAxes_PreserveOneRawClosedContact(int axis, int gapRaw)
     {
         Vector2d[] footprint = { new(-1, -1), new(1, -1), new(1, 1), new(-1, 1) };
-        Vector3d direction = axis == 0 ? Vector3d.Up : axis == 1 ? Vector3d.Right : Vector3d.Forward;
+        Vector3d direction = axis == 0 ? Vector3d.Up : axis == 1 ? Vector3d.Right : Vector3d.UnitZ;
         // A unit-long +X capsule with radius 1/4 has exact support
         // extents (3/4,1/4,1/4). Against the unit prism, these placements
         // independently isolate Up, the capsule axis, and their cross axis.

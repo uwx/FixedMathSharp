@@ -123,7 +123,7 @@ public sealed class FixedTriangleCapsuleSlabFeatureTests
         Assert.True(triangle.TryGetCenteredCapsuleSlabContact(Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Zero, Fixed64.Zero, Vector2d.Right, (Fixed64)4, Fixed64.One, Fixed64.One,
             out FixedContactAnchors contact));
-        Assert.Equal(Vector3d.Backward, contact.Normal);
+        Assert.Equal((-Vector3d.UnitZ), contact.Normal);
         Assert.Equal(Fixed64.Half, contact.Depth);
         Assert.True(contact.FirstAnchor.TryGetPoint(out Vector3d first));
         Assert.True(contact.SecondAnchor.TryGetPoint(out Vector3d second));

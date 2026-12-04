@@ -76,7 +76,7 @@ public class OrientedBoxAnchorBenchmarks
         new Vector3d(1, 1, 1),
         new Vector3d(3, 1, 1));
     private readonly FixedQuaternion _triangleRotation =
-        FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4);
+        FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4);
     private readonly FixedOrientedBox _thinCapsuleBox = new(Vector3d.Zero, FixedQuaternion.Identity,
         new Vector3d(Fixed64.One, Fixed64.One, Fixed64.FromFraction(1, 100)));
     private readonly Vector3d _thinCapsuleAxis = new Vector3d(1, -6, 0).Normalized;

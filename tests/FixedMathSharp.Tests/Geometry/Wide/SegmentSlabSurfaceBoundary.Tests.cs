@@ -22,7 +22,7 @@ public sealed class SegmentSlabSurfaceBoundaryTests
         Assert.True(Contact(new(a, b), length, radius, Fixed64.One, Array.Empty<Vector2d>(), fan, true, false, out var contact));
         Assert.True(contact.FirstAnchor.TryGetPoint(out Vector3d source));
         Assert.True(contact.SecondAnchor.TryGetPoint(out Vector3d slab));
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.Equal(z, source.Z); Assert.Equal(Fixed64.Zero, source.Y);
         Assert.Equal(oddCore ? Fixed64.FromRaw(-4) : -Fixed64.Two, slab.Z);
         Assert.Equal(Fixed64.Zero, slab.Y);
@@ -136,7 +136,7 @@ public sealed class SegmentSlabSurfaceBoundaryTests
     [InlineData(1)]
     public void EndpointAxisFamily_ShouldClipTheOuterHemisphereBeforeItsAuthoredSector(int region)
     {
-        Vector3d point = Vector3d.Forward * region;
+        Vector3d point = Vector3d.UnitZ * region;
         WideAxis3[] fan = { Axis(-1, 0, region), Axis(1, 0, -2 * region), Axis(0, 1, 0), Axis(0, -1, 0) };
         Assert.True(Contact(new(point, point), Fixed64.Two, Fixed64.One, Fixed64.One,
             Array.Empty<Vector2d>(), fan, false, false, out var contact));
@@ -367,7 +367,7 @@ public sealed class SegmentSlabSurfaceBoundaryTests
         WideAxis3[] fan = { Axis(0, 0, -1) };
         Assert.True(Contact(new(-edge, edge), Fixed64.Zero, Fixed64.Zero, Fixed64.One,
             Array.Empty<Vector2d>(), fan, true, false, out var contact));
-        Assert.Equal(Fixed64.Zero, contact.Depth); Assert.Equal(Vector3d.Backward, contact.Normal);
+        Assert.Equal(Fixed64.Zero, contact.Depth); Assert.Equal((-Vector3d.UnitZ), contact.Normal);
         Assert.True(contact.FirstAnchor.TryGetPoint(out Vector3d source)); Assert.Equal(Vector3d.Zero, source);
         Assert.True(contact.SecondAnchor.TryGetPoint(out Vector3d slab)); Assert.Equal(Vector3d.Zero, slab);
     }

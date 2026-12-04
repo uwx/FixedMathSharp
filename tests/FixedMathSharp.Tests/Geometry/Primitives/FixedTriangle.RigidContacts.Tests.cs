@@ -190,18 +190,18 @@ public sealed class FixedTriangleRigidContactsTests
             -Fixed64.One, Fixed64.One).Normalized;
         Assert.Equal(Vector3d.Right, capsuleRotation.Rotate(Vector3d.Up));
         Assert.True(triangle.TryGetCenteredCapsuleContact(triangleOrigin, FixedQuaternion.Identity,
-            Vector3d.Right, capsuleRotation, (Fixed64)4, Fixed64.Half, Vector3d.Forward,
+            Vector3d.Right, capsuleRotation, (Fixed64)4, Fixed64.Half, Vector3d.UnitZ,
             out FixedContactAnchors contact, out AxisTriangleContactFeature feature, out bool localChart));
         Assert.False(localChart);
         Assert.True(feature.IsZeroSeparation);
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.Equal(Fixed64.Half, contact.Depth);
         Assert.False(contact.DepthIsClamped);
         Assert.True(contact.FirstAnchor.TryGetPoint(out Vector3d first));
         Assert.True(contact.SecondAnchor.TryGetPoint(out Vector3d second));
         Vector3d expectedFirst = -Vector3d.Right * Fixed64.MinIncrement;
         Assert.Equal(expectedFirst, first);
-        Assert.Equal(expectedFirst - Vector3d.Forward * Fixed64.Half, second);
+        Assert.Equal(expectedFirst - Vector3d.UnitZ * Fixed64.Half, second);
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class FixedTriangleRigidContactsTests
         var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Zero, Vector3d.Zero);
         Vector3d axis = new Vector3d(1, 1, 0).Normalized;
         Assert.True(triangle.TryGetCenteredCapsuleContact(Vector3d.Right * Fixed64.MinIncrement,
-            axis, Fixed64.Two, Fixed64.MinIncrement, Vector3d.Forward,
+            axis, Fixed64.Two, Fixed64.MinIncrement, Vector3d.UnitZ,
             out _, out _, out Vector3d normal, out _));
         Assert.True(normal.X > Fixed64.Zero);
         Assert.True(normal.Y < Fixed64.Zero);
@@ -324,7 +324,7 @@ public sealed class FixedTriangleRigidContactsTests
     public void CapsuleFeature_CoreEndpointOnFaceBoundary_ShouldRetainExactEdgeAndVertexIdentity(
         int xHalves, int zHalves, int expectedMask)
     {
-        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 2, Vector3d.Forward * 2);
+        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 2, Vector3d.UnitZ * 2);
         Vector3d witness = new(Fixed64.FromFraction(xHalves, 2), Fixed64.Zero,
             Fixed64.FromFraction(zHalves, 2));
         Assert.True(triangle.TryGetCenteredCapsuleContact(Vector3d.Zero, FixedQuaternion.Identity,
@@ -381,7 +381,7 @@ public sealed class FixedTriangleRigidContactsTests
     {
         var triangle = new FixedTriangle(Vector3d.Zero,
             (parallelFace ? Vector3d.Up : Vector3d.Right) * Fixed64.MinIncrement,
-            Vector3d.Forward * Fixed64.MinIncrement);
+            Vector3d.UnitZ * Fixed64.MinIncrement);
         Vector3d center = parallelFace
             ? new Vector3d(Fixed64.Quarter, Fixed64.Half, Fixed64.Half)
             : new Vector3d(Fixed64.Half, Fixed64.Quarter, Fixed64.Half);
@@ -416,7 +416,7 @@ public sealed class FixedTriangleRigidContactsTests
     [Fact]
     public void CapsuleContact_ParallelEdgeWithInteriorCoreWitness_ShouldRetainTheVertexContact()
     {
-        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Forward * 2, Vector3d.Up * 2);
+        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.UnitZ * 2, Vector3d.Up * 2);
         Assert.True(triangle.TryGetCenteredCapsuleContact(Vector3d.Zero, FixedQuaternion.Identity,
             new Vector3d(Fixed64.Quarter, -Fixed64.Quarter, -Fixed64.Quarter), FixedQuaternion.Identity,
             (Fixed64)2, Fixed64.One, Vector3d.Right, out FixedContactAnchors contact,
@@ -433,15 +433,15 @@ public sealed class FixedTriangleRigidContactsTests
     [Fact]
     public void CapsuleFeature_ShouldPreserveRaySignsLostByFinalNormalRounding()
     {
-        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 2, Vector3d.Forward * 2);
+        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 2, Vector3d.UnitZ * 2);
         Assert.True(triangle.TryGetCenteredCapsuleContact(Vector3d.Zero, FixedQuaternion.Identity,
             new Vector3d(Fixed64.Half, (Fixed64)2, -Fixed64.MinIncrement), FixedQuaternion.Identity,
             Fixed64.Zero, (Fixed64)3, Vector3d.Up, out FixedContactAnchors contact,
             out AxisTriangleContactFeature feature, out _));
         Assert.Equal(1, feature.EdgeMask);
         Assert.Equal(Fixed64.Zero, contact.Normal.Z);
-        Assert.Equal(-1, feature.CompareSeparationProjection(Vector3d.Zero, Vector3d.Forward));
-        Assert.Equal(1, feature.CompareSeparationProjection(Vector3d.Forward, Vector3d.Zero));
+        Assert.Equal(-1, feature.CompareSeparationProjection(Vector3d.Zero, Vector3d.UnitZ));
+        Assert.Equal(1, feature.CompareSeparationProjection(Vector3d.UnitZ, Vector3d.Zero));
     }
 
     [Theory]
@@ -516,7 +516,7 @@ public sealed class FixedTriangleRigidContactsTests
     [InlineData(-1, 9, 6)]
     public void CapsuleFeature_ShouldRetainExactTriangleFaceEdgeAndVertexIdentity(int xQuarters, int zQuarters, int mask)
     {
-        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 2, Vector3d.Forward * 2);
+        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 2, Vector3d.UnitZ * 2);
         Vector3d center = new(Fixed64.FromFraction(xQuarters, 4), Fixed64.Quarter, Fixed64.FromFraction(zQuarters, 4));
         Assert.True(triangle.TryGetCenteredCapsuleContact(Vector3d.Zero, FixedQuaternion.Identity,
             center, FixedQuaternion.Identity, Fixed64.Zero, Fixed64.One, Vector3d.Up,
@@ -535,7 +535,7 @@ public sealed class FixedTriangleRigidContactsTests
     [Fact]
     public void CapsuleFeature_CoincidentAxis_ShouldRetainZeroSeparationAndFallbackNormal()
     {
-        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 2, Vector3d.Forward * 2);
+        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Right * 2, Vector3d.UnitZ * 2);
         Assert.True(triangle.TryGetCenteredCapsuleContact(Vector3d.Zero, FixedQuaternion.Identity,
             new Vector3d(Fixed64.Half, Fixed64.Zero, Fixed64.Half), FixedQuaternion.Identity,
             Fixed64.One, Fixed64.One, Vector3d.Up, out FixedContactAnchors contact,
@@ -580,7 +580,7 @@ public sealed class FixedTriangleRigidContactsTests
         var triangle = noChart
             ? new FixedTriangle(new Vector3d(Fixed64.MaxValue, -Fixed64.One, -Fixed64.One),
                 new Vector3d(Fixed64.MaxValue, Fixed64.One, -Fixed64.One), new Vector3d(Fixed64.MaxValue, Fixed64.Zero, (Fixed64)1))
-            : new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.Forward);
+            : new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.UnitZ);
         Vector3d origin = noChart ? new Vector3d(Fixed64.MaxValue, Fixed64.Zero, Fixed64.Zero) : Vector3d.Zero;
         Vector3d center = noChart ? new Vector3d(Fixed64.MinValue, Fixed64.Zero, Fixed64.Zero) : Vector3d.Up * 4;
         Assert.False(triangle.TryGetCenteredCapsuleContact(origin, FixedQuaternion.Identity,
@@ -652,7 +652,7 @@ public sealed class FixedTriangleRigidContactsTests
         var triangle = new FixedTriangle(
             Vector3d.Zero,
             Vector3d.Right,
-            Vector3d.Forward);
+            Vector3d.UnitZ);
 
         bool hit = cone
             ? triangle.TryGetCenteredFiniteConeSupportContact(
@@ -758,7 +758,7 @@ public sealed class FixedTriangleRigidContactsTests
         var triangle = new FixedTriangle(
             Vector3d.Zero,
             Vector3d.Up,
-            Vector3d.Forward);
+            Vector3d.UnitZ);
 
         Assert.False(triangle.TryGetCenteredFiniteCylinderSupportContact(
             new Vector3d(
@@ -785,7 +785,7 @@ public sealed class FixedTriangleRigidContactsTests
         var triangle = new FixedTriangle(
             Vector3d.Zero,
             Vector3d.Right,
-            Vector3d.Forward);
+            Vector3d.UnitZ);
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             triangle.TryGetCenteredFiniteCylinderSupportContact(
@@ -900,13 +900,13 @@ public sealed class FixedTriangleRigidContactsTests
         var ordinary = new FixedTriangle(
             Vector3d.Zero,
             Vector3d.Right,
-            Vector3d.Forward);
+            Vector3d.UnitZ);
         Assert.False(ordinary.TryGetCenteredCapsuleContact(
             Vector3d.Zero,
             FixedQuaternion.Identity,
             Vector3d.Up * 4,
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 -Fixed64.Pi / Fixed64.Two),
             Fixed64.One,
             Fixed64.One,

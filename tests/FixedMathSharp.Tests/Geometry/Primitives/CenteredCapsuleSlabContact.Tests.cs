@@ -51,7 +51,7 @@ public sealed class CenteredCapsuleSlabContactTests
         Fixed64 distance = Fixed64.FromFraction(axis == 0 ? 7 : 11, 4) * sign;
         Vector3d center = axis == 0 ? new(distance, Fixed64.Zero, Fixed64.Zero)
             : axis == 1 ? new(Fixed64.Zero, distance, Fixed64.Zero) : new(Fixed64.Zero, Fixed64.Zero, distance);
-        Vector3d expected = axis == 0 ? Vector3d.Right : axis == 1 ? Vector3d.Up : Vector3d.Forward;
+        Vector3d expected = axis == 0 ? Vector3d.Right : axis == 1 ? Vector3d.Up : Vector3d.UnitZ;
         Assert.True(Query(Fixed64.One, Fixed64.Two, Fixed64.One, center, FixedQuaternion.Identity,
             Fixed64.Two, Fixed64.One, out Vector3d normal, out Fixed64 depth, out bool clamped));
         Assert.Equal(expected * sign, normal);
@@ -157,9 +157,9 @@ public sealed class CenteredCapsuleSlabContactTests
     [InlineData(5, 2)]
     public void TinyOddCore_PreservesHalfRawDepthAndNearestEvenRounding(long core, long expectedDepth)
     {
-        Assert.True(Query(Fixed64.One, Fixed64.FromRaw(core), Fixed64.Two, Vector3d.Forward,
+        Assert.True(Query(Fixed64.One, Fixed64.FromRaw(core), Fixed64.Two, Vector3d.UnitZ,
             FixedQuaternion.Identity, Fixed64.Zero, Fixed64.Zero, out Vector3d normal, out Fixed64 depth, out bool clamped));
-        Assert.Equal(Vector3d.Forward, normal);
+        Assert.Equal(Vector3d.UnitZ, normal);
         Assert.Equal(Fixed64.FromRaw(expectedDepth), depth);
         Assert.False(clamped);
     }
@@ -407,7 +407,7 @@ public sealed class CenteredCapsuleSlabContactTests
         Assert.True(Query((Fixed64)3125, Fixed64.Two, (Fixed64)900, new Vector3d(0, 0, 1025),
             Proportional(0, 0, -1, 2), (Fixed64)10000, Fixed64.Zero,
             out Vector3d normal, out Fixed64 depth, out bool clamped));
-        Assert.Equal(Vector3d.Forward, normal); Assert.Equal((Fixed64)2101, depth); Assert.False(clamped);
+        Assert.Equal(Vector3d.UnitZ, normal); Assert.Equal((Fixed64)2101, depth); Assert.False(clamped);
     }
 
     [Theory]

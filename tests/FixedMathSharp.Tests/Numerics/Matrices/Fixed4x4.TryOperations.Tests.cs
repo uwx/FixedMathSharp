@@ -43,7 +43,7 @@ public class Fixed4x4TryOperationsTests
         {
             0 => Vector3d.Right,
             1 => Vector3d.Up,
-            _ => Vector3d.Forward,
+            _ => Vector3d.UnitZ,
         };
 
         Assert.False(Fixed4x4.TryTransformAffinePoint(matrix, point, out Vector3d result));

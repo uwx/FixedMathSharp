@@ -154,7 +154,7 @@ public sealed class WidePlaneMetricsTests
     [Fact]
     public void Construction_RequiresAnActualPlaneAndRotation()
     {
-        var plane = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.Forward);
+        var plane = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.UnitZ);
         Assert.Throws<ArgumentException>(() => new WidePlaneMetrics(default, FixedQuaternion.Identity));
         Assert.Throws<ArgumentException>(() => new WidePlaneMetrics(plane, default));
     }
@@ -162,7 +162,7 @@ public sealed class WidePlaneMetricsTests
     [Fact]
     public void ScaledArea_WithRigidFrame_ShouldRetainMetricScaleAfterNormalCancellation()
     {
-        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.Forward, Vector3d.Right);
+        var triangle = new FixedTriangle(Vector3d.Zero, Vector3d.UnitZ, Vector3d.Right);
         WideTriangleRelations.GetScaledAreaAndNormal(triangle, ScaledRigidFrame3d.Rigid(Vector3d.One, FixedQuaternion.Identity),
             out Fixed64 area, out Vector3d normal);
         Assert.Equal(Fixed64.Half, area);

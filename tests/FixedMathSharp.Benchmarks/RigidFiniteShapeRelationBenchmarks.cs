@@ -38,7 +38,7 @@ public class RigidFiniteShapeRelationBenchmarks
 
     private readonly FixedQuaternion _tiltedCylinder =
         FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.PiOver6);
     private readonly FixedQuaternion _perpendicularCylinder =
         new FixedQuaternion(Fixed64.Zero, Fixed64.Zero, Fixed64.One, Fixed64.One).Normalized;
@@ -226,7 +226,7 @@ public class RigidFiniteShapeRelationBenchmarks
                     Fixed64.FromRaw(-9_223_371_361_618_948_553L),
                     Fixed64.FromRaw(-9_223_371_712_040_780_011L)),
                 _irreducibleWideRotation,
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.FromRaw(855_113_133_883L),
                 Fixed64.FromRaw(9_223_371_872_063_158_705L),
                 out _);

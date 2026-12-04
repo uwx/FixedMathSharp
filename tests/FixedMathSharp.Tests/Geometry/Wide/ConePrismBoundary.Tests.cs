@@ -142,7 +142,7 @@ public class ConePrismBoundaryTests
         Fixed64 expected = FixedMath.Sqrt((Fixed64)3) / (Fixed64)4 - Fixed64.Quarter;
         Assert.True(FixedMath.Abs(contact.Depth - expected) <= Fixed64.FromRaw(3));
         Assert.True(FixedMath.Abs(exit.Z + expected) <= Fixed64.FromRaw(3));
-        Assert.Equal(Vector3d.Backward, contact.Normal); Assert.False(contact.DepthIsClamped);
+        Assert.Equal((-Vector3d.UnitZ), contact.Normal); Assert.False(contact.DepthIsClamped);
     }
 
     [Fact]

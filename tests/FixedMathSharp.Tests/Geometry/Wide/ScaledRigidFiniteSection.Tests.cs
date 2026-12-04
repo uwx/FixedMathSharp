@@ -548,7 +548,7 @@ public sealed class ScaledRigidFiniteSectionTests
         Assert.Equal(Vector2d.Zero, WideNormalization.GetNormalized(default(Signed832), default(Signed832)));
         Vector2d diagonal = WideNormalization.GetNormalized(one, minus);
         Assert.True(diagonal.X > Fixed64.Zero); Assert.Equal(-diagonal.X, diagonal.Y);
-        Assert.Equal(Vector3d.Forward, WideNormalization.GetNormalized(default(Signed832), default(Signed832), one));
+        Assert.Equal(Vector3d.UnitZ, WideNormalization.GetNormalized(default(Signed832), default(Signed832), one));
     }
 
     [Theory]

@@ -819,8 +819,8 @@ public static partial class FixedConvex2dRelations
         }
 
         Vector2d capsuleAxis = new(
-            -FixedMath.Sin(capsuleRotation),
-            FixedMath.Cos(capsuleRotation));
+            -FixedMath.SinPrecise(capsuleRotation),
+            FixedMath.CosPrecise(capsuleRotation));
         if (!TryGetSweptCenteredCapsuleFirstDistanceCore(
                 capsuleCenter,
                 capsuleAxis,

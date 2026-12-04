@@ -553,8 +553,8 @@ internal static partial class WideFiniteAxisIntersection
         if (deltaX.IsZero && deltaY.IsZero)
             return Vector2d.Zero;
 
-        Fixed64 cosine = FixedMath.Cos(frameRotation);
-        Fixed64 sine = FixedMath.Sin(frameRotation);
+        Fixed64 cosine = FixedMath.CosPrecise(frameRotation);
+        Fixed64 sine = FixedMath.SinPrecise(frameRotation);
         Signed192 cosineRaw =
             Signed192.Signed(cosine.rawValue);
         Signed192 sineRaw =

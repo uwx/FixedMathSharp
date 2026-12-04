@@ -21,6 +21,9 @@ namespace FixedMathSharp;
 /// canonical 3D basis: <c>+X</c> right, <c>+Y</c> up, and <c>+Z</c> forward.
 /// </remarks>
 [Serializable]
+#if MESSAGEPACK_ENABLED
+[MessagePack.MessagePackObject]
+#endif
 [MemoryPackable]
 public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
 #if NET10_0_OR_GREATER
@@ -56,24 +59,36 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// Represents the element in the first row and first column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(0)]
+#endif
     [MemoryPackOrder(0)]
     public Fixed64 M11;
     /// <summary>
     /// Represents the element in the first row and second column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(1)]
+#endif
     [MemoryPackOrder(1)]
     public Fixed64 M12;
     /// <summary>
     /// Represents the element in the first row and third column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(2)]
+#endif
     [MemoryPackOrder(2)]
     public Fixed64 M13;
     /// <summary>
     /// Represents the element in the first row and fourth column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(3)]
+#endif
     [MemoryPackOrder(3)]
     public Fixed64 M14;
 
@@ -83,24 +98,36 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// Represents the element in the second row and first column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(4)]
+#endif
     [MemoryPackOrder(4)]
     public Fixed64 M21;
     /// <summary>
     /// Represents the element in the second row and second column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(5)]
+#endif
     [MemoryPackOrder(5)]
     public Fixed64 M22;
     /// <summary>
     /// Represents the element in the second row and third column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(6)]
+#endif
     [MemoryPackOrder(6)]
     public Fixed64 M23;
     /// <summary>
     /// Represents the element in the second row and fourth column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(7)]
+#endif
     [MemoryPackOrder(7)]
     public Fixed64 M24;
 
@@ -110,24 +137,36 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// Represents the element in the third row and first column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(8)]
+#endif
     [MemoryPackOrder(8)]
     public Fixed64 M31;
     /// <summary>
     /// Represents the element in the third row and second column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(9)]
+#endif
     [MemoryPackOrder(9)]
     public Fixed64 M32;
     /// <summary>
     /// Represents the element in the third row and third column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(10)]
+#endif
     [MemoryPackOrder(10)]
     public Fixed64 M33;
     /// <summary>
     /// Represents the element in the third row and fourth column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(11)]
+#endif
     [MemoryPackOrder(11)]
     public Fixed64 M34;
 
@@ -137,24 +176,36 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// Represents the element in the fourth row and first column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(12)]
+#endif
     [MemoryPackOrder(12)]
     public Fixed64 M41;
     /// <summary>
     /// Represents the element in the fourth row and second column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(13)]
+#endif
     [MemoryPackOrder(13)]
     public Fixed64 M42;
     /// <summary>
     /// Represents the element in the fourth row and third column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(14)]
+#endif
     [MemoryPackOrder(14)]
     public Fixed64 M43;
     /// <summary>
     /// Represents the element in the fourth row and fourth column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(15)]
+#endif
     [MemoryPackOrder(15)]
     public Fixed64 M44;
 
@@ -237,6 +288,9 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// </summary>
     /// <value><see langword="true"/> when the last column is exactly (0, 0, 0, 1).</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly bool IsAffine => M44 == Fixed64.One
         && M14 == Fixed64.Zero
@@ -246,6 +300,9 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// <summary>Gets the stored translation entries.</summary>
     /// <value>The components <see cref="M41"/>, <see cref="M42"/>, and <see cref="M43"/>, in that order.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly Vector3d Translation => ExtractTranslation(this);
 
@@ -254,6 +311,9 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// </summary>
     /// <value>The normalized +X basis row, or zero for a zero row.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly Vector3d Right => ExtractRight(this);
 
@@ -262,6 +322,9 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// </summary>
     /// <value>The negation of <see cref="Right"/>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly Vector3d Left => -ExtractRight(this);
 
@@ -270,6 +333,9 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// </summary>
     /// <value>The normalized +Y basis row, or zero for a zero row.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly Vector3d Up => ExtractUp(this);
 
@@ -278,6 +344,9 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// </summary>
     /// <value>The negation of <see cref="Up"/>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly Vector3d Down => -ExtractUp(this);
 
@@ -290,6 +359,9 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// </remarks>
     /// <value>The normalized +Z basis row, or zero for a zero row.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly Vector3d Forward => ExtractForward(this);
 
@@ -298,18 +370,27 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// </summary>
     /// <value>The negation of <see cref="Forward"/>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly Vector3d Backward => -ExtractForward(this);
 
     /// <summary>Gets the canonical signed lossy scale.</summary>
     /// <value>The basis row lengths, saturated as needed, with X negated for a reflected basis.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly Vector3d LossyScale => ExtractLossyScale(this);
 
     /// <summary>Gets the orientation estimated from the basis rows.</summary>
     /// <value>The quaternion returned by <see cref="ExtractRotation(Fixed4x4)"/>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public readonly FixedQuaternion Rotation => ExtractRotation(this);
 
@@ -321,6 +402,9 @@ public partial struct Fixed4x4 : IEquatable<Fixed4x4>, IFormattable
     /// <value>The element at the specified column-major index.</value>
     /// <exception cref="IndexOutOfRangeException">Thrown when the specified index is less than 0 or greater than 15.</exception>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 this[int index]
     {

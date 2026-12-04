@@ -50,7 +50,7 @@ public sealed class SpherePrismDomainTests
         Fixed64 yaw = Fixed64.Deg2Rad * (Fixed64)31;
         Vector3d origin = new(1_900_000_000, 0, -1_900_000_000);
         Vector3d center = origin + new Vector3d(Fixed64.Quarter, 7 * Fixed64.Quarter, Fixed64.Half);
-        BigInteger c = FixedMath.Cos(yaw).rawValue, s = FixedMath.Sin(yaw).rawValue;
+        BigInteger c = FixedMath.CosPrecise(yaw).rawValue, s = FixedMath.SinPrecise(yaw).rawValue;
         BigInteger metric = c * c + s * s, q = Fixed64.One.rawValue;
         int visited = 0;
         bool Admit(in WideDirection3d normal, in WideConvexPrismRelations.ProjectionDepth depth,
@@ -140,12 +140,12 @@ public sealed class SpherePrismDomainTests
     {
         Assert.True(WideConvexPrismRelations.TryGetSphereContact(Vector3d.Zero, Fixed64.Half, Vector3d.Zero,
             Fixed64.Zero, Rectangle, Fixed64.Two, AdmitAll, out _, out _, out var farther, out _));
-        Assert.True(WideConvexPrismRelations.TryGetSphereContact(Vector3d.Forward * Fixed64.Quarter, Fixed64.Half, Vector3d.Zero,
+        Assert.True(WideConvexPrismRelations.TryGetSphereContact(Vector3d.UnitZ * Fixed64.Quarter, Fixed64.Half, Vector3d.Zero,
             Fixed64.Zero, Rectangle, Fixed64.Two, AdmitAll, out _, out _, out var nearer, out _));
         Assert.True(WideConvexPrismRelations.CompareProjectionDepths(farther, nearer) > 0);
         Assert.True(WideConvexPrismRelations.CompareProjectionDepths(nearer, farther) < 0);
         Assert.Equal(0, WideConvexPrismRelations.CompareProjectionDepths(nearer, nearer));
-        Assert.True(WideConvexPrismRelations.TryGetSphereContact(Vector3d.Forward * Fixed64.Quarter, 3 * Fixed64.Quarter, Vector3d.Zero,
+        Assert.True(WideConvexPrismRelations.TryGetSphereContact(Vector3d.UnitZ * Fixed64.Quarter, 3 * Fixed64.Quarter, Vector3d.Zero,
             Fixed64.Zero, Rectangle, Fixed64.Two, AdmitAll, out _, out _, out var largerRadius, out _));
         Assert.Equal(0, WideConvexPrismRelations.CompareProjectionDepths(farther, largerRadius));
         Assert.True(WideConvexPrismRelations.CompareProjectionDepths(nearer, largerRadius) < 0);
@@ -182,7 +182,7 @@ public sealed class SpherePrismDomainTests
         int selected = Math.Clamp(x, -1, 1);
         long expected = NearestRoot(BigInteger.Pow(3 * Fixed64.One.rawValue, 2)
             - BigInteger.Pow((x - selected) * Fixed64.One.rawValue, 2)) - Fixed64.Quarter.rawValue;
-        Assert.Equal(Fixed64.FromRaw(expected), contact.Depth); Assert.Equal(Vector3d.Backward, contact.Normal);
+        Assert.Equal(Fixed64.FromRaw(expected), contact.Depth); Assert.Equal((-Vector3d.UnitZ), contact.Normal);
         Assert.True(contact.SecondAnchor.TryGetPoint(out Vector3d source)); Assert.Equal(new Vector3d(selected, 0, 0), source);
     }
 
@@ -300,7 +300,7 @@ public sealed class SpherePrismDomainTests
         Vector2d inside = shape == 1 ? new Vector2d(0, 0) : new Vector2d(0, -2);
         Fixed64 lower = shape == 2 ? Fixed64.One : -Fixed64.One;
         Fixed64 upper = shape == 2 ? -Fixed64.One : Fixed64.One;
-        Vector3d center = shape == 3 ? Vector3d.Forward * Fixed64.Two : Vector3d.Zero;
+        Vector3d center = shape == 3 ? Vector3d.UnitZ * Fixed64.Two : Vector3d.Zero;
         Assert.False(Boundary(center, Fixed64.Half, start, end, inside, default, lower, upper, out _, out _, out _));
     }
 

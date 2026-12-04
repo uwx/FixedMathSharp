@@ -256,7 +256,7 @@ public sealed class FixedPointAnchorTests
     public void WithLocalTranslation_PreservesExactCenteredSupportAtScalarFaces()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.HalfPi / Fixed64.Two);
         Vector3d direction = rotation.Rotate(
             new Vector3d(Fixed64.One, -Fixed64.One, Fixed64.Zero));
@@ -288,7 +288,7 @@ public sealed class FixedPointAnchorTests
     {
         FixedPointAnchor first = new(
             new Vector3d(Fixed64.Zero, Fixed64.MaxValue, (Fixed64)(-6)),
-            FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4),
+            FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4),
             new Vector3d(Fixed64.MaxValue, Fixed64.MaxValue, Fixed64.Zero));
         FixedPointAnchor second = new(
             first.Origin,
@@ -666,7 +666,7 @@ public sealed class FixedPointAnchorTests
     [Fact]
     public void TryGetLocalPointIn_IdentityFrameDefersCompositeOverflowOnEveryAxis()
     {
-        foreach (Vector3d axis in new[] { Vector3d.Right, Vector3d.Up, Vector3d.Forward })
+        foreach (Vector3d axis in new[] { Vector3d.Right, Vector3d.Up, Vector3d.UnitZ })
             foreach (int sign in new[] { -1, 1 })
             {
                 Vector3d origin = axis * (sign < 0 ? Fixed64.MinValue : Fixed64.MaxValue);
@@ -690,7 +690,7 @@ public sealed class FixedPointAnchorTests
     public void TryGetLocalPointIn_IdentityTargetRetainsRotatedPointBeyondWorldFaces()
     {
         FixedQuaternion rotation = new(Fixed64.Zero, Fixed64.One, Fixed64.Zero, Fixed64.Zero);
-        foreach (Vector3d axis in new[] { Vector3d.Right, Vector3d.Up, Vector3d.Forward })
+        foreach (Vector3d axis in new[] { Vector3d.Right, Vector3d.Up, Vector3d.UnitZ })
         {
             Fixed64 sign = axis == Vector3d.Up ? Fixed64.One : -Fixed64.One;
             Vector3d origin = axis * (sign > Fixed64.Zero ? Fixed64.MaxValue : Fixed64.MinValue);
@@ -721,7 +721,7 @@ public sealed class FixedPointAnchorTests
     {
         FixedPointAnchor anchor = new(
             new Vector3d(Fixed64.Zero, Fixed64.MaxValue, (Fixed64)(-6)),
-            FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4),
+            FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4),
             new Vector3d(Fixed64.MaxValue, Fixed64.MaxValue, Fixed64.Zero));
 
         Assert.False(anchor.TryGetPoint(out _));
@@ -735,7 +735,7 @@ public sealed class FixedPointAnchorTests
     [Fact]
     public void TryGetLocalPointIn_RejectsUnrepresentableLocalCoordinate()
     {
-        foreach (Vector3d axis in new[] { Vector3d.Right, Vector3d.Up, Vector3d.Forward })
+        foreach (Vector3d axis in new[] { Vector3d.Right, Vector3d.Up, Vector3d.UnitZ })
             foreach (FixedQuaternion targetRotation in new[]
             {
             FixedQuaternion.Identity,

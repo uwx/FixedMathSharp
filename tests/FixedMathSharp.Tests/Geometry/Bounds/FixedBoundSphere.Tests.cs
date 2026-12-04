@@ -342,8 +342,8 @@ public class FixedBoundSphereTests
             Assert.True(sphere.Contains(corner));
 
         var deepFrustum = new FixedBoundFrustum(
-            new FixedPlane(Vector3d.Backward, Fixed64.One),
-            new FixedPlane(Vector3d.Forward, new Fixed64(-10)),
+            new FixedPlane((-Vector3d.UnitZ), Fixed64.One),
+            new FixedPlane(Vector3d.UnitZ, new Fixed64(-10)),
             new FixedPlane(Vector3d.Left, -Fixed64.One),
             new FixedPlane(Vector3d.Right, -Fixed64.One),
             new FixedPlane(Vector3d.Up, -Fixed64.One),
@@ -355,8 +355,8 @@ public class FixedBoundSphereTests
             Assert.True(deepSphere.Contains(corner));
 
         var tallFrustum = new FixedBoundFrustum(
-            new FixedPlane(Vector3d.Backward, Fixed64.One),
-            new FixedPlane(Vector3d.Forward, new Fixed64(-3)),
+            new FixedPlane((-Vector3d.UnitZ), Fixed64.One),
+            new FixedPlane(Vector3d.UnitZ, new Fixed64(-3)),
             new FixedPlane(Vector3d.Left, -Fixed64.One),
             new FixedPlane(Vector3d.Right, -Fixed64.One),
             new FixedPlane(Vector3d.Up, new Fixed64(-10)),

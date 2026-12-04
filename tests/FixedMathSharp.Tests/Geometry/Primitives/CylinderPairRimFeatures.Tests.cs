@@ -230,7 +230,7 @@ public sealed class CylinderPairRimFeaturesTests
         // whose determinant 11/25 is nonzero: this is a simple stationary
         // value, not a repeated-root surrogate for a missing boundary case.
         var geometry = new CylinderPairGeometry(Vector3d.Zero, FixedQuaternion.Identity,
-            Vector3d.Forward, Signed192.Raw(Fixed64.Two), (Fixed64)5,
+            Vector3d.UnitZ, Signed192.Raw(Fixed64.Two), (Fixed64)5,
             new Vector3d(4, 4, 5), FixedQuaternion.Identity,
             Vector3d.Right, Signed192.Raw(Fixed64.Two), (Fixed64)5);
         const int words = CylinderPairRimFeatures.CoefficientWords;

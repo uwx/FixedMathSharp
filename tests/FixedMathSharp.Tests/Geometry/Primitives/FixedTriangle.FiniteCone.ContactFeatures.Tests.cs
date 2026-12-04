@@ -68,7 +68,7 @@ public sealed partial class FixedTriangleFiniteConeContactTests
     [Fact]
     public void TangentGeneratorNormalCircle_KeepsItsDoubleIntersection()
     {
-        var triangle = new FixedTriangle(Vector3d.Zero, new Vector3d(1, 2, 0), Vector3d.Forward);
+        var triangle = new FixedTriangle(Vector3d.Zero, new Vector3d(1, 2, 0), Vector3d.UnitZ);
         // AB is parallel to a generator. Its normal plane is tangent to the
         // generator normal circle, with a repeated root rather than two crossings.
         Assert.True(Contact(triangle, out FixedContactAnchors contact));

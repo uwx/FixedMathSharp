@@ -670,10 +670,10 @@ internal static partial class WideFiniteAxisIntersection
     {
         Signed192 cosine =
             Signed192.Signed(
-                FixedMath.Cos(rotation).rawValue);
+                FixedMath.CosPrecise(rotation).rawValue);
         Signed192 sine =
             Signed192.Signed(
-                FixedMath.Sin(rotation).rawValue);
+                FixedMath.SinPrecise(rotation).rawValue);
         Signed320 rotatedX = WideArithmetic.SubtractSigned320(
             WideArithmetic.MultiplySigned192(
                 Signed192.Signed(offset.X.rawValue),

@@ -339,8 +339,8 @@ public sealed class FixedConvex2dDegenerateRelationsTests
 
     private static Fixed64 Rotation(int value) => value == 0 ? Fixed64.Zero : value == 1 ? Fixed64.HalfPi : Fixed64.PiOver6;
     private static Vector2d Rotate(Vector2d value, Fixed64 rotation) => new(
-        value.X * FixedMath.Cos(rotation) - value.Y * FixedMath.Sin(rotation),
-        value.X * FixedMath.Sin(rotation) + value.Y * FixedMath.Cos(rotation));
+        value.X * FixedMath.CosPrecise(rotation) - value.Y * FixedMath.SinPrecise(rotation),
+        value.X * FixedMath.SinPrecise(rotation) + value.Y * FixedMath.CosPrecise(rotation));
     private static void Cycle(Vector2d[] values)
     {
         Vector2d first = values[0];

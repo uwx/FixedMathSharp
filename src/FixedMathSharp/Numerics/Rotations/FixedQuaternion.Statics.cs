@@ -235,7 +235,7 @@ public partial struct FixedQuaternion
     /// Creates a quaternion representing the rotation needed to align canonical <c>+Z</c> forward with the given direction.
     /// </summary>
     /// <remarks>
-    /// <see cref="Vector3d.Forward"/> returns <see cref="FixedQuaternion.Identity"/>. If an external API names
+    /// <see cref="Vector3d.UnitZ"/> returns <see cref="FixedQuaternion.Identity"/>. Quaternion APIs use canonical <c>+Z</c> forward even though <see cref="Vector3d.Forward"/> is <c>-Z</c> in this fork. If an external API names
     /// <c>-Z</c> as forward, convert that direction into the canonical convention before calling
     /// this method.
     /// </remarks>
@@ -286,8 +286,8 @@ public partial struct FixedQuaternion
             axis = axis.Normalized;
 
         Fixed64 halfAngle = angle / Fixed64.Two;  // Half-angle formula
-        Fixed64 sinHalfAngle = FixedMath.Sin(halfAngle);
-        Fixed64 cosHalfAngle = FixedMath.Cos(halfAngle);
+        Fixed64 sinHalfAngle = FixedMath.SinPrecise(halfAngle);
+        Fixed64 cosHalfAngle = FixedMath.CosPrecise(halfAngle);
 
         return new FixedQuaternion(
             axis.X * sinHalfAngle,
@@ -325,12 +325,12 @@ public partial struct FixedQuaternion
         Fixed64 halfYaw = yaw / Fixed64.Two;
         Fixed64 halfRoll = roll / Fixed64.Two;
 
-        Fixed64 sx = FixedMath.Sin(halfPitch);
-        Fixed64 cx = FixedMath.Cos(halfPitch);
-        Fixed64 sy = FixedMath.Sin(halfYaw);
-        Fixed64 cy = FixedMath.Cos(halfYaw);
-        Fixed64 sz = FixedMath.Sin(halfRoll);
-        Fixed64 cz = FixedMath.Cos(halfRoll);
+        Fixed64 sx = FixedMath.SinPrecise(halfPitch);
+        Fixed64 cx = FixedMath.CosPrecise(halfPitch);
+        Fixed64 sy = FixedMath.SinPrecise(halfYaw);
+        Fixed64 cy = FixedMath.CosPrecise(halfYaw);
+        Fixed64 sz = FixedMath.SinPrecise(halfRoll);
+        Fixed64 cz = FixedMath.CosPrecise(halfRoll);
 
         // q = qy * qx * qz
         Fixed64 x = (cx * sy * sz) + (cy * cz * sx);
@@ -456,8 +456,8 @@ public partial struct FixedQuaternion
             Fixed64 sinOmega = FixedMath.Sqrt(Fixed64.One - cosOmega * cosOmega);
             Fixed64 omega = FixedMath.Atan2(sinOmega, cosOmega);
 
-            k0 = FixedMath.Sin((Fixed64.One - t) * omega) / sinOmega;
-            k1 = FixedMath.Sin(t * omega) / sinOmega;
+            k0 = FixedMath.SinPrecise((Fixed64.One - t) * omega) / sinOmega;
+            k1 = FixedMath.SinPrecise(t * omega) / sinOmega;
         }
 
         FixedQuaternion result;

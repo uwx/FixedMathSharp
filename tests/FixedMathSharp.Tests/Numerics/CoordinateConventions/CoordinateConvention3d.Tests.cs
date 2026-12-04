@@ -18,8 +18,8 @@ public class CoordinateConvention3dTests
         Assert.Equal(Vector3d.Left, convention.Left);
         Assert.Equal(Vector3d.Up, convention.Up);
         Assert.Equal(Vector3d.Down, convention.Down);
-        Assert.Equal(Vector3d.Forward, convention.Forward);
-        Assert.Equal(Vector3d.Backward, convention.Backward);
+        Assert.Equal(Vector3d.UnitZ, convention.Forward);
+        Assert.Equal((-Vector3d.UnitZ), convention.Backward);
     }
 
     [Fact]
@@ -34,8 +34,8 @@ public class CoordinateConvention3dTests
         Assert.Equal(Vector3d.Left, convention.Left);
         Assert.Equal(Vector3d.Up, convention.Up);
         Assert.Equal(Vector3d.Down, convention.Down);
-        Assert.Equal(Vector3d.Backward, convention.Forward);
-        Assert.Equal(Vector3d.Forward, convention.Backward);
+        Assert.Equal((-Vector3d.UnitZ), convention.Forward);
+        Assert.Equal(Vector3d.UnitZ, convention.Backward);
     }
 
     [Fact]
@@ -48,8 +48,8 @@ public class CoordinateConvention3dTests
         Assert.Equal(Axis3d.PositiveX, convention.ForwardAxis);
         Assert.Equal(Vector3d.Up, convention.Right);
         Assert.Equal(Vector3d.Down, convention.Left);
-        Assert.Equal(Vector3d.Forward, convention.Up);
-        Assert.Equal(Vector3d.Backward, convention.Down);
+        Assert.Equal(Vector3d.UnitZ, convention.Up);
+        Assert.Equal((-Vector3d.UnitZ), convention.Down);
         Assert.Equal(Vector3d.Right, convention.Forward);
         Assert.Equal(Vector3d.Left, convention.Backward);
     }
@@ -63,8 +63,8 @@ public class CoordinateConvention3dTests
         Assert.Equal(Vector3d.Right, convention.Left);
         Assert.Equal(Vector3d.Down, convention.Up);
         Assert.Equal(Vector3d.Up, convention.Down);
-        Assert.Equal(Vector3d.Backward, convention.Forward);
-        Assert.Equal(Vector3d.Forward, convention.Backward);
+        Assert.Equal((-Vector3d.UnitZ), convention.Forward);
+        Assert.Equal(Vector3d.UnitZ, convention.Backward);
     }
 
     [Fact]
@@ -95,9 +95,9 @@ public class CoordinateConvention3dTests
         var externalDirection = new Vector3d(11, 22, 33);
         var canonicalDirection = new Vector3d(22, 33, 11);
 
-        Assert.Equal(Vector3d.Forward, convention.ToCanonicalDirection(Vector3d.Right));
+        Assert.Equal(Vector3d.UnitZ, convention.ToCanonicalDirection(Vector3d.Right));
         Assert.Equal(Vector3d.Right, convention.ToCanonicalDirection(Vector3d.Up));
-        Assert.Equal(Vector3d.Up, convention.ToCanonicalDirection(Vector3d.Forward));
+        Assert.Equal(Vector3d.Up, convention.ToCanonicalDirection(Vector3d.UnitZ));
         Assert.Equal(canonicalDirection, convention.ToCanonicalDirection(externalDirection));
         Assert.Equal(externalDirection, convention.FromCanonicalDirection(canonicalDirection));
     }
@@ -129,8 +129,8 @@ public class CoordinateConvention3dTests
             Vector3d.Left,
             Vector3d.Up,
             Vector3d.Down,
-            Vector3d.Forward,
-            Vector3d.Backward,
+            Vector3d.UnitZ,
+            (-Vector3d.UnitZ),
         };
 
         foreach (CoordinateConvention3d convention in conventions)

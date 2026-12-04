@@ -15,7 +15,7 @@ public sealed class FixedTriangleFiniteConePlaneSectionEventTests
         // x+3y=9/2 touches only the apex of H=3/R=2. Along its
         // inward ray -(1,3,0), the side polynomial has a concave repeated
         // root at t=0, but the ray remains inside until the finite base.
-        var triangle = new FixedTriangle(apex, apex + new Vector3d(3, -1, 0), apex + Vector3d.Forward);
+        var triangle = new FixedTriangle(apex, apex + new Vector3d(3, -1, 0), apex + Vector3d.UnitZ);
         var frame = new ConePlaneRayFrame(triangle, Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Zero, FixedQuaternion.Identity, (Fixed64)3, Fixed64.Two);
         var axis = new ConePlaneRayEvent(ConePlaneRayEventKind.Axis);
@@ -69,7 +69,7 @@ public sealed class FixedTriangleFiniteConePlaneSectionEventTests
         Assert.True(ConePlaneRayEvents.TryEvaluateEvent(ConePlaneRayEventSource.Plane, frame,
             axis, point, root, ref positive, ref negative));
         Assert.True(ConePlaneRayPointExits.ContainsTrianglePoint(triangle, frame, point, root));
-        var touching = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.Forward);
+        var touching = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.UnitZ);
         Assert.True(ConePlaneRayPointExits.ContainsTrianglePoint(touching, frame, point, root));
         var outside = new FixedTriangle(new Vector3d(5, 0, 0), new Vector3d(6, 0, 0), new Vector3d(5, 0, 1));
         Assert.False(ConePlaneRayPointExits.ContainsTrianglePoint(outside, frame, point, root));
@@ -502,8 +502,8 @@ public sealed class FixedTriangleFiniteConePlaneSectionEventTests
         Assert.Equal(Fixed64.Two, result.Positive); Assert.Equal(Fixed64.Two, result.Negative);
         var frame = new ConePlaneRayFrame(triangle, Vector3d.Zero, FixedQuaternion.Identity,
             Vector3d.Zero, FixedQuaternion.Identity, (Fixed64)4, Fixed64.Two);
-        Assert.False(frame.IntersectsSegment(new FixedSegment(Vector3d.Zero, Vector3d.Forward)));
-        Assert.False(frame.IntersectsSegment(new FixedSegment(Vector3d.Forward, Vector3d.Zero)));
+        Assert.False(frame.IntersectsSegment(new FixedSegment(Vector3d.Zero, Vector3d.UnitZ)));
+        Assert.False(frame.IntersectsSegment(new FixedSegment(Vector3d.UnitZ, Vector3d.Zero)));
     }
 
     [Fact]

@@ -20,7 +20,7 @@ public sealed class FixedOrientedBoxCapsuleTests
                 Fixed64.Zero,
                 Fixed64.Zero),
             FixedQuaternion.Identity,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             (Fixed64)2,
             Fixed64.Half,
             out FixedContactAnchors contact));
@@ -46,7 +46,7 @@ public sealed class FixedOrientedBoxCapsuleTests
         Assert.False(box.TryGetCenteredCapsuleContact(
             Vector3d.Zero,
             FixedQuaternion.Identity,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             (Fixed64)2,
             Fixed64.Half,
             out FixedContactAnchors separated));
@@ -59,7 +59,7 @@ public sealed class FixedOrientedBoxCapsuleTests
         Assert.True(tangent.TryGetCenteredCapsuleContact(
             new Vector3d(2, 0, 0),
             FixedQuaternion.Identity,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Zero,
             Fixed64.One,
             out FixedContactAnchors touching));
@@ -120,7 +120,7 @@ public sealed class FixedOrientedBoxCapsuleTests
                 Fixed64.FromFraction(7, 5),
                 Fixed64.FromFraction(7, 5),
                 Fixed64.FromFraction(7, 5)),
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Two,
             Fixed64.Half));
         Assert.True(WideOrientedBox.CanOverlapCenteredCapsule(
@@ -131,7 +131,7 @@ public sealed class FixedOrientedBoxCapsuleTests
                 Fixed64.FromFraction(5, 4),
                 Fixed64.Zero,
                 Fixed64.Zero),
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Two,
             Fixed64.Half));
     }
@@ -320,7 +320,7 @@ public sealed class FixedOrientedBoxCapsuleTests
         var box = new FixedOrientedBox(
             new Vector3d(Fixed64.MaxValue, Fixed64.Zero, Fixed64.Zero),
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.PiOver4),
             new Vector3d(
                 Fixed64.MaxValue,
@@ -431,7 +431,7 @@ public sealed class FixedOrientedBoxCapsuleTests
             out FixedContactAnchors baseline));
 
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Pi / (Fixed64)7);
         Vector3d scalarFaceCenter = new(
             Fixed64.MinValue,
@@ -561,7 +561,7 @@ public sealed class FixedOrientedBoxCapsuleTests
             Fixed64.One,
             out FixedContactAnchors expected));
 
-        Assert.Equal(Vector3d.Forward, expected.Normal);
+        Assert.Equal(Vector3d.UnitZ, expected.Normal);
         Assert.Equal(new Vector3d(0, 0, 1), expected.FirstAnchor.LocalPoint);
         for (int iteration = 0; iteration < 8; iteration++)
         {
@@ -757,7 +757,7 @@ public sealed class FixedOrientedBoxCapsuleTests
     public void ContactOffsets_RetainFullDomainRotatedEdgeWitnesses()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.PiOver4);
         var box = new FixedOrientedBox(
             Vector3d.Zero,
@@ -796,7 +796,7 @@ public sealed class FixedOrientedBoxCapsuleTests
             * Fixed64.FromFraction(7, 10);
         var box = new FixedOrientedBox(
             new Vector3d(Fixed64.MaxValue, Fixed64.Zero, Fixed64.Zero),
-            FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4),
+            FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4),
             new Vector3d(Fixed64.MaxValue, Fixed64.MaxValue, Fixed64.One));
         FixedQuaternion capsuleRotation = box.Orientation;
 

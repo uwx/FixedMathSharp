@@ -30,8 +30,8 @@ internal static class WidePointAnchor2d
                 out result);
         }
 
-        Fixed64 cosine = FixedMath.Cos(angleInRadians);
-        Fixed64 sine = FixedMath.Sin(angleInRadians);
+        Fixed64 cosine = FixedMath.CosPrecise(angleInRadians);
+        Fixed64 sine = FixedMath.SinPrecise(angleInRadians);
         Signed320 denominator = GetExactAnchorDenominator();
         GetExactCoordinates(
             origin,
@@ -119,8 +119,8 @@ internal static class WidePointAnchor2d
             first.LocalPoint,
             first.LocalDisplacement,
             first.ExactLocalTerm,
-            FixedMath.Cos(first.Rotation),
-            FixedMath.Sin(first.Rotation),
+            FixedMath.CosPrecise(first.Rotation),
+            FixedMath.SinPrecise(first.Rotation),
             out Signed320 firstX,
             out Signed320 firstY);
         GetExactCoordinates(
@@ -128,8 +128,8 @@ internal static class WidePointAnchor2d
             second.LocalPoint,
             second.LocalDisplacement,
             second.ExactLocalTerm,
-            FixedMath.Cos(second.Rotation),
-            FixedMath.Sin(second.Rotation),
+            FixedMath.CosPrecise(second.Rotation),
+            FixedMath.SinPrecise(second.Rotation),
             out Signed320 secondX,
             out Signed320 secondY);
         return firstX.Equals(secondX) && firstY.Equals(secondY);
@@ -157,10 +157,10 @@ internal static class WidePointAnchor2d
                 out localPoint);
         }
 
-        Fixed64 pointCosine = FixedMath.Cos(pointAngleInRadians);
-        Fixed64 pointSine = FixedMath.Sin(pointAngleInRadians);
-        Fixed64 frameCosine = FixedMath.Cos(frameAngleInRadians);
-        Fixed64 frameSine = FixedMath.Sin(frameAngleInRadians);
+        Fixed64 pointCosine = FixedMath.CosPrecise(pointAngleInRadians);
+        Fixed64 pointSine = FixedMath.SinPrecise(pointAngleInRadians);
+        Fixed64 frameCosine = FixedMath.CosPrecise(frameAngleInRadians);
+        Fixed64 frameSine = FixedMath.SinPrecise(frameAngleInRadians);
         GetExactCoordinates(
             pointOrigin,
             pointLocalPoint,
@@ -278,8 +278,8 @@ internal static class WidePointAnchor2d
             firstLocalPoint,
             firstLocalDisplacement,
             firstExactLocalTerm,
-            FixedMath.Cos(firstAngleInRadians),
-            FixedMath.Sin(firstAngleInRadians),
+            FixedMath.CosPrecise(firstAngleInRadians),
+            FixedMath.SinPrecise(firstAngleInRadians),
             out Signed320 firstX,
             out Signed320 firstY);
         GetExactCoordinates(
@@ -287,8 +287,8 @@ internal static class WidePointAnchor2d
             secondLocalPoint,
             secondLocalDisplacement,
             secondExactLocalTerm,
-            FixedMath.Cos(secondAngleInRadians),
-            FixedMath.Sin(secondAngleInRadians),
+            FixedMath.CosPrecise(secondAngleInRadians),
+            FixedMath.SinPrecise(secondAngleInRadians),
             out Signed320 secondX,
             out Signed320 secondY);
         x = WideArithmetic.SubtractSigned320(firstX, secondX);

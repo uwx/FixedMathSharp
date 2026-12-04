@@ -54,7 +54,7 @@ public sealed class CenteredCapsuleAnchor3dTests
                     Fixed64.Zero,
                     Fixed64.Zero),
                 FixedQuaternion.FromAxisAngle(
-                    Vector3d.Forward,
+                    Vector3d.UnitZ,
                     -Fixed64.HalfPi),
                 Fixed64.FromRaw(1L),
                 Fixed64.Zero,
@@ -155,7 +155,7 @@ public sealed class CenteredCapsuleAnchor3dTests
     public void SupportAnchor_RetainsTheAuthoritativeRigidFrame()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.FromFraction(-1, 4));
         Vector3d center = new(2_000_000_000, 2_000_000_000, 0);
         Vector3d direction = rotation.Rotate(Vector3d.Up).Normalized;
@@ -234,7 +234,7 @@ public sealed class CenteredCapsuleAnchor3dTests
     public void RigidFrameSurfaceAnchor_ProjectsAgainstTheExactQuaternionBasis()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.Pi / (Fixed64)7);
         Vector3d center = new(
             Fixed64.MinValue,

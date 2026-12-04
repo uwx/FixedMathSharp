@@ -74,10 +74,10 @@ public sealed class ConvexHullCapsuleSlabContactTests
             if (reverse) Array.Reverse(triangles);
             foreach (Fixed64 z in new[] { (Fixed64).75m, Fixed64.One })
             {
-                Vector3d center = Vector3d.Forward * z;
+                Vector3d center = Vector3d.UnitZ * z;
                 Assert.True(ConvexHullCylinderContact.TryGetContactWithContainedCenter(frame, vertices, triangles,
                     center, FixedQuaternion.Identity, Fixed64.Half, radius, out FixedContactAnchors contact, Vector2d.Forward, length));
-                Assert.Equal(Vector3d.Forward, contact.Normal);
+                Assert.Equal(Vector3d.UnitZ, contact.Normal);
                 Assert.True(FixedMath.Abs(contact.Depth - (Fixed64.One - z + Fixed64.Quarter + radius)) <= Fixed64.MinIncrement);
                 Assert.True(contact.FirstAnchor.TryGetOffsetFrom(contact.SecondAnchor, out Vector3d offset));
                 Assert.True((offset - contact.Normal * contact.Depth).Magnitude <= Fixed64.FromRaw(4));

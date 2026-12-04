@@ -339,8 +339,8 @@ public class Vector2dTests
     public void RotateInPlace_RotatesVectorCorrectly()
     {
         var vector = new Vector2d(1, 0);
-        var cos = FixedMath.Cos(Fixed64.HalfPi); // 90° cosine
-        var sin = FixedMath.Sin(Fixed64.HalfPi); // 90° sine
+        var cos = FixedMath.CosPrecise(Fixed64.HalfPi); // 90° cosine
+        var sin = FixedMath.SinPrecise(Fixed64.HalfPi); // 90° sine
 
         vector.RotateInPlace(cos, sin);
         Assert.True(vector.FuzzyEqual(new Vector2d(0, 1), Fixed64.FromDouble(0.0001))); // (1, 0) rotated 90° becomes (0, 1)
@@ -350,8 +350,8 @@ public class Vector2dTests
     public void RotateInverse_RotatesVectorInOppositeDirection()
     {
         var vector = new Vector2d(1, 0);
-        var cos = FixedMath.Cos(Fixed64.HalfPi); // 90° cosine
-        var sin = FixedMath.Sin(Fixed64.HalfPi); // 90° sine
+        var cos = FixedMath.CosPrecise(Fixed64.HalfPi); // 90° cosine
+        var sin = FixedMath.SinPrecise(Fixed64.HalfPi); // 90° sine
 
         vector.RotateInverse(cos, sin);
         Assert.True(vector.FuzzyEqual(new Vector2d(0, -1), Fixed64.FromDouble(0.0001))); // Should rotate -90° to (0, -1)

@@ -188,8 +188,8 @@ public sealed class RigidFiniteAxisQueryTests
             Vector3d.Left,
             Vector3d.Up,
             Vector3d.Down,
-            Vector3d.Forward,
-            Vector3d.Backward,
+            Vector3d.UnitZ,
+            (-Vector3d.UnitZ),
         };
         var query = new FixedSegment(
             new Vector3d((Fixed64)(-3), (Fixed64)(-3), (Fixed64)(-3)),

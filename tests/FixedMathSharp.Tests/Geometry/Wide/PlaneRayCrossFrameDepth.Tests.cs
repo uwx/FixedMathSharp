@@ -38,7 +38,7 @@ public class PlaneRayCrossFrameDepthTests
 
         Span<ulong> values = stackalloc ulong[ConePlaneRayPoint.StorageWords];
         Span<int> signs = stackalloc int[ConePlaneRayPoint.SignCount];
-        var wall = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.Forward);
+        var wall = new FixedTriangle(Vector3d.Zero, Vector3d.Right, Vector3d.UnitZ);
         ConePlaneRayPoint wallPoint = new(values, signs); wallPoint.Set(source.Transform(Vector3d.Zero));
         Assert.True(ConePlaneRayPointExits.ContainsTrianglePoint(wall, target, wallPoint, ReadOnlySpan<ulong>.Empty, source));
     }

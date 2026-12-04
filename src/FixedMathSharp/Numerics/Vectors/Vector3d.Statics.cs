@@ -569,7 +569,7 @@ public partial struct Vector3d
         RelativeVec.NormalizeInPlace();
         // Orthonormal basis
         // The final result.
-        return (start * FixedMath.Cos(theta)) + (RelativeVec * FixedMath.Sin(theta));
+        return (start * FixedMath.CosPrecise(theta)) + (RelativeVec * FixedMath.SinPrecise(theta));
     }
 
     /// <summary>

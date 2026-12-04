@@ -118,7 +118,7 @@ public sealed class CenteredFiniteSphereStrictOverlapTests
     public void StrictOverlap_PreservesTangencyInAnArbitraryRigidFrame()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward, Fixed64.Pi / (Fixed64)7);
+            Vector3d.UnitZ, Fixed64.Pi / (Fixed64)7);
         // Rotation about Z preserves these radial Z points without rounding.
         Assert.False(Cylinder(Vector3d.Zero, rotation, Raw(4), Raw(3),
             Point(0, 0, 5), Raw(2)));

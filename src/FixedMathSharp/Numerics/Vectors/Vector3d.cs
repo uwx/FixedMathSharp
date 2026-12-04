@@ -22,7 +22,8 @@ namespace FixedMathSharp;
 /// It offers essential operations like addition, subtraction, dot product, cross product, distance calculation, and normalization.
 ///
 /// FixedMathSharp's canonical 3D basis is <c>+X</c> right, <c>+Y</c> up, and <c>+Z</c>
-/// forward. Direction-named core APIs use that convention; engine-specific naming, basis,
+/// forward for its geometry, quaternion and matrix APIs. This fork's <see cref="Forward"/> and
+/// <see cref="Direction"/> use the XNA <c>-Z</c> forward; engine-specific naming, basis,
 /// handedness, and matrix semantics should be converted at adapter boundaries.
 /// 
 /// Use Cases:
@@ -32,6 +33,9 @@ namespace FixedMathSharp;
 /// - Essential for fixed-point math scenarios where floating-point precision isn't suitable.
 /// </remarks>
 [Serializable]
+#if MESSAGEPACK_ENABLED
+[MessagePack.MessagePackObject]
+#endif
 [MemoryPackable]
 public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IEqualityComparer<Vector3d>, IFormattable
 #if NET10_0_OR_GREATER
@@ -65,21 +69,22 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     public static Vector3d Left => new(-1, 0, 0);
 
     /// <summary>
-    /// The forward direction vector in the canonical 3D basis (0, 0, 1).
+    /// The forward direction vector (0, 0, -1).
     /// </summary>
     /// <remarks>
-    /// FixedMathSharp defines semantic forward as <c>+Z</c>. Use
-    /// <see cref="CoordinateConvention3d"/> at adapter boundaries when an external API uses
-    /// different semantic axes, such as <c>-Z</c> forward or <c>+X</c> forward with <c>+Z</c> up.
+    /// This fork uses the XNA convention: semantic forward is <c>-Z</c>, so <see cref="Direction"/>
+    /// points along <c>-Z</c> at zero pitch and yaw. FixedMathSharp's geometry, quaternion and matrix
+    /// APIs remain defined on the canonical <c>+Z</c> forward basis (see <see cref="UnitZ"/> and
+    /// <see cref="CoordinateConvention3d"/>); only this named vector and <see cref="Direction"/> use <c>-Z</c>.
     /// </remarks>
-    /// <value>The positive Z unit vector.</value>
-    public static Vector3d Forward => new(0, 0, 1);
+    /// <value>The negative Z unit vector.</value>
+    public static Vector3d Forward => new(0, 0, -1);
 
     /// <summary>
-    /// The backward direction vector in the canonical 3D basis (0, 0, -1).
+    /// The backward direction vector (0, 0, 1).
     /// </summary>
-    /// <value>The negative Z unit vector.</value>
-    public static Vector3d Backward => new(0, 0, -1);
+    /// <value>The positive Z unit vector.</value>
+    public static Vector3d Backward => new(0, 0, 1);
 
     /// <summary>
     /// (1, 1, 1)
@@ -124,6 +129,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// The X component of the vector.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(0)]
+#endif
     [MemoryPackOrder(0)]
     public Fixed64 X;
 
@@ -131,6 +139,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// The Y component of the vector.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(1)]
+#endif
     [MemoryPackOrder(1)]
     public Fixed64 Y;
 
@@ -138,6 +149,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// The Z component of the vector.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(2)]
+#endif
     [MemoryPackOrder(2)]
     public Fixed64 Z;
 
@@ -191,6 +205,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// </remarks>
     /// <value>The copy <c>(Z, Y, −X)</c>, rotated 90 degrees about positive Y.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector3d RightHandNormal
     {
@@ -203,6 +220,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// </summary>
     /// <value>The copy <c>(−Z, Y, X)</c>, rotated 90 degrees about negative Y.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector3d LeftHandNormal
     {
@@ -213,6 +233,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// <summary>Gets a normalized copy of the vector.</summary>
     /// <value>The approximate unit vector in the same direction, or zero for a zero vector.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector3d Normalized
     {
@@ -225,6 +248,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// </summary>
     /// <value>The Euclidean length in input units, saturated to <see cref="Fixed64.MaxValue"/> when too large. Values within the normalization tolerance report one.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 Magnitude
     {
@@ -235,6 +261,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// <summary>Gets the squared length of the vector.</summary>
     /// <value>The rounded sum of the squared components, in squared input units and saturated at <see cref="Fixed64.MaxValue"/>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 MagnitudeSquared
     {
@@ -253,6 +282,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// </remarks>
     /// <value>The approximate forward unit direction for pitch X and yaw Y in radians. Z is ignored.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Vector3d Direction
     {
@@ -260,7 +292,7 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
         {
             Fixed64 temp1 = FixedMath.Cos(X) * FixedMath.Sin(Y);
             Fixed64 temp2 = FixedMath.Sin(-X);
-            Fixed64 temp3 = FixedMath.Cos(X) * FixedMath.Cos(Y);
+            Fixed64 temp3 = -(FixedMath.Cos(X) * FixedMath.Cos(Y)); // -Z forward (XNA convention)
             return new Vector3d(temp1, temp2, temp3);
         }
     }
@@ -268,6 +300,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// <summary>Tests whether all components equal zero.</summary>
     /// <value><see langword="true"/> if all components are exactly zero, otherwise <see langword="false"/>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public bool IsZero
     {
@@ -280,6 +315,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// </summary>
     /// <value>A deterministic weighted sum of the raw components using wrapping 64-bit arithmetic.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public long LongStateHash
     {
@@ -292,6 +330,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// </summary>
     /// <value>The signed remainder of <see cref="LongStateHash"/> modulo <see cref="int.MaxValue"/>.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public int StateHash
     {
@@ -306,6 +347,9 @@ public partial struct Vector3d : IEquatable<Vector3d>, IComparable<Vector3d>, IE
     /// <value>The selected component. Setting it replaces only that component.</value>
     /// <exception cref="IndexOutOfRangeException"><paramref name="index"/> is outside the interval [0, 2].</exception>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 this[int index]
     {

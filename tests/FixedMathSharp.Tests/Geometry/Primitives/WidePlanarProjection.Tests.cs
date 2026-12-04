@@ -137,7 +137,7 @@ public sealed class WidePlanarProjectionTests
             (Fixed64)2,
             Vector3d.Zero,
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 -Fixed64.HalfPi),
             (Fixed64)4,
             Fixed64.One,
@@ -146,7 +146,7 @@ public sealed class WidePlanarProjectionTests
         Assert.Equal(new Vector2d(-Fixed64.One, -Fixed64.One), horizontal.Offset);
 
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.PiOver4);
         Assert.True(WidePlanarProjection.TryGetCenteredCylinderRelation(
             new Vector2d(Fixed64.Zero, (Fixed64)2),
@@ -186,7 +186,7 @@ public sealed class WidePlanarProjectionTests
     public void CylinderRelation_RetainsTheClosestEllipseDirection()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             -Fixed64.PiOver4);
         Vector2d query = new((Fixed64)3, (Fixed64)2);
 
@@ -373,7 +373,7 @@ public sealed class WidePlanarProjectionTests
             Fixed64.One,
             Vector3d.Zero,
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 -Fixed64.HalfPi),
             (Fixed64)4,
             Fixed64.One,
@@ -386,7 +386,7 @@ public sealed class WidePlanarProjectionTests
     public void ConeRelation_ClassifiesTheRotatedProjectedSideInterior()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             -Fixed64.PiOver4);
 
         Assert.True(WidePlanarProjection.TryGetCenteredConeRelation(
@@ -415,7 +415,7 @@ public sealed class WidePlanarProjectionTests
     public void ConeRelation_ClassifiesRotatedProjectedTangentSeparation()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             -Fixed64.PiOver4);
 
         Assert.True(WidePlanarProjection.TryGetCenteredConeRelation(
@@ -471,7 +471,7 @@ public sealed class WidePlanarProjectionTests
     public void ConeRelation_SelectsBaseApexAndBothTangentSides()
     {
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             -Fixed64.PiOver4);
 
         Assert.True(WidePlanarProjection.TryGetCenteredConeRelation(
@@ -524,7 +524,7 @@ public sealed class WidePlanarProjectionTests
             (Fixed64)10,
             Vector3d.Zero,
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 -Fixed64.PiOver4),
             (Fixed64)4,
             Fixed64.One,
@@ -671,7 +671,7 @@ public sealed class WidePlanarProjectionTests
         var triangle = new FixedTriangle(
             Vector3d.Zero,
             Vector3d.Right,
-            Vector3d.Forward);
+            Vector3d.UnitZ);
         Assert.False(WidePlanarProjection.TryGetTriangleRelation(
             new Vector2d((Fixed64)4, (Fixed64)4),
             Fixed64.One,

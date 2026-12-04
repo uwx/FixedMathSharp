@@ -11,7 +11,7 @@ public sealed class FixedTriangleCapsulePlaneRayFrameTests
         ContactQuadratic.At(values, signs, index, Words);
     private static void SetInteger(ContactQuadratic value, long integer) =>
         value.Set(Signed576.ExtendValue(Signed320.ExtendValue(Signed192.Signed(integer))));
-    private static FixedTriangle Triangle => new(Vector3d.Zero, Vector3d.Right * 2, Vector3d.Forward * 2);
+    private static FixedTriangle Triangle => new(Vector3d.Zero, Vector3d.Right * 2, Vector3d.UnitZ * 2);
     private static CapsuleFiniteSectionFrame Finite => new(Vector3d.Zero, FixedQuaternion.Identity,
         Vector3d.Zero, FixedQuaternion.Identity, Fixed64.Two, Fixed64.One);
 
@@ -86,7 +86,7 @@ public sealed class FixedTriangleCapsulePlaneRayFrameTests
         ContactQuadratic x = Field(values, signs, 0), y = Field(values, signs, 1), z = Field(values, signs, 2), d = Field(values, signs, 3);
         ContactQuadratic ox = Field(values, signs, 4), oy = Field(values, signs, 5), oz = Field(values, signs, 6), od = Field(values, signs, 7);
         SetPoint(frame, Vector3d.Zero, x, y, z, d);
-        foreach (Vector3d other in new[] { new Vector3d(1, 10, 10), new Vector3d(0, 1, 10), Vector3d.Forward, Vector3d.Zero })
+        foreach (Vector3d other in new[] { new Vector3d(1, 10, 10), new Vector3d(0, 1, 10), Vector3d.UnitZ, Vector3d.Zero })
         {
             SetPoint(frame, other, ox, oy, oz, od);
             int expected = other.IsZero ? 0 : -1;
@@ -104,7 +104,7 @@ public sealed class FixedTriangleCapsulePlaneRayFrameTests
         Span<ulong> values = stackalloc ulong[16 * Words]; Span<int> signs = stackalloc int[16];
         ContactQuadratic x = Field(values, signs, 0), y = Field(values, signs, 1), z = Field(values, signs, 2), d = Field(values, signs, 3);
         ContactQuadratic ox = Field(values, signs, 4), oy = Field(values, signs, 5), oz = Field(values, signs, 6), od = Field(values, signs, 7);
-        SetPoint(frame, Vector3d.Zero, x, y, z, d); SetPoint(frame, Vector3d.Forward, ox, oy, oz, od);
+        SetPoint(frame, Vector3d.Zero, x, y, z, d); SetPoint(frame, Vector3d.UnitZ, ox, oy, oz, od);
         x.Radical[0] = (ulong)(2 * Fixed64.One.rawValue); x.Signs[1] = 1;
         ox.Radical[0] = (ulong)Fixed64.One.rawValue; ox.Signs[1] = 1;
         Span<ulong> root = stackalloc ulong[1] { 2 }, otherRoot = stackalloc ulong[1] { 8 };
@@ -144,7 +144,7 @@ public sealed class FixedTriangleCapsulePlaneRayFrameTests
         SetPoint(frame, Vector3d.Up, x, y, z, d);
         selection.Keep(x, y, z, d, n, divisor, ReadOnlySpan<ulong>.Empty, 0, frame);
         Assert.Equal(1, selection.Primitive);
-        SetPoint(frame, Vector3d.Up + Vector3d.Forward * Fixed64.Half, x, y, z, d);
+        SetPoint(frame, Vector3d.Up + Vector3d.UnitZ * Fixed64.Half, x, y, z, d);
         n.Clear(); n.Radical[0] = (ulong)Fixed64.One.rawValue; n.Signs[1] = 1;
         Span<ulong> root = stackalloc ulong[1] { 3 };
         // At Z=1/2 the seam's horizontal radius is sqrt(3)/2, so this

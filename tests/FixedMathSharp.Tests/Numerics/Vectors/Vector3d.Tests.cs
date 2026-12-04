@@ -59,21 +59,24 @@ public class Vector3dTests
     #region Test: Coordinate Convention
 
     [Fact]
-    public void Vector3d_CanonicalBasis_UsesPositiveZForward()
+    public void Vector3d_NamedBasis_UsesNegativeZForward()
     {
         Assert.Equal(new Vector3d(1, 0, 0), Vector3d.Right);
         Assert.Equal(new Vector3d(-1, 0, 0), Vector3d.Left);
         Assert.Equal(new Vector3d(0, 1, 0), Vector3d.Up);
         Assert.Equal(new Vector3d(0, -1, 0), Vector3d.Down);
-        Assert.Equal(new Vector3d(0, 0, 1), Vector3d.Forward);
-        Assert.Equal(new Vector3d(0, 0, -1), Vector3d.Backward);
+        Assert.Equal(new Vector3d(0, 0, -1), Vector3d.Forward);
+        Assert.Equal(new Vector3d(0, 0, 1), Vector3d.Backward);
+        Assert.Equal(new Vector3d(1, 0, 0), Vector3d.UnitX);
+        Assert.Equal(new Vector3d(0, 1, 0), Vector3d.UnitY);
+        Assert.Equal(new Vector3d(0, 0, 1), Vector3d.UnitZ);
     }
 
     [Fact]
     public void Vector3d_CrossProduct_UsesRightHandedPositiveZBasis()
     {
-        Assert.Equal(Vector3d.Forward, Vector3d.Cross(Vector3d.Right, Vector3d.Up));
-        Assert.Equal(Vector3d.Backward, Vector3d.Cross(Vector3d.Up, Vector3d.Right));
+        Assert.Equal(Vector3d.UnitZ, Vector3d.Cross(Vector3d.Right, Vector3d.Up));
+        Assert.Equal(Vector3d.Forward, Vector3d.Cross(Vector3d.Up, Vector3d.Right));
         Assert.Equal(Fixed64.One, Vector3d.CrossProduct(Vector3d.Right, Vector3d.Up));
     }
 
@@ -1044,6 +1047,7 @@ public class Vector3dTests
         var angles = new Vector3d(Fixed64.Zero, Fixed64.Zero, Fixed64.Zero);
 
         Assert.Equal(Vector3d.Forward, angles.Direction);
+        Assert.Equal(new Vector3d(0, 0, -1), angles.Direction);
     }
 
     [Fact]

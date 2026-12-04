@@ -1627,7 +1627,7 @@ public partial struct FixedSegment2d
     }
 
     private static Vector2d GetRotatedPositiveYAxis(Fixed64 rotation) =>
-        new(-FixedMath.Sin(rotation), FixedMath.Cos(rotation));
+        new(-FixedMath.SinPrecise(rotation), FixedMath.CosPrecise(rotation));
 
     private static void ValidateRotatedCapsule(
         Fixed64 axisLength,

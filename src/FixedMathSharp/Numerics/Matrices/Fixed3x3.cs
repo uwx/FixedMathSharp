@@ -20,6 +20,9 @@ namespace FixedMathSharp;
 /// X, Y, and Z basis axes. Matrix products compose left to right for row vectors.
 /// </remarks>
 [Serializable]
+#if MESSAGEPACK_ENABLED
+[MessagePack.MessagePackObject]
+#endif
 [MemoryPackable]
 public partial struct Fixed3x3 : IEquatable<Fixed3x3>, IFormattable
 #if NET10_0_OR_GREATER
@@ -48,18 +51,27 @@ public partial struct Fixed3x3 : IEquatable<Fixed3x3>, IFormattable
     /// Represents the element in the first row and first column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(0)]
+#endif
     [MemoryPackOrder(0)]
     public Fixed64 M11;
     /// <summary>
     /// Represents the element in the first row and second column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(1)]
+#endif
     [MemoryPackOrder(1)]
     public Fixed64 M12;
     /// <summary>
     /// Represents the element in the first row and third column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(2)]
+#endif
     [MemoryPackOrder(2)]
     public Fixed64 M13;
 
@@ -69,18 +81,27 @@ public partial struct Fixed3x3 : IEquatable<Fixed3x3>, IFormattable
     /// Represents the element in the second row and first column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(3)]
+#endif
     [MemoryPackOrder(3)]
     public Fixed64 M21;
     /// <summary>
     /// Represents the element in the second row and second column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(4)]
+#endif
     [MemoryPackOrder(4)]
     public Fixed64 M22;
     /// <summary>
     /// Represents the element in the second row and third column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(5)]
+#endif
     [MemoryPackOrder(5)]
     public Fixed64 M23;
 
@@ -90,18 +111,27 @@ public partial struct Fixed3x3 : IEquatable<Fixed3x3>, IFormattable
     /// Represents the element in the third row and first column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(6)]
+#endif
     [MemoryPackOrder(6)]
     public Fixed64 M31;
     /// <summary>
     /// Represents the element in the third row and second column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(7)]
+#endif
     [MemoryPackOrder(7)]
     public Fixed64 M32;
     /// <summary>
     /// Represents the element in the third row and third column of the matrix.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(8)]
+#endif
     [MemoryPackOrder(8)]
     public Fixed64 M33;
 
@@ -164,6 +194,9 @@ public partial struct Fixed3x3 : IEquatable<Fixed3x3>, IFormattable
     /// <value>The entry at <paramref name="index"/>.</value>
     /// <exception cref="IndexOutOfRangeException"><paramref name="index"/> is not one of the supported indices. The matrix is unchanged.</exception>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 this[int index]
     {
@@ -273,8 +306,8 @@ public partial struct Fixed3x3 : IEquatable<Fixed3x3>, IFormattable
     /// <returns>A 3x3 rotation matrix.</returns>
     public static Fixed3x3 CreateRotationX(Fixed64 angle)
     {
-        Fixed64 cos = FixedMath.Cos(angle);
-        Fixed64 sin = FixedMath.Sin(angle);
+        Fixed64 cos = FixedMath.CosPrecise(angle);
+        Fixed64 sin = FixedMath.SinPrecise(angle);
 
         return new Fixed3x3(
             Fixed64.One, Fixed64.Zero, Fixed64.Zero,
@@ -290,8 +323,8 @@ public partial struct Fixed3x3 : IEquatable<Fixed3x3>, IFormattable
     /// <returns>A 3x3 rotation matrix.</returns>
     public static Fixed3x3 CreateRotationY(Fixed64 angle)
     {
-        Fixed64 cos = FixedMath.Cos(angle);
-        Fixed64 sin = FixedMath.Sin(angle);
+        Fixed64 cos = FixedMath.CosPrecise(angle);
+        Fixed64 sin = FixedMath.SinPrecise(angle);
 
         return new Fixed3x3(
             cos, Fixed64.Zero, -sin,
@@ -307,8 +340,8 @@ public partial struct Fixed3x3 : IEquatable<Fixed3x3>, IFormattable
     /// <returns>A 3x3 rotation matrix.</returns>
     public static Fixed3x3 CreateRotationZ(Fixed64 angle)
     {
-        Fixed64 cos = FixedMath.Cos(angle);
-        Fixed64 sin = FixedMath.Sin(angle);
+        Fixed64 cos = FixedMath.CosPrecise(angle);
+        Fixed64 sin = FixedMath.SinPrecise(angle);
 
         return new Fixed3x3(
             cos, sin, Fixed64.Zero,

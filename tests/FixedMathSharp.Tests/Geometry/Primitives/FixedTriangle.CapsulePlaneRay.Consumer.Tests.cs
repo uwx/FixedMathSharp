@@ -415,7 +415,7 @@ public sealed class FixedTriangleCapsulePlaneRayConsumerTests
     public void SphereZPlane_ShouldUseItsAuthoredCircularSection(int orientation)
     {
         var triangle = new FixedTriangle(new Vector3d(-8, -8, 0), new Vector3d(8, -8, 0), new Vector3d(0, 8, 0));
-        Vector3d center = Vector3d.Forward * Fixed64.Quarter;
+        Vector3d center = Vector3d.UnitZ * Fixed64.Quarter;
         var finite = new CapsuleFiniteSectionFrame(Vector3d.Zero, FixedQuaternion.Identity, center,
             FixedQuaternion.Identity, Fixed64.Zero, Fixed64.One);
         var frame = new CapsulePlaneRayFrame(triangle, finite);
@@ -433,7 +433,7 @@ public sealed class FixedTriangleCapsulePlaneRayConsumerTests
                     out FixedPointAnchor anchor, out Fixed64 depth, out bool clamped));
                 Assert.False(clamped); Assert.Equal(direction > 0 ? Fixed64.Half : Fixed64.Zero, depth);
                 Assert.True(anchor.TryGetPoint(out Vector3d exit));
-                Assert.Equal(point + Vector3d.Forward * depth * direction, exit);
+                Assert.Equal(point + Vector3d.UnitZ * depth * direction, exit);
                 circles++;
             }));
         Assert.Equal(4, circles);
@@ -587,12 +587,12 @@ public sealed class FixedTriangleCapsulePlaneRayConsumerTests
     public void LowerCapSectionRay_ShouldRejectAnUpperBallExitBelowItsHemisphere()
     {
         Vector3d basePoint = new((Fixed64)31 / 32, -(Fixed64)5 / 16, Fixed64.Zero);
-        var triangle = new FixedTriangle(basePoint + Vector3d.Backward * 2, basePoint + Vector3d.Forward * 2,
+        var triangle = new FixedTriangle(basePoint + (-Vector3d.UnitZ) * 2, basePoint + Vector3d.UnitZ * 2,
             basePoint + new Vector3d(5, -12, 0));
         var finite = new CapsuleFiniteSectionFrame(Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Zero,
             FixedQuaternion.Identity, Fixed64.Half, Fixed64.One);
         var frame = new CapsulePlaneRayFrame(triangle, finite);
-        var source = new CapsulePlaneRayEventSource(new FixedSegment(basePoint + Vector3d.Backward, basePoint + Vector3d.Forward));
+        var source = new CapsulePlaneRayEventSource(new FixedSegment(basePoint + (-Vector3d.UnitZ), basePoint + Vector3d.UnitZ));
         Span<ulong> values = stackalloc ulong[CapsulePlaneRaySelection.StorageWords];
         Span<int> signs = stackalloc int[CapsulePlaneRaySelection.SignCount];
         Span<sbyte> valueSigns = stackalloc sbyte[CapsulePlaneRaySelection.ValueSignCount];
@@ -743,7 +743,7 @@ public sealed class FixedTriangleCapsulePlaneRayConsumerTests
             case 1:
             case 2:
                 center = Vector3d.Up * ((Fixed64)3 / 2) * (fixture == 1 ? -1 : 1);
-                rotation = FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4); break;
+                rotation = FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4); break;
             case 3:
             case 4:
                 triangle = new FixedTriangle(new Vector3d(0, -8, -8), new Vector3d(0, 8, -8), new Vector3d(0, 0, 8));
@@ -756,10 +756,10 @@ public sealed class FixedTriangleCapsulePlaneRayConsumerTests
                 center = new Vector3d(Fixed64.Quarter, -Fixed64.Quarter, Fixed64.Quarter);
                 rotation = FixedQuaternion.LookRotation(new Vector3d(1, 0, 1).Normalized,
                     new Vector3d(1, 1, -1).Normalized); break;
-            case 6: rotation = FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.Pi); break;
+            case 6: rotation = FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.Pi); break;
             case 7:
                 triangle = new FixedTriangle(-Vector3d.Right * Fixed64.Quarter, Vector3d.Right * Fixed64.Quarter,
-                    Vector3d.Forward * Fixed64.Quarter);
+                    Vector3d.UnitZ * Fixed64.Quarter);
                 edge = triangle.GetEdge(0); break;
             case 8:
                 triangle = new FixedTriangle(new Vector3d(-4, 3, -4), new Vector3d(4, -3, -4), new Vector3d(0, 0, 4));
@@ -767,9 +767,9 @@ public sealed class FixedTriangleCapsulePlaneRayConsumerTests
                     new Vector3d(-Fixed64.One, (Fixed64)3 / 4, (Fixed64)11 / 32)); break;
             case 9:
                 Vector3d start = new(-Fixed64.FromFraction(3, 4), -(Fixed64)3 / 2, Fixed64.Zero);
-                triangle = new FixedTriangle(start + Vector3d.Backward * 2, start + Vector3d.Forward * 2,
+                triangle = new FixedTriangle(start + (-Vector3d.UnitZ) * 2, start + Vector3d.UnitZ * 2,
                     start + new Vector3d((Fixed64)3, -(Fixed64)5 / 4, Fixed64.Zero));
-                edge = new FixedSegment(start + Vector3d.Backward, start + Vector3d.Forward); break;
+                edge = new FixedSegment(start + (-Vector3d.UnitZ), start + Vector3d.UnitZ); break;
         }
     }
 }

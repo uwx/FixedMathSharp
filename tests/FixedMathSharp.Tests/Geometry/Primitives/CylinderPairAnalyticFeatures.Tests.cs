@@ -56,7 +56,7 @@ public sealed class CylinderPairAnalyticFeaturesTests
     [InlineData(2, 3, 1)]
     public void AxisCandidates_PreserveSignedGapAndExactNormal(int axisIndex, int separation, int gap)
     {
-        Vector3d direction = axisIndex == 0 ? Vector3d.Up : axisIndex == 1 ? Vector3d.Right : Vector3d.Forward;
+        Vector3d direction = axisIndex == 0 ? Vector3d.Up : axisIndex == 1 ? Vector3d.Right : Vector3d.UnitZ;
         var geometry = Geometry(direction * (Fixed64)separation);
         ulong[] values = new ulong[ConvexContactCandidate.Words * ConvexContactCandidate.Slots];
         int[] signs = new int[ConvexContactCandidate.Slots];

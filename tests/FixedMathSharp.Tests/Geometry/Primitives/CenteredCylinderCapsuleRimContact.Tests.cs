@@ -125,7 +125,7 @@ public sealed class CenteredCylinderCapsuleRimContactTests
             Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Up,
             Fixed64.Two, (Fixed64)10,
             capsuleCenter, FixedQuaternion.Identity,
-            interiorCoreFeature ? Vector3d.Forward : Vector3d.Right,
+            interiorCoreFeature ? Vector3d.UnitZ : Vector3d.Right,
             (Fixed64)20, Fixed64.FromFraction(radiusQuarters, 4),
             out FixedContactAnchors contact));
 

@@ -35,7 +35,7 @@ public sealed class FixedTriangleStrictClearanceTests
         Assert.Equal(expected, WideOrientedBox.DoesConvexHullCenteredCapsuleStrictlyOverlap(
             Vector3d.Zero, FixedQuaternion.Identity,
             CornerTriangle, TriangleIndices, TriangleEdges,
-            center, FixedQuaternion.Identity, Vector3d.Forward,
+            center, FixedQuaternion.Identity, Vector3d.UnitZ,
             (Fixed64)axisLength, (Fixed64)5));
     }
 
@@ -70,7 +70,7 @@ public sealed class FixedTriangleStrictClearanceTests
         Assert.False(WideOrientedBox.DoesConvexHullCenteredCapsuleStrictlyOverlap(
             Vector3d.Zero, FixedQuaternion.Identity,
             InteriorTriangle, TriangleIndices, TriangleEdges,
-            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Forward,
+            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.UnitZ,
             Fixed64.Zero, Fixed64.Zero));
     }
 
@@ -92,7 +92,7 @@ public sealed class FixedTriangleStrictClearanceTests
         Assert.True(WideOrientedBox.DoesConvexHullCenteredCapsuleStrictlyOverlap(
             Vector3d.Zero, FixedQuaternion.Identity,
             InteriorTriangle, TriangleIndices, TriangleEdges,
-            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Forward,
+            Vector3d.Zero, FixedQuaternion.Identity, Vector3d.UnitZ,
             Fixed64.Two, Fixed64.Zero));
     }
 
@@ -102,7 +102,7 @@ public sealed class FixedTriangleStrictClearanceTests
         Assert.False(WideOrientedBox.DoesConvexHullCenteredCapsuleStrictlyOverlap(
             Vector3d.Zero, FixedQuaternion.Identity,
             InteriorTriangle, TriangleIndices, TriangleEdges,
-            new Vector3d(2, -2, 0), FixedQuaternion.Identity, Vector3d.Forward,
+            new Vector3d(2, -2, 0), FixedQuaternion.Identity, Vector3d.UnitZ,
             Fixed64.Two, Fixed64.Zero));
     }
 }

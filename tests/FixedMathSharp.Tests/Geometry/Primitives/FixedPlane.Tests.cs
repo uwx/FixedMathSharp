@@ -15,7 +15,7 @@ public class FixedPlaneTests
 
         var plane = new FixedPlane(a, b, c);
 
-        Assert.Equal(Vector3d.Forward, plane.Normal);
+        Assert.Equal(Vector3d.UnitZ, plane.Normal);
         Assert.Equal(Fixed64.Zero, plane.DotCoordinate(a));
         Assert.Equal(Fixed64.Zero, plane.DotCoordinate(b));
         Assert.Equal(Fixed64.Zero, plane.DotCoordinate(c));
@@ -36,7 +36,7 @@ public class FixedPlaneTests
     {
         var plane = FixedPlane.GetNormalized(new FixedPlane(new Vector3d(0, 0, 2), new Fixed64(-4)));
 
-        Assert.Equal(Vector3d.Forward, plane.Normal);
+        Assert.Equal(Vector3d.UnitZ, plane.Normal);
         Assert.Equal(new Fixed64(-2), plane.D);
     }
 
@@ -204,13 +204,13 @@ public class FixedPlaneTests
     [Fact]
     public void DeconstructEqualityOperatorsAndHashCode_UseNormalAndDistance()
     {
-        var plane = new FixedPlane(Vector3d.Forward, new Fixed64(-2));
-        var same = new FixedPlane(Vector3d.Forward, new Fixed64(-2));
+        var plane = new FixedPlane(Vector3d.UnitZ, new Fixed64(-2));
+        var same = new FixedPlane(Vector3d.UnitZ, new Fixed64(-2));
         var different = new FixedPlane(Vector3d.Up, new Fixed64(-2));
 
         plane.Deconstruct(out var normal, out var d);
 
-        Assert.Equal(Vector3d.Forward, normal);
+        Assert.Equal(Vector3d.UnitZ, normal);
         Assert.Equal(new Fixed64(-2), d);
         Assert.True(plane == same);
         Assert.False(plane != same);

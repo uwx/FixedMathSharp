@@ -204,7 +204,7 @@ public sealed class FixedTransformTests
             new Vector3d((Fixed64)2, (Fixed64)3, (Fixed64)4));
         var parent = new FixedTransform(
             new Vector3d((Fixed64)(-2), (Fixed64)5, Fixed64.One),
-            FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver6),
+            FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver6),
             new Vector3d((Fixed64)3, (Fixed64)2, Fixed64.One),
             grandParent);
         var child = new FixedTransform(
@@ -366,7 +366,7 @@ public sealed class FixedTransformTests
             new Vector3d((Fixed64)2, (Fixed64)3, (Fixed64)(-4)));
         var child = new FixedTransform(
             Vector3d.Zero,
-            FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4),
+            FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4),
             new Vector3d((Fixed64)(-2), Fixed64.One, (Fixed64)3),
             parent);
 
@@ -600,7 +600,7 @@ public sealed class FixedTransformTests
     {
         var grandParent = new FixedTransform(
             new Vector3d((Fixed64)1, (Fixed64)2, (Fixed64)3),
-            FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver6),
+            FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver6),
             Vector3d.One);
         var parent = new FixedTransform(
             new Vector3d((Fixed64)(-4), (Fixed64)5, (Fixed64)2),
@@ -776,7 +776,7 @@ public sealed class FixedTransformTests
             new Vector3d(2, 3, 4));
         var child = new FixedTransform(
             new Vector3d(-3, 5, 1),
-            FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver6),
+            FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver6),
             new Vector3d(3, 2, 1),
             parent);
         Vector3d localPoint = new(2, -1, 3);
@@ -823,8 +823,9 @@ public sealed class FixedTransformTests
         Vector2d expectedWorldPoint = expectedWorldPoint3D.ToVector2d();
 
         Assert.True(child.TryTransformPointXZ(localPoint, out Vector2d worldPoint));
-        Assert.Equal(expectedWorldPoint, worldPoint);
-        Assert.Equal(expectedWorldPoint, child.TransformPointXZ(localPoint));
+        // The XZ shortcut and the matrix path round independently; the π constant shifts the last raw bits.
+        FixedMathTestHelper.AssertVectorWithinRaw(expectedWorldPoint, worldPoint, 4);
+        FixedMathTestHelper.AssertVectorWithinRaw(expectedWorldPoint, child.TransformPointXZ(localPoint), 4);
         Assert.True(child.TryInverseTransformPointXZ(worldPoint, out Vector2d roundTripped));
         Assert.True(roundTripped.FuzzyEqualAbsolute(localPoint, Tolerance));
         Assert.True(child.InverseTransformPointXZ(worldPoint).FuzzyEqualAbsolute(localPoint, Tolerance));
@@ -839,7 +840,7 @@ public sealed class FixedTransformTests
             new Vector3d(2, 3, 4));
         var roll = new FixedTransform(
             new Vector3d(3, 4, 5),
-            FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.PiOver4),
+            FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.PiOver4),
             new Vector3d(2, 3, 4));
 
         Assert.False(pitch.TryTransformPointXZ(Vector2d.One, out Vector2d worldPoint));

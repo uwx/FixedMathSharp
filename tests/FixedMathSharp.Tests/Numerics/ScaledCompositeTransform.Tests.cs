@@ -530,7 +530,7 @@ public sealed class ScaledCompositeTransformTests
             Fixed64.One,
             Vector3d.Up,
             Fixed64.One,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             Fixed64.One,
             out _);
         long before = GC.GetAllocatedBytesForCurrentThread();
@@ -594,7 +594,7 @@ public sealed class ScaledCompositeTransformTests
                 Fixed64.One,
                 Vector3d.Up,
                 Fixed64.One,
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.One,
                 out _);
         }

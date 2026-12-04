@@ -285,8 +285,8 @@ public class Fixed4x4Tests
         Assert.Equal(Vector3d.Left, matrix.Left);
         Assert.Equal(Vector3d.Up, matrix.Up);
         Assert.Equal(Vector3d.Down, matrix.Down);
-        Assert.Equal(Vector3d.Forward, matrix.Forward);
-        Assert.Equal(Vector3d.Backward, matrix.Backward);
+        Assert.Equal(Vector3d.UnitZ, matrix.Forward);
+        Assert.Equal((-Vector3d.UnitZ), matrix.Backward);
     }
 
     [Fact]
@@ -296,8 +296,8 @@ public class Fixed4x4Tests
         Assert.Equal(Vector3d.Left, Fixed4x4.Identity.Left);
         Assert.Equal(Vector3d.Up, Fixed4x4.Identity.Up);
         Assert.Equal(Vector3d.Down, Fixed4x4.Identity.Down);
-        Assert.Equal(Vector3d.Forward, Fixed4x4.Identity.Forward);
-        Assert.Equal(Vector3d.Backward, Fixed4x4.Identity.Backward);
+        Assert.Equal(Vector3d.UnitZ, Fixed4x4.Identity.Forward);
+        Assert.Equal((-Vector3d.UnitZ), Fixed4x4.Identity.Backward);
     }
 
     [Fact]
@@ -306,8 +306,8 @@ public class Fixed4x4Tests
         var tolerance = Fixed64.FromDouble(0.0001);
 
         Assert.True(Fixed4x4.TransformPoint(Fixed4x4.CreateRotationX(Fixed64.HalfPi), Vector3d.Up)
-            .FuzzyEqual(Vector3d.Forward, tolerance));
-        Assert.True(Fixed4x4.TransformPoint(Fixed4x4.CreateRotationY(Fixed64.HalfPi), Vector3d.Forward)
+            .FuzzyEqual(Vector3d.UnitZ, tolerance));
+        Assert.True(Fixed4x4.TransformPoint(Fixed4x4.CreateRotationY(Fixed64.HalfPi), Vector3d.UnitZ)
             .FuzzyEqual(Vector3d.Right, tolerance));
         Assert.True(Fixed4x4.TransformPoint(Fixed4x4.CreateRotationZ(Fixed64.HalfPi), Vector3d.Right)
             .FuzzyEqual(Vector3d.Up, tolerance));
@@ -328,7 +328,7 @@ public class Fixed4x4Tests
     [Fact]
     public void FixedMatrix4x4_CreateLookAt_DefaultForwardViewIsIdentity()
     {
-        Fixed4x4 view = Fixed4x4.CreateLookAt(Vector3d.Zero, Vector3d.Forward, Vector3d.Up);
+        Fixed4x4 view = Fixed4x4.CreateLookAt(Vector3d.Zero, Vector3d.UnitZ, Vector3d.Up);
 
         Assert.Equal(Fixed4x4.Identity, view);
     }
@@ -351,9 +351,9 @@ public class Fixed4x4Tests
         Fixed4x4 view = Fixed4x4.CreateLookAt(eye, target, Vector3d.Up);
 
         Assert.Equal(Vector3d.Zero, Fixed4x4.TransformPoint(view, eye));
-        Assert.Equal(Vector3d.Forward, Fixed4x4.TransformPoint(view, target));
+        Assert.Equal(Vector3d.UnitZ, Fixed4x4.TransformPoint(view, target));
         Assert.Equal(Vector3d.Up, Fixed4x4.TransformPoint(view, eye + Vector3d.Up));
-        Assert.Equal(Vector3d.Right, Fixed4x4.TransformPoint(view, eye + Vector3d.Backward));
+        Assert.Equal(Vector3d.Right, Fixed4x4.TransformPoint(view, eye + (-Vector3d.UnitZ)));
 
         Vector3d forward = new(2, 1, 3);
         Fixed4x4 world = Fixed4x4.CreateWorld(eye, forward, Vector3d.Up);
@@ -364,15 +364,15 @@ public class Fixed4x4Tests
     [Fact]
     public void FixedMatrix4x4_CreateWorld_DefaultBasisPreservesPositionAndAxes()
     {
-        Fixed4x4 world = Fixed4x4.CreateWorld(new Vector3d(1, 2, 3), Vector3d.Forward, Vector3d.Up);
+        Fixed4x4 world = Fixed4x4.CreateWorld(new Vector3d(1, 2, 3), Vector3d.UnitZ, Vector3d.Up);
 
         Assert.Equal(new Vector3d(1, 2, 3), world.Translation);
         Assert.Equal(Vector3d.Right, world.Right);
         Assert.Equal(Vector3d.Left, world.Left);
         Assert.Equal(Vector3d.Up, world.Up);
         Assert.Equal(Vector3d.Down, world.Down);
-        Assert.Equal(Vector3d.Forward, world.Forward);
-        Assert.Equal(Vector3d.Backward, world.Backward);
+        Assert.Equal(Vector3d.UnitZ, world.Forward);
+        Assert.Equal((-Vector3d.UnitZ), world.Backward);
     }
 
     [Fact]
@@ -532,7 +532,7 @@ public class Fixed4x4Tests
         Assert.Throws<ArgumentException>(() =>
             Fixed4x4.CreateLookAt(Vector3d.Zero, Vector3d.Zero, Vector3d.Up));
         Assert.Throws<ArgumentException>(() =>
-            Fixed4x4.CreateLookAt(Vector3d.Zero, Vector3d.Forward, Vector3d.Forward));
+            Fixed4x4.CreateLookAt(Vector3d.Zero, Vector3d.UnitZ, Vector3d.UnitZ));
     }
 
     [Fact]
@@ -541,7 +541,7 @@ public class Fixed4x4Tests
         Assert.Throws<ArgumentException>(() =>
             Fixed4x4.CreateWorld(Vector3d.Zero, Vector3d.Zero, Vector3d.Up));
         Assert.Throws<ArgumentException>(() =>
-            Fixed4x4.CreateWorld(Vector3d.Zero, Vector3d.Forward, Vector3d.Forward));
+            Fixed4x4.CreateWorld(Vector3d.Zero, Vector3d.UnitZ, Vector3d.UnitZ));
     }
 
     [Fact]
@@ -975,7 +975,7 @@ public class Fixed4x4Tests
     {
         var translation = new Vector3d(5, 6, 7);
         var scale = new Vector3d(2, 2, 2);
-        var rotation = FixedQuaternion.FromAxisAngle(Vector3d.Forward, Fixed64.HalfPi);
+        var rotation = FixedQuaternion.FromAxisAngle(Vector3d.UnitZ, Fixed64.HalfPi);
 
         var matrix = Fixed4x4.CreateTransform(translation, FixedQuaternion.Identity, scale);
         var updated = Fixed4x4.SetRotation(matrix, rotation);

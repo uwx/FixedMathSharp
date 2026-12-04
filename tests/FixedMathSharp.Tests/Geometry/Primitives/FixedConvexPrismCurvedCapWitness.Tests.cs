@@ -78,7 +78,7 @@ public sealed class FixedConvexPrismCurvedCapWitnessTests
             new(Fixed64.FromFraction(3, 4), eighth), new(Fixed64.Half, eighth) };
         Vector3d origin = new(Fixed64.Zero, (Fixed64)sign * Fixed64.FromFraction(5, 4), Fixed64.Zero);
         BigInteger scale = BigInteger.One << 32;
-        BigInteger cosine = FixedMath.Cos(yaw).rawValue, sine = FixedMath.Sin(yaw).rawValue;
+        BigInteger cosine = FixedMath.CosPrecise(yaw).rawValue, sine = FixedMath.SinPrecise(yaw).rawValue;
         BigInteger yawNormSquared = cosine * cosine + sine * sine;
         Assert.True(yawNormSquared > 0);
         Assert.True(68 * yawNormSquared < 81 * scale * scale);

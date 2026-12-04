@@ -177,7 +177,7 @@ public sealed class FixedConvex2dRelationsTests
         Fixed64 rotation = Fixed64.PiOver6;
         // Rotating the local closing-edge midpoint (0, 1) gives (-sin, cos)
         // exactly at the public scalar scale; no containment result builds the expectation.
-        Vector2d boundary = new(-FixedMath.Sin(rotation), FixedMath.Cos(rotation));
+        Vector2d boundary = new(-FixedMath.SinPrecise(rotation), FixedMath.CosPrecise(rotation));
         Vector2d outside = new(boundary.X - Fixed64.MinIncrement, boundary.Y);
 
         Assert.True(FixedConvex2dRelations.ContainsPoint(boundary, Vector2d.Zero, rotation, triangle));

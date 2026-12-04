@@ -392,7 +392,7 @@ public sealed class FixedOrientedBoxCircleSlabSweepTests
         var box = new FixedOrientedBox(
             Vector3d.Zero,
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.Pi),
             Vector3d.One);
 

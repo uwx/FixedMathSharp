@@ -100,7 +100,7 @@ public sealed class FixedConvexPrismWitnessTests
     {
         Vector2d[] offsets = { new(-1, -1), new(1, -1), new(1, 1), new(-1, 1) };
         Fixed64 yaw = Fixed64.FromFraction(1, 3);
-        Vector3d center = new(-Fixed64.Two * FixedMath.Cos(yaw), -Fixed64.Two, -Fixed64.Two * FixedMath.Sin(yaw));
+        Vector3d center = new(-Fixed64.Two * FixedMath.CosPrecise(yaw), -Fixed64.Two, -Fixed64.Two * FixedMath.SinPrecise(yaw));
         Vector3d shift = new(Fixed64.MaxValue - (Fixed64)8, Fixed64.MaxValue - (Fixed64)8, Fixed64.MaxValue - (Fixed64)8);
         Assert.True(FixedConvexPrismRelations.TryGetSphereContact(center, Fixed64.Two, Vector3d.Zero,
             yaw, offsets, Fixed64.One, out var expected));
@@ -196,7 +196,7 @@ public sealed class FixedConvexPrismWitnessTests
         Vector3d center = new(-3, -4, 1), origin = new(1, 1, 1);
         Fixed64 radius = (Fixed64)5 + Fixed64.FromRaw(radiusRawOffset);
         bool hit = FixedConvexPrismRelations.TryGetCenteredCapsuleContact(center, FixedQuaternion.Identity,
-            Vector3d.Forward, capsule ? Fixed64.One : Fixed64.Zero, radius, origin,
+            Vector3d.UnitZ, capsule ? Fixed64.One : Fixed64.Zero, radius, origin,
             Fixed64.Zero, offsets, Fixed64.One, out var contact);
         Assert.Equal(radiusRawOffset >= 0, hit);
         if (!hit) return;
@@ -223,7 +223,7 @@ public sealed class FixedConvexPrismWitnessTests
                 FixedQuaternion.Identity, Vector3d.Right, (Fixed64)10, Fixed64.Quarter,
                 Vector3d.Right * Fixed64.Two, Fixed64.Zero, offsets, Fixed64.One, out _));
             Assert.True(FixedConvexPrismRelations.TryGetCenteredCapsuleContact(new Vector3d(-3, -4, 1),
-                FixedQuaternion.Identity, Vector3d.Forward, Fixed64.One, (Fixed64)5,
+                FixedQuaternion.Identity, Vector3d.UnitZ, Fixed64.One, (Fixed64)5,
                 new Vector3d(1, 1, 1), Fixed64.Zero, offsets, Fixed64.One, out _));
         });
         Assert.Equal(0, allocated);
@@ -240,7 +240,7 @@ public sealed class FixedConvexPrismWitnessTests
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.Up, -yaw);
         Vector3d origin = new(Fixed64.MaxValue - (Fixed64)4, Fixed64.MaxValue - Fixed64.Half, Fixed64.MaxValue);
         Vector3d center = origin + Vector3d.Up * Fixed64.Half;
-        Vector3d shiftedOrigin = origin - new Vector3d(FixedMath.Cos(yaw), Fixed64.Zero, FixedMath.Sin(yaw))
+        Vector3d shiftedOrigin = origin - new Vector3d(FixedMath.CosPrecise(yaw), Fixed64.Zero, FixedMath.SinPrecise(yaw))
             * Fixed64.FromFraction(5, 2);
         // Place the finite face to the left of this long core. Local coordinates
         // stay small even though the retained world supports may exceed MaxValue.

@@ -27,8 +27,8 @@ public sealed partial class FiniteAxisIntersectionTests
     [InlineData(2, 2, 1.5)]
     public void ParallelCapsuleEdgeFamily_ShouldRetainAnExactInteriorWitness(int centerZ, int length, double expectedZ)
     {
-        var segment = new FixedTriangle(Vector3d.Zero, Vector3d.Forward * 2, Vector3d.Forward * 2);
-        FixedQuaternion rotation = FixedQuaternion.LookRotation(Vector3d.Up, Vector3d.Forward);
+        var segment = new FixedTriangle(Vector3d.Zero, Vector3d.UnitZ * 2, Vector3d.UnitZ * 2);
+        FixedQuaternion rotation = FixedQuaternion.LookRotation(Vector3d.Up, Vector3d.UnitZ);
         Assert.True(segment.TryGetCenteredCapsuleContact(Vector3d.Zero, FixedQuaternion.Identity,
             new Vector3d(1, 0, centerZ), rotation, (Fixed64)length, Fixed64.Two, Vector3d.Right,
             out FixedContactAnchors contact, out AxisTriangleContactFeature feature, out _));
@@ -64,8 +64,8 @@ public sealed partial class FiniteAxisIntersectionTests
     public void CollinearTriangle_ShouldDistinguishItsLastVertexFromFiniteInteriorWitnesses(
         int axis, double coordinate, double gap, double radius, int expectedVertex)
     {
-        Vector3d direction = axis == 0 ? new Vector3d(1, 1, 0) : axis == 1 ? Vector3d.Up : Vector3d.Forward;
-        Vector3d perpendicular = axis == 0 ? Vector3d.Forward : Vector3d.Right;
+        Vector3d direction = axis == 0 ? new Vector3d(1, 1, 0) : axis == 1 ? Vector3d.Up : Vector3d.UnitZ;
+        Vector3d perpendicular = axis == 0 ? Vector3d.UnitZ : Vector3d.Right;
         var triangle = new FixedTriangle(Vector3d.Zero, direction, direction * 2);
         Vector3d center = direction * (Fixed64)coordinate + perpendicular * (Fixed64)gap;
         Assert.True(triangle.TryGetCenteredCapsuleContact(Vector3d.Zero, FixedQuaternion.Identity,
@@ -89,12 +89,12 @@ public sealed partial class FiniteAxisIntersectionTests
     public void ParallelFiniteCore_WithDisjointOrTouchingIntervals_ShouldKeepTheActualEndpointPair(
         int centerZ, int triangleZ, int coreZ, bool reverse)
     {
-        Vector3d first = reverse ? Vector3d.Forward * 2 : Vector3d.Zero;
-        Vector3d second = reverse ? Vector3d.Zero : Vector3d.Forward * 2;
+        Vector3d first = reverse ? Vector3d.UnitZ * 2 : Vector3d.Zero;
+        Vector3d second = reverse ? Vector3d.Zero : Vector3d.UnitZ * 2;
         var triangle = new FixedTriangle(first, second, second);
         Assert.True(triangle.TryGetClosestPointsToCenteredAxis(new Vector3d(1, 0, centerZ),
-            Vector3d.Forward, Fixed64.Two, out Vector3d trianglePoint, out Vector3d corePoint));
-        Assert.Equal(Vector3d.Forward * (Fixed64)triangleZ, trianglePoint);
+            Vector3d.UnitZ, Fixed64.Two, out Vector3d trianglePoint, out Vector3d corePoint));
+        Assert.Equal(Vector3d.UnitZ * (Fixed64)triangleZ, trianglePoint);
         Assert.Equal(new Vector3d(1, 0, coreZ), corePoint);
     }
 

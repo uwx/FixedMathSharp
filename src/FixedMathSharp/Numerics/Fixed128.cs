@@ -22,11 +22,11 @@ namespace FixedMathSharp;
 /// The precision is determined by SHIFT_AMOUNT, which defines the resolution of fractional values.
 /// </summary>
 [Serializable]
-#if MESSAGEPACK_ENABLED
+#if MEMORYPACK_ENABLED
 [MemoryPackable]
 #endif
-#if MEMORYPACK_ENABLED
-[MessagePackObject]
+#if MESSAGEPACK_ENABLED
+[MessagePackObject(AllowPrivate = true)]
 #endif
 public readonly partial struct Fixed128 : IEquatable<Fixed128>, IComparable<Fixed128>, IEqualityComparer<Fixed128>,
     IFormattable
@@ -108,6 +108,9 @@ public readonly partial struct Fixed128 : IEquatable<Fixed128>, IComparable<Fixe
     /// Internal constructor for a Fixed128 from a raw Int128 value.
     /// </summary>
     /// <param name="rawValue">Raw Int128 value representing the fixed-point number.</param>
+#if MESSAGEPACK_ENABLED
+    [SerializationConstructor]
+#endif
     [MethodImpl(MethodImplOptions.AggressiveInlining), JsonConstructor]
     internal Fixed128(Int128 rawValue) => this.rawValue = rawValue;
 

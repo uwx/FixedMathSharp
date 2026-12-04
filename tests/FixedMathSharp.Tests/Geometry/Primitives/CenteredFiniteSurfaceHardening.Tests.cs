@@ -82,7 +82,7 @@ public sealed class CenteredFiniteSurfaceHardeningTests
             Vector3d.Up,
             Fixed64.FromRaw(3L),
             Fixed64.FromRaw(1L),
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             out FixedPointAnchor anchor,
             out Vector3d normal,
             out Fixed64 distance));
@@ -130,7 +130,7 @@ public sealed class CenteredFiniteSurfaceHardeningTests
         var triangle = new FixedTriangle(
             Vector3d.Zero,
             new Vector3d(tiny, -Fixed64.One, Fixed64.Zero),
-            Vector3d.Forward);
+            Vector3d.UnitZ);
         var supportPoint = new Vector3d(
             Fixed64.MinValue,
             Fixed64.FromRaw(-(1L << 51)),

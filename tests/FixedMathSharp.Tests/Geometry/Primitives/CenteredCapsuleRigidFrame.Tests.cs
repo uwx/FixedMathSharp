@@ -240,7 +240,7 @@ public sealed class CenteredCapsuleRigidFrameTests
             value.SecondAxis,
             value.AxisLength,
             Fixed64.Zero,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
             out contact);
 
     private readonly struct CapsulePairCase

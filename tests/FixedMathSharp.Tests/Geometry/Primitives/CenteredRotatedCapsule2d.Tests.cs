@@ -79,8 +79,8 @@ public sealed class CenteredRotatedCapsule2dTests
     {
         Fixed64 rotation = Fixed64.HalfPi;
         Vector2d axis = new(
-            -FixedMath.Sin(rotation),
-            FixedMath.Cos(rotation));
+            -FixedMath.SinPrecise(rotation),
+            FixedMath.CosPrecise(rotation));
         Vector2d center = Vector2d.Zero;
         Vector2d point = new(Fixed64.Zero, Fixed64.Two);
         Fixed64 length = Fixed64.Two;
@@ -194,8 +194,8 @@ public sealed class CenteredRotatedCapsule2dTests
         Vector2d secondCenter = Vector2d.Right;
         Fixed64 secondRotation = -Fixed64.PiOver4;
         Vector2d secondAxis = new(
-            -FixedMath.Sin(secondRotation),
-            FixedMath.Cos(secondRotation));
+            -FixedMath.SinPrecise(secondRotation),
+            FixedMath.CosPrecise(secondRotation));
         Assert.Equal(
             FixedSegment2d.DoCenteredCapsulesOverlap(
                 center,
@@ -393,8 +393,8 @@ public sealed class CenteredRotatedCapsule2dTests
     {
         Fixed64 capsuleRotation = Fixed64.HalfPi;
         Vector2d capsuleAxis = new(
-            -FixedMath.Sin(capsuleRotation),
-            FixedMath.Cos(capsuleRotation));
+            -FixedMath.SinPrecise(capsuleRotation),
+            FixedMath.CosPrecise(capsuleRotation));
         Fixed64 convexRotation = Fixed64.PiOver4;
         Vector2d[] square =
         {

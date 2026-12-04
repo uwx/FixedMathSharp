@@ -17,6 +17,9 @@ namespace FixedMathSharp;
 /// Represents a range of values with fixed precision.
 /// </summary>
 [Serializable]
+#if MESSAGEPACK_ENABLED
+[MessagePack.MessagePackObject]
+#endif
 [MemoryPackable]
 public partial struct FixedRange : IEquatable<FixedRange>, IFormattable
 #if NET10_0_OR_GREATER
@@ -43,6 +46,9 @@ public partial struct FixedRange : IEquatable<FixedRange>, IFormattable
     /// Gets the minimum value of the range.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(0)]
+#endif
     [MemoryPackOrder(0)]
     public Fixed64 Min;
 
@@ -50,6 +56,9 @@ public partial struct FixedRange : IEquatable<FixedRange>, IFormattable
     /// Gets the maximum value of the range.
     /// </summary>
     [JsonInclude]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.Key(1)]
+#endif
     [MemoryPackOrder(1)]
     public Fixed64 Max;
 
@@ -90,6 +99,9 @@ public partial struct FixedRange : IEquatable<FixedRange>, IFormattable
     /// </exception>
     /// <value>The signed end-to-start difference. An inverted range has a negative length.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 Length
     {
@@ -108,6 +120,9 @@ public partial struct FixedRange : IEquatable<FixedRange>, IFormattable
     /// </summary>
     /// <value>The representable value closest to the arithmetic mean of the endpoints, with ties to even.</value>
     [JsonIgnore]
+#if MESSAGEPACK_ENABLED
+    [MessagePack.IgnoreMember]
+#endif
     [MemoryPackIgnore]
     public Fixed64 MidPoint
     {

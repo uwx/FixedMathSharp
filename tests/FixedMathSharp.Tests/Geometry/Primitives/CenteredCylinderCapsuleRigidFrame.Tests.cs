@@ -71,7 +71,7 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
             Vector3d.Up,
             Fixed64.Two,
             Fixed64.One,
-            Vector3d.Forward * (Fixed64)3,
+            Vector3d.UnitZ * (Fixed64)3,
             FixedQuaternion.Identity,
             Vector3d.Right,
             Fixed64.Two,
@@ -150,7 +150,7 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
     {
         FixedQuaternion quarterTurn =
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.HalfPi);
 
         Assert.True(FixedSegment
@@ -296,7 +296,7 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
         {
             FixedQuaternion rotation =
                 FixedQuaternion.FromAxisAngle(
-                    Vector3d.Forward,
+                    Vector3d.UnitZ,
                     Fixed64.Pi / (Fixed64)divisor);
             Vector3d cylinderCenter = new(
                 Fixed64.MinValue + Fixed64.One,
@@ -339,7 +339,7 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
     {
         FixedQuaternion cylinderRotation =
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.PiOver6);
         FixedQuaternion capsuleRotation =
             FixedQuaternion.FromAxisAngle(
@@ -362,13 +362,15 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
         // The capsule cap clamps while the cylinder feature remains interior.
         // None of the two rigid axes, their cross, or the center difference is
         // the separating-axis winner for this configuration.
-        Assert.Equal(
+        // Golden values from rotation factories; the last raw bits depend on the π constant.
+        FixedMathTestHelper.AssertVectorWithinRaw(
             new Vector3d(
                 Fixed64.FromRaw(-3_719_550_790L),
                 Fixed64.FromRaw(-2_147_483_642L),
                 Fixed64.FromRaw(-6L)),
-            contact.Normal);
-        Assert.Equal(Fixed64.FromRaw(575_416_507L), contact.Depth);
+            contact.Normal,
+            8);
+        FixedMathTestHelper.AssertWithinRaw(Fixed64.FromRaw(575_416_507L), contact.Depth, 8);
         Assert.False(contact.DepthIsClamped);
     }
 
@@ -729,7 +731,7 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
                 Vector3d.Right,
                 Fixed64.PiOver6),
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.PiOver6),
             FixedQuaternion.FromAxisAngle(
                 Vector3d.Up,
@@ -739,7 +741,7 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
         {
             Vector3d.Up,
             Vector3d.Right,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
         };
         Vector3d[] centers =
         {
@@ -747,7 +749,7 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
             new(Fixed64.Half, Fixed64.One + Fixed64.Half, Fixed64.Zero),
             Vector3d.Right * (Fixed64)4,
             Vector3d.Up * (Fixed64)4,
-            Vector3d.Forward * (Fixed64)4,
+            Vector3d.UnitZ * (Fixed64)4,
             new(-2, -2, -1),
             Vector3d.One,
             new(
@@ -858,14 +860,14 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
                 Vector3d.Up,
                 Fixed64.Pi / (Fixed64)4),
             FixedQuaternion.FromAxisAngle(
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.Pi / (Fixed64)3),
         };
         Vector3d[] axes =
         {
             Vector3d.Right,
             Vector3d.Up,
-            Vector3d.Forward,
+            Vector3d.UnitZ,
         };
         ulong state = 0xE703_7ED1_A0B4_28DBUL;
         int contacts = 0;
@@ -980,7 +982,7 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
                 Fixed64.FromRaw(360_447_514_427L),
                 commonRotation * capsuleCenter,
                 commonRotation * capsuleRotation,
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.FromRaw(855_113_133_883L),
                 Fixed64.FromRaw(9_223_371_872_063_158_705L),
                 out contact);
@@ -1003,7 +1005,7 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
                 Fixed64.FromRaw(360_447_514_427L),
                 capsuleCenter,
                 rotation,
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.FromRaw(855_113_133_883L),
                 Fixed64.FromRaw(9_223_371_872_063_158_705L),
                 out contact);
@@ -1064,14 +1066,14 @@ public sealed class CenteredCylinderCapsuleRigidFrameTests
             .TryGetCenteredFiniteCylinderCapsuleContact(
                 cylinderCenter,
                 FixedQuaternion.Identity,
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.FromRaw(4_611_686_596_758_417_642L),
                 Fixed64.FromRaw(4_611_686_426_396_932_581L),
                 capsuleCenter,
                 FixedQuaternion.FromAxisAngle(
-                    Vector3d.Forward,
+                    Vector3d.UnitZ,
                     Fixed64.Pi / (Fixed64)3),
-                Vector3d.Forward,
+                Vector3d.UnitZ,
                 Fixed64.FromRaw(4_611_686_427_549_936_991L),
                 Fixed64.FromRaw(9_223_371_370_890_567_190L),
                 out contact);

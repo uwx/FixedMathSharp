@@ -74,14 +74,14 @@ public sealed class CenteredCylinderCapsuleAnalyticContactTests
     {
         // The Y and X segments have interior closest points separated by
         // exactly one unit in Z. Translation along +Z is uniquely minimal.
-        bool hit = Contact(Vector3d.Forward, Fixed64.Two, Fixed64.Zero,
+        bool hit = Contact(Vector3d.UnitZ, Fixed64.Two, Fixed64.Zero,
             Fixed64.Two, Fixed64.One + Fixed64.FromRaw(radiusOffset), out FixedContactAnchors contact,
             capsuleAxis: Vector3d.Right);
         Assert.Equal(expected, hit);
         if (expected)
         {
             Assert.Equal(Fixed64.FromRaw(radiusOffset), contact.Depth);
-            Assert.Equal(Vector3d.Forward, contact.Normal);
+            Assert.Equal(Vector3d.UnitZ, contact.Normal);
         }
     }
 
@@ -255,7 +255,7 @@ public sealed class CenteredCylinderCapsuleAnalyticContactTests
             out FixedContactAnchors contact, capsuleAxis: Vector3d.Right));
 
         Assert.Equal(Fixed64.FromFraction(5, 2), contact.Depth);
-        Assert.Equal(Vector3d.Forward, contact.Normal);
+        Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.False(contact.DepthIsClamped);
     }
 

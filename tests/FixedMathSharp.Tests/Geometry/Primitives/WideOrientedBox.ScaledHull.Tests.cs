@@ -27,7 +27,7 @@ public sealed class WideOrientedBoxScaledHullTests
         var frame = new NativePrismYawFrame3d(origin, yaw);
         Assert.True(frame.RotationDenominator.Equals(Signed192.Signed(1)));
         BigInteger q = BigInteger.One << 32;
-        BigInteger cosine = FixedMath.Cos(yaw).rawValue, sine = FixedMath.Sin(yaw).rawValue;
+        BigInteger cosine = FixedMath.CosPrecise(yaw).rawValue, sine = FixedMath.SinPrecise(yaw).rawValue;
         foreach (Vector3d local in new[] { Vector3d.Zero, new Vector3d(Fixed64.FromRaw(long.MinValue + 7),
             Fixed64.FromRaw(3), Fixed64.FromRaw(long.MaxValue - 11)), new Vector3d(2, -3, 5) })
         {
@@ -84,7 +84,7 @@ public sealed class WideOrientedBoxScaledHullTests
     public void RetainedRectangleWindows_ShouldPreserveExactCornersAcrossEquivalentAxesAndReversedEdges(int window, bool negateAxis)
     {
         var source = ScaledRigidFrame3d.Rigid(Vector3d.Zero, FixedQuaternion.Identity);
-        Vector3d origin = Vector3d.Backward;
+        Vector3d origin = (-Vector3d.UnitZ);
         var target = new NativePrismYawFrame3d(origin, Fixed64.Zero);
         Vector3d[] prism = Array.ConvertAll(Cube, p => new Vector3d(p.X * 4, p.Y * 2, p.Z));
         Assert.True(WideOrientedBox.TryGetConvexHullPenetration(source, Cube, Faces, Edges,
@@ -137,7 +137,7 @@ public sealed class WideOrientedBoxScaledHullTests
             var corners = new HashSet<(Vector3d Moving, Vector3d Wall)>();
             foreach (FixedContactAnchors row in rows)
             {
-                Assert.Equal(Vector3d.Backward, row.Normal); Assert.Equal(Fixed64.One, row.Depth);
+                Assert.Equal((-Vector3d.UnitZ), row.Normal); Assert.Equal(Fixed64.One, row.Depth);
                 Assert.True(row.FirstAnchor.TryGetPoint(out Vector3d moving));
                 Assert.True(row.SecondAnchor.TryGetPoint(out Vector3d wall));
                 Assert.Equal(new Vector3d(moving.X, moving.Y, Fixed64.Zero), wall);
@@ -165,7 +165,7 @@ public sealed class WideOrientedBoxScaledHullTests
     [InlineData(2, true)]
     public void RectangleSampler_ShouldKeepAdmissionSeparateFromUnrepresentableSourceOrTargetCharts(int window, bool badTarget)
     {
-        Vector3d sourceOrigin = Vector3d.Right * Fixed64.Two, targetOrigin = sourceOrigin + Vector3d.Backward;
+        Vector3d sourceOrigin = Vector3d.Right * Fixed64.Two, targetOrigin = sourceOrigin + (-Vector3d.UnitZ);
         var source = ScaledRigidFrame3d.Rigid(sourceOrigin, FixedQuaternion.Identity);
         var target = new NativePrismYawFrame3d(targetOrigin, Fixed64.Zero);
         Vector3d[] prism = Array.ConvertAll(Cube, p => new Vector3d(p.X * 4, p.Y * 2, p.Z));
@@ -255,7 +255,7 @@ public sealed class WideOrientedBoxScaledHullTests
     [InlineData(true, true)]
     public void RetainedRectangleSampler_ShouldKeepOnlyFiniteSupportAndHandleAnEnclosedPatch(bool native, bool affine)
     {
-        Vector3d rectangleOrigin = Vector3d.Backward;
+        Vector3d rectangleOrigin = (-Vector3d.UnitZ);
         Vector3d[] prism = new Vector3d[Cube.Length];
         for (int i = 0; i < Cube.Length; i++) prism[i] = new(Cube[i].X * 4, Cube[i].Y * 2, Cube[i].Z);
         for (int domain = 0; domain < 6; domain++)
@@ -293,7 +293,7 @@ public sealed class WideOrientedBoxScaledHullTests
                     var corners = new HashSet<Vector3d>();
                     foreach (FixedContactAnchors row in rows)
                     {
-                        Assert.Equal(Vector3d.Backward, row.Normal); Assert.Equal(extent, row.Depth);
+                        Assert.Equal((-Vector3d.UnitZ), row.Normal); Assert.Equal(extent, row.Depth);
                         Assert.True(row.FirstAnchor.TryGetPoint(out Vector3d moving));
                         Assert.True(row.SecondAnchor.TryGetPoint(out Vector3d wall));
                         Assert.Equal(-extent, moving.Z); Assert.Equal(Fixed64.Zero, wall.Z);
@@ -493,7 +493,7 @@ public sealed class WideOrientedBoxScaledHullTests
         var contacts = new List<FixedContactAnchors>();
         Assert.Equal(1, WideOrientedBox.VisitConvexHullContacts(frame, Vector3d.Zero, first, faces, edges, frame, Vector3d.Zero,
             second, faces, edges, penetration, contacts, static (pool, contact) => pool.Add(contact)));
-        var contact = Assert.Single(contacts); Assert.Equal(Fixed64.Zero, contact.Depth); Assert.Equal(Vector3d.Forward, contact.Normal);
+        var contact = Assert.Single(contacts); Assert.Equal(Fixed64.Zero, contact.Depth); Assert.Equal(Vector3d.UnitZ, contact.Normal);
         Assert.True(contact.FirstAnchor.TryGetPoint(out var a)); Assert.Equal(Vector3d.Zero, a);
         Assert.True(contact.SecondAnchor.TryGetPoint(out var b)); Assert.Equal(a, b);
         foreach (bool admissionOnly in new[] { false, true })
@@ -533,8 +533,8 @@ public sealed class WideOrientedBoxScaledHullTests
     public void ScaledHullCapsule_ParallelCoreBeyondFaceMidpoint_ShouldMatchTheFiniteSupportSet(int axis)
     {
         Vector3d[] authored = Array.ConvertAll(Cube, p => p * 4), physical = Array.ConvertAll(Cube, p => p * 3);
-        Vector3d normal = axis == 0 ? Vector3d.Right : axis == 1 ? Vector3d.Up : Vector3d.Forward;
-        Vector3d coreAxis = axis == 0 ? Vector3d.Up : axis == 1 ? Vector3d.Forward : Vector3d.Right;
+        Vector3d normal = axis == 0 ? Vector3d.Right : axis == 1 ? Vector3d.Up : Vector3d.UnitZ;
+        Vector3d coreAxis = axis == 0 ? Vector3d.Up : axis == 1 ? Vector3d.UnitZ : Vector3d.Right;
         Vector3d center = normal * ((Fixed64)7 / 2) + coreAxis * 4;
         var frame = new ScaledRigidFrame3d(Vector3d.Zero, FixedQuaternion.Identity, Vector3d.Zero,
             Vector3d.One * ((Fixed64)3 / 4), FixedQuaternion.Identity, Vector3d.Zero, Vector3d.One);
