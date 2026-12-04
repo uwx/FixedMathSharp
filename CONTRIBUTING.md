@@ -1,59 +1,99 @@
-# Contributing
+# Contributing to FixedMathSharp
 
-When contributing to this repository, please first discuss the change you wish to make via issue, email, or any other method with the owners of this repository before making a change.
+Check [existing issues](https://github.com/mrdav30/FixedMathSharp/issues) before
+opening a report. Include the package version and variant, platform and .NET
+version, expected and actual behavior, and a minimal reproduction. Use raw
+`Fixed64` values when rounding, overflow, or determinism matters. Discuss large
+API, architecture, or serialization changes before implementing them.
 
-Please note we have a code of conduct, please follow it in all your interactions with the project.
+See [Support](.github/SUPPORT.md) for help and [Security](SECURITY.md) for
+private reports. Follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Pull Request Process
+## Build and test
 
-1. Ensure any install or build dependencies are removed before the end of the layer when doing a build.
-2. Update the README.md with details of changes to the interface, this includes new environment variables, exposed ports, useful file locations and container parameters.
-3. Increase the version numbers in any examples files and the README.md to the new version that this Pull Request would represent. The versioning scheme we use is [SemVer](http://semver.org/).
-4. You may merge the Pull Request in once you have the sign-off of two other developers, or if you do not have permission to do that, you may request the second reviewer to merge it for you.
+Clone the repository and use the .NET 10 SDK selected by
+[global.json](global.json). From the repository root, build and test with
+published dependencies.
 
-## Code of Conduct
+```bash
+dotnet build FixedMathSharp.slnx --configuration Release
+dotnet test FixedMathSharp.slnx --configuration Release --no-build
+```
 
-### Our Pledge
+Repeat with `ReleaseLean` for changes to runtime APIs, serialization, project
+references, or packaging. Add regression tests for defects and cover affected
+rounding, overflow, ordering, and serialization contracts. The core and
+Chronicler test projects use blocking GC to keep allocation checks reliable. See
+the [benchmark quick start](tests/FixedMathSharp.Benchmarks/README.md) when
+changing a measured hot path.
 
-In the interest of fostering an open and welcoming environment, we as contributors and maintainers pledge to making participation in our project and our community a harassment-free experience for everyone, regardless of age, body size, disability, ethnicity, gender identity and expression, level of experience, nationality, personal appearance, race, religion, or sexual identity and orientation.
+### Coordinated source development
 
-### Our Standards
+For changes that span FixedMathSharp and Chronicler, place the checkouts side by
+side and run the following command. Repeat it with `ReleaseLean`. Pass the same
+properties to separate restore and build commands, and keep builds serial.
 
-Examples of behavior that contributes to creating a positive environment include:
+```powershell
+dotnet test FixedMathSharp.slnx -c Release -p:UseLocalLsfStack=true -p:DisableTransitiveProjectReferences=true -m:1
+```
 
-* Using welcoming and inclusive language
-* Being respectful of differing viewpoints and experiences
-* Gracefully accepting constructive criticism
-* Focusing on what is best for the community
-* Showing empathy towards other community members
+The source graph includes Chronicler Core, Diagnostics, and the Lean shim as
+needed. Keep `DisableTransitiveProjectReferences=true` when setting source mode
+through the environment so explicit sibling assembly identities are preserved.
+See
+[branch-specific CI dependencies](docs/releasing.md#branch-specific-ci-dependencies).
 
-Examples of unacceptable behavior by participants include:
+## Coverage gate
 
-* The use of sexualized language or imagery and unwelcome sexual attention or advances
-* Trolling, insulting/derogatory comments, and personal or political attacks
-* Public or private harassment
-* Publishing others' private information, such as a physical or electronic address, without explicit permission
-* Other conduct which could reasonably be considered inappropriate in a professional setting
+CI requires 100% reported line, branch, and executable-method coverage for
+`FixedMathSharp` and `FixedMathSharp.FluentAssertions` in Release and
+ReleaseLean. The Chronicler companion tests run separately. Use fresh coverage
+results for each configuration.
 
-### Our Responsibilities
+```powershell
+dotnet test tests/FixedMathSharp.Tests/FixedMathSharp.Tests.csproj -c Release --collect:"XPlat Code Coverage" --settings tests/FixedMathSharp.Tests/coverlet.runsettings --results-directory artifacts/coverage/Release
+./.assets/scripts/assert-full-coverage.ps1 -CoverageDirectory artifacts/coverage/Release
+```
 
-Project maintainers are responsible for clarifying the standards of acceptable behavior and are expected to take appropriate and fair corrective action in response to any instances of unacceptable behavior.
+Repeat with `ReleaseLean` in the configuration and both result paths. Cover
+reachable behavior or prove a branch unreachable and remove it. See the
+[complexity policy](docs/complexity-exceptions.md#policy).
 
-Project maintainers have the right and responsibility to remove, edit, or reject comments, commits, code, wiki edits, issues, and other contributions that are not aligned to this Code of Conduct, or to ban temporarily or permanently any contributor for other behaviors that they deem inappropriate, threatening, offensive, or harmful.
+## Documentation and formatting
 
-### Scope
+Update XML comments and the relevant guides in
+[docs/site/guides](docs/site/guides) when changing a public contract. Put
+upgrade steps in [Migration](docs/MIGRATION.md). After a Release build, generate
+and open `docs/site/obj/_site/index.html`.
 
-This Code of Conduct applies both within project spaces and in public spaces when an individual is representing the project or its community. Examples of representing a project or community include using an official project e-mail address, posting via an official social media account, or acting as an appointed representative at an online or offline event. Representation of a project may be further defined and clarified by project maintainers.
+```bash
+dotnet tool restore
+dotnet tool run docfx docs/site/docfx.json --warningsAsErrors
+```
 
-### Enforcement
+DocFX uses Release `net10.0` assemblies and their XML documentation. Check
+rendered overloads, examples, and links. Check the emitted XML for any
+target-specific API. See the [Pages workflow](.github/workflows/coverage.yml)
+for the assembled-site checks.
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by contacting the project team at `david.oravsky@gmail.com`. All complaints will be reviewed and investigated and will result in a response that is deemed necessary and appropriate to the circumstances. The project team is obligated to maintain confidentiality with regard to the reporter of an incident. Further details of specific enforcement policies may be posted separately.
+Run formatting checks with the selected SDK and Node.js/npm.
 
-Project maintainers who do not follow or enforce the Code of Conduct in good faith may face temporary or permanent repercussions as determined by other members of the project's leadership.
+```bash
+dotnet format FixedMathSharp.slnx --severity error --verify-no-changes
+npx --yes prettier@3.9.5 --check .
+```
 
-### Attribution
+To apply fixes, remove `--verify-no-changes` or use the same pinned Prettier
+command with `--write <paths>`. In source mode, set both source properties in
+the formatter's environment. Follow
+[AGENTS.md](AGENTS.md#file-layout-and-cleanup) for source layout and license
+headers.
 
-This Code of Conduct is adapted from the [Contributor Covenant][homepage], version 1.4, available at [http://contributor-covenant.org/version/1/4][version]
+## Pull requests
 
-[homepage]: http://contributor-covenant.org
-[version]: http://contributor-covenant.org/version/1/4/
+Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Keep the diff
+focused, link related issues, and report the checks and results. Call out
+changes to APIs, replay results, package compatibility, and persisted data. Keep
+generated build, test, coverage, package, and benchmark output out of the PR.
+
+See [Releasing FixedMathSharp](docs/releasing.md) for versioning and publishing.

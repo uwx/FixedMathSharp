@@ -80,7 +80,7 @@ public ref struct RefFixedCurve : IEquatable<RefFixedCurve>
                     FixedCurveMode.Cubic => FixedMath.CubicInterpolate(
                         Keyframes[i].Value, Keyframes[i + 1].Value,
                         Keyframes[i].OutTangent, Keyframes[i + 1].InTangent, t),
-                    _ => FixedMath.LinearInterpolate(Keyframes[i].Value, Keyframes[i + 1].Value, t),
+                    _ => FixedMath.Lerp(Keyframes[i].Value, Keyframes[i + 1].Value, t),
                 };
             }
         }

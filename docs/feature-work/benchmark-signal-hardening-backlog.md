@@ -1,0 +1,232 @@
+# Benchmark Signal Hardening Backlog
+
+Track measured throughput, allocation, scaling, and harness signals outside
+active plans. File correctness defects in the [issue tracker](issue-tracker.md).
+
+## Intake rules
+
+- Order active signals by priority (Critical, High, Medium, Low), then oldest
+  first. Include exploratory signals when they have concrete measurements.
+- Record the workload and impact, revision, exact command, OS, CPU, SDK/runtime,
+  and benchmark configuration. Report expected and observed values with units,
+  variance, and allocation counters where available.
+- Keep steps portable and reproducible. Name the smallest isolation step and
+  link any active plan. Use the [benchmarking guide](../benchmarking.md) for
+  baseline commands and child-result checks.
+- On closure, capture the decision, verified results, and what would reopen the
+  signal. Link the evidence and retain enough detail to resume the
+  investigation.
+
+<a id="active-signals"></a> <a id="experimental-signals"></a>
+
+## Active queue
+
+No active benchmark signals.
+
+<a id="archived-signals"></a>
+
+## Resolved
+
+### Debug cylinder-polytope topology allocation
+
+Resolved 2026-11-22. Debug materialized a field handle for each box query (72
+B/call). Reusing the topology array restored the existing 0 B warmed guard in
+Debug, Release, and ReleaseLean. Reopen if that guard records allocation.
+[Attribution and validation](issue-tracker.md#fms-issue-045-resolution).
+
+### Penetrating oblique cone/cylinder-prism contact throughput
+
+Closed 2026-11-03 after accepting the measured query target. Matched means
+against `87f18d2` reached 2.041× for cone and 2.030× for cylinder (717.613 and
+720.433 µs/query). Exact admission reduced cylinder quartic preparations from 10
+to 3, preserving ties and complete witnesses. Both libraries passed Release/Lean
+coverage and the 479-case smoke passed. Reopen with a reproduced regression or a
+representative workload and profile showing a budget shortfall.
+[Matched comparisons and controls](done/2026-10-19-curved-prism-contact-depth.md#physical-cylinder-arcs-before-stationary-preparation-2026-11-03).
+
+### Capsule interval process-wide allocation observations
+
+Closed 2026-10-14 with no runtime change. The scale-100,000 fixture reproduced
+336 process-wide bytes while all 32 calling-thread samples stayed at zero.
+Native captures identified finalizer-thread array-pool trimming, and the real
+allocation control detected the workload bytes. The two original events remain
+unattributed. Reopen for calling-thread allocation, a different stack, or growth
+with workload.
+[Native captures and controls](done/2026-10-14-capsule-interval-allocation-diagnostic.md).
+
+### Finite-slab projected circle/triangle sweep throughput
+
+Completed 2026-10-14. Exact point and edge admission now bounds the entering
+root and rounds it once. Matched 128/512/2,048-triangle batches fell from
+13.88/55.12/220.13 ms to 3.04/11.75/46.14 ms, with zero raw allocations across
+28 final children. Release/Lean coverage and the 479-case smoke passed. Reopen
+with a representative profile of the remaining linear cost or a reproducible
+regression.
+[Captures, proofs, and reproduction](done/2026-10-14-projected-triangle-sweep-throughput.md).
+
+### Centered forward-scaled planar transforms repeat zero-offset wide arithmetic
+
+- **Status:** Committed as `5447b34` on 2026-10-04; coordinated with Gravitas
+  GRV-Benchmark-023. Local source-stack validation is complete; released-package
+  validation remains a future release gate.
+- **Change:** The existing `WideVector2dTransform.TryTransformScaledPoint` owner
+  returns the origin when both the local point and unscaled local displacement
+  are exactly zero. Both rotated numerators are then zero regardless of scale,
+  and the final ratio is the origin's exact raw coordinate. This retains the
+  forward-transform contract for zero, mirrored and extreme scales, all yaw
+  values, and scalar-boundary origins. Nonzero inputs retain the fused wide
+  arithmetic, one final half-even rounding per coordinate and atomic failure.
+  Caller-owned transform/scale admission and physics snapshot publication are
+  unchanged; no transform cache, public API or friendship was added.
+- **Matched controls:** `TryTransformScaledPointCentered` changes from
+  1196.941993 +/- 12.673961 ns to 16.279771 +/- 0.228879 ns, a 98.64% reduction.
+  The nonzero `TryTransformScaledPointOffset` control changes from 1536.411243
+  +/- 15.455714 ns to 1500.423388 +/- 18.672809 ns, with no observed regression.
+  Error is half the 99.9% confidence interval. Both rows use the existing
+  deterministic origin/angle arrays and unit scale, with 256 operations per
+  invocation. All eight child launches report exactly zero raw allocated bytes
+  and GC collections, as well as 0 B/op summaries.
+- **Reproduce:** Compare the historical .NET 8 baseline `6789c09` with
+  `5447b34`. Use the same command on both checkouts and change the capture path
+  to `refinement4-transform-after` for the second run. Captures use Windows 11,
+  i7-9700K, SDK 10.0.302, runtime 8.0.29 and BenchmarkDotNet 0.15.8.
+
+  ```powershell
+  $env:UseLocalLsfStack = 'true'
+  $env:DOTNET_PROCESSOR_COUNT = '2'
+  (Get-Process -Id $PID).PriorityClass = 'BelowNormal'
+  dotnet build tests/FixedMathSharp.Benchmarks/FixedMathSharp.Benchmarks.csproj -c Release -f net8.0 -p:UseLocalLsfStack=true
+  dotnet tests/FixedMathSharp.Benchmarks/bin/Release/net8.0/FixedMathSharp.Benchmarks.dll vector2d --filter '*TryTransformScaledPointCentered*' '*TryTransformScaledPointOffset*' --launchCount 2 --warmupCount 5 --iterationCount 15 --iterationTime 500 --affinity 3 --exporters json --artifacts artifacts/benchmarks/refinement4-transform-before
+  ```
+
+  Before/after logs and exported statistics are retained in the sibling Gravitas
+  repository under
+  `artifacts/grv-benchmark-023/refinement4-transform-{before,after}`.
+
+- **Integrated limit:** The initial math-only Gravitas consumer comparison
+  measures the complete 1024-pair circle step at 36.543975 +/- 0.468481 ms
+  before and 34.223361 +/- 0.549934 ms after. The automatic-grounding control,
+  which does not perform this centered transform work, instead changes from
+  9.478350 +/- 0.121474 ms to 9.963933 +/- 0.202656 ms. Both report 0 B/op. A
+  second matched pair measures 39.031101 +/- 0.605361 ms before and 33.779813
+  +/- 0.583872 ms after, with the grounding control at 9.926890 +/- 0.167635 /
+  9.767688 +/- 0.210000 ms (overlapping intervals). All summaries report 0 B/op.
+  The initial after grounding capture has one raw child record with 24,624
+  allocated bytes over 53 operations, despite the final-launch zero summary.
+  Both repeat captures have exact zero raw allocated bytes and collections in
+  every child; the initial exception is retained. Both full-step pairs improve,
+  but baseline variation makes a single precise percentage inappropriate.
+  Preserve both captures; no simulation-budget threshold has been accepted.
+  Repetition uses the same protocol and `refinement4-math-repeat-{before,after}`
+  artifact directories.
+- **Validation:** All 16 focused `ScaledCompositeTransformTests` pass in Release
+  before the change and in Release/ReleaseLean afterward with
+  `-p:UseLocalLsfStack=true`. New characterization covers both public overloads,
+  full-domain origins/scales/yaw, and nonzero-displacement rotation and atomic
+  overflow controls. Both benchmark captures exit successfully. Full local-stack
+  solution builds and all 4140/4119 core tests plus 49 Chronicler tests per
+  configuration pass without skips. The owning core/FluentAssertions raw
+  captures cover 52678/52678 sequence points, 12142/12142 branches and 3935/3935
+  methods in Release, and 52771/52771, 12142/12142 and 3931/3931 in ReleaseLean.
+  Captures use `refinement4-FixedMathSharp-<configuration>-*` in the sibling
+  Gravitas artifact directory. Rendered owning core/FluentAssertions reports
+  confirm 100% lines, branches and fully covered methods with the same counts;
+  independently filtered Chronicler reports cover 85/85 lines, 12/12 branches
+  and 18/18 methods in each configuration. The raw partial math dependency
+  capture from the Chronicler suite is not merged over the owning core report.
+  DocFX passes with warnings as errors, and API resources, repository actions
+  and local links are verified in `refinement4-FixedMathSharp-docfx.log`. No
+  coverage or allocation gate changed.
+- **Compatibility:** Release FixedMathSharp first, then validate Gravitas
+  against that released package. The current evidence uses sibling source.
+
+### Unit-interval radial distance endpoint evaluation
+
+- **Status:** Complete for review, 2026-10-02; coordinated with Gravitas
+  GRV-Benchmark-023's automatic grounding experiment.
+- **Change:** The existing bounded distance solver uses widened sums for the
+  signs of `C`, `A + 2B + C`, `B`, and `A + B` on `[0, 1]`. These have the same
+  signs as its general rational endpoint polynomial/derivative evaluations.
+  Other intervals, discriminants, roots, rounding and caller-supplied distance
+  mapping are unchanged. Circle, sphere, capsule-cap and rounded-cylinder-cap
+  consumers share the existing owner; there is no new public API or friendship.
+- **Matched controls:** At scales 1/100000, circle intervals change from 3828.9
+  +/- 18.00 / 5455.9 +/- 27.68 ns to 3304.82 +/- 17.454 / 4921.34 +/- 24.061 ns.
+  Sphere intervals change from 3866.7 +/- 30.14 / 5514.1 +/- 69.26 ns to 3302.94
+  +/- 26.690 / 4980.02 +/- 53.401 ns. Moving-away circle misses change from
+  539.1 +/- 3.72 / 554.3 +/- 17.01 ns to 87.88 +/- 1.661 / 89.89 +/- 0.490 ns;
+  sphere misses change from 576.6 +/- 7.16 / 569.5 +/- 5.26 ns to 120.68 +/-
+  1.388 / 122.01 +/- 0.208 ns. All eight rows report 0 B/op. Error is half the
+  99.9% confidence interval.
+- **Integrated limit:** Gravitas's corrected-pose 1024-pair automatic probes
+  improve 7.0% with this math change alone. Its math-only full-step confidence
+  intervals overlap; do not infer an isolated full-step speedup.
+- **Reproduce:** Compare the historical .NET 8 baseline `00a38bd` with
+  `6789c09`. Set `UseLocalLsfStack=true` and `DOTNET_PROCESSOR_COUNT=2` in the
+  environment, build the Release benchmark project with
+  `-p:UseLocalLsfStack=true -m:1 -p:BuildInParallel=false`, then run
+  `finite-axis-intersection --filter '*Circle2DDistanceInterval*' '*Sphere3DDistanceInterval*' '*MovingAwayDistanceInterval*' --launchCount 2 --warmupCount 5 --iterationCount 15 --iterationTime 250 --affinity 3 --exporters json`
+  through the compiled DLL. Captures use Windows 11, i7-9700K, SDK 10.0.302,
+  runtime 8.0.29 and BenchmarkDotNet 0.15.8. The source baseline is `00a38bd`;
+  results are retained in the sibling Gravitas repository under
+  `artifacts/grv-benchmark-023/refinement-math-before-verified` and
+  `refinement-math-after`. Keep the raw moving-away multimodality warnings.
+- **Compatibility:** Release FixedMathSharp first, then validate Gravitas
+  against that released package. The current evidence uses sibling source.
+- **Validation:** Local-stack Release/ReleaseLean solution builds cover both
+  target frameworks with no warnings/errors. All 4138/4117 core tests and 49
+  Chronicler tests per configuration pass with no failures/skips. Exact covered
+  sequence points/branches/methods are 52675/12138/3935 in Release and
+  52768/12138/3931 in Lean, each equal to its total. Gravitas also passes both
+  suites with 100% reachable coverage. No exclusion or allocation gate changes
+  were made; independent review finds no actionable issue. Logs, TRX and raw
+  coverage are retained under the sibling Gravitas repository's
+  `artifacts/grv-benchmark-023/refinement-<repository>-<configuration>-*`.
+  Rendered reports use core/FluentAssertions from the core suite and Chronicler
+  from its owning suite (85/85 lines, 12/12 branches, 18/18 fully covered
+  methods). A merged partial dependency capture lost three covered lines in
+  Lean's rendered aggregation; the complete raw and core-only rendered reports
+  remain 100%. Raw captures and the failed merged-format control are preserved.
+  All 463 Short smoke cases complete with successful child exits and populated
+  statistics (one launch, three warmups, three 10-ms iterations); all 62
+  finite-axis controls report zero allocation. Short timings are smoke evidence
+  only. Both repositories' DocFX, API resources and local-link checks pass.
+
+### General triangle/capsule-slab rim contacts need throughput work
+
+Completed 2026-10-02. Exact affine admission skips unnecessary charts and
+retains classification, ranking, and ties. Matched complete-solver means
+improved from 1,674.863 to 804.258 µs. Both libraries passed Release/Lean
+coverage and 459 benchmark children completed. Reopen with a shared root-proof
+improvement, a representative simulation profile, or a reproduced regression.
+[Completed comparisons and controls](done/2026-10-02-triangle-capsule-slab-contact-throughput.md).
+
+### General rotated manifold and oblique primary box/cylinder contacts need throughput work
+
+Completed 2026-10-01. Matched second-pass means improved from 1.194/1.759 ms to
+1.137/1.394 ms with exact contacts and ties intact. Both libraries passed
+Release/Lean coverage and 459 benchmark children completed. Edge and root proofs
+still dominate. Reopen with a cheaper exact proof, a representative simulation
+profile showing a shortfall, or a reproducible regression.
+[Refinement evidence and rejected experiments](done/2026-10-01-box-cylinder-contact-throughput.md).
+
+### Finite-shape benchmark native failures and allocation-counter discrepancies
+
+Closed 2026-10-01 after hardening the launcher to show positive raw counters
+behind a zero summary. A fresh 336-byte increase came from finalizer-thread
+array-pool cleanup. No AV recurred in 487 captured children. The original fault
+and historical 12,336-byte count remain unattributed. Reopen with a new dump and
+matching binaries/PDBs or a reproducible workload allocation.
+[Diagnostic record and capture procedure](done/2026-09-25-cylinder-pair-contact-design.md#benchmark-diagnostic-hardening-2026-10-01).
+
+## Signal template
+
+```markdown
+### Signal title
+
+- **Priority and status:** Critical | High | Medium | Low, with current state
+- **Impact:** Affected workload and budget
+- **Reproduction:** Revision, environment, configuration, fixture, and command
+- **Measurement:** Expected and observed values, variance, and allocation data
+- **Next action:** Smallest useful isolation step
+```

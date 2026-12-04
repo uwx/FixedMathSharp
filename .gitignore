@@ -1,5 +1,46 @@
+*.swp
+*.*~
+project.lock.json
+.DS_Store
+*.pyc
+
+# Visual Studio Code
+.vscode
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+build/
+bld/
+[Bb]in/
+[Oo]bj/
+msbuild.log
+msbuild.err
+msbuild.wrn
+
+# Visual Studio 2015
 .vs/
-src/FixedMathSharp/FixedMathSharp.csproj.user
-bin
-obj
+
+# Local build, release, and CI artifact output
+TestResults/
+artifacts/
+BenchmarkDotNet.Artifacts/
+*.lscache
+
+# Prettier settings for VS Code
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# AI
 .codex
+*/superpowers/*

@@ -7,7 +7,7 @@ using System.Text;
 
 namespace FixedMathSharp;
 
-public partial struct Vector3d : IFormattable
+public partial struct Vector3d
 {
 	/// <summary>
 	/// Returns the length of this <see cref="Vector3d"/>.
@@ -37,20 +37,6 @@ public partial struct Vector3d : IFormattable
 	#endregion
 
 	#region Public Static Methods
-
-	/// <summary>
-	/// Performs vector addition on <paramref name="value1"/> and <paramref name="value2"/>.
-	/// </summary>
-	/// <param name="value1">The first vector to add.</param>
-	/// <param name="value2">The second vector to add.</param>
-	/// <returns>The result of the vector addition.</returns>
-	public static Vector3d Add(Vector3d value1, Vector3d value2)
-	{
-		value1.X += value2.X;
-		value1.Y += value2.Y;
-		value1.Z += value2.Z;
-		return value1;
-	}
 
 	/// <summary>
 	/// Performs vector addition on <paramref name="value1"/> and
@@ -112,29 +98,6 @@ public partial struct Vector3d : IFormattable
 		result.Z = Fixed64.Barycentric(value1.Z, value2.Z, value3.Z, amount1, amount2);
 	}
 	
-	/// <summary>
-	/// Creates a new <see cref="Vector3d"/> that contains CatmullRom interpolation of the specified vectors.
-	/// </summary>
-	/// <param name="value1">The first vector in interpolation.</param>
-	/// <param name="value2">The second vector in interpolation.</param>
-	/// <param name="value3">The third vector in interpolation.</param>
-	/// <param name="value4">The fourth vector in interpolation.</param>
-	/// <param name="amount">Weighting factor.</param>
-	/// <returns>The result of CatmullRom interpolation.</returns>
-	public static Vector3d CatmullRom(
-		Vector3d value1,
-		Vector3d value2,
-		Vector3d value3,
-		Vector3d value4,
-		Fixed64 amount
-	) {
-		return new Vector3d(
-			Fixed64.CatmullRom(value1.X, value2.X, value3.X, value4.X, amount),
-			Fixed64.CatmullRom(value1.Y, value2.Y, value3.Y, value4.Y, amount),
-			Fixed64.CatmullRom(value1.Z, value2.Z, value3.Z, value4.Z, amount)
-		);
-	}
-
 	/// <summary>
 	/// Creates a new <see cref="Vector3d"/> that contains CatmullRom interpolation of the specified vectors.
 	/// </summary>
@@ -208,21 +171,6 @@ public partial struct Vector3d : IFormattable
 	/// </summary>
 	/// <param name="value1">The first vector.</param>
 	/// <param name="value2">The second vector.</param>
-	/// <returns>The squared distance between two vectors.</returns>
-	public static Fixed64 DistanceSquared(Vector3d value1, Vector3d value2)
-	{
-		return (
-			(value1.X - value2.X) * (value1.X - value2.X) +
-			(value1.Y - value2.Y) * (value1.Y - value2.Y) +
-			(value1.Z - value2.Z) * (value1.Z - value2.Z)
-		);
-	}
-
-	/// <summary>
-	/// Returns the squared distance between two vectors.
-	/// </summary>
-	/// <param name="value1">The first vector.</param>
-	/// <param name="value2">The second vector.</param>
 	/// <param name="result">The squared distance between two vectors as an output parameter.</param>
 	public static void DistanceSquared(
 		ref Vector3d value1,
@@ -241,40 +189,12 @@ public partial struct Vector3d : IFormattable
 	/// </summary>
 	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
 	/// <param name="value2">Divisor <see cref="Vector3d"/>.</param>
-	/// <returns>The result of dividing the vectors.</returns>
-	public static Vector3d Divide(Vector3d value1, Vector3d value2)
-	{
-		value1.X /= value2.X;
-		value1.Y /= value2.Y;
-		value1.Z /= value2.Z;
-		return value1;
-	}
-
-	/// <summary>
-	/// Divides the components of a <see cref="Vector3d"/> by the components of another <see cref="Vector3d"/>.
-	/// </summary>
-	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
-	/// <param name="value2">Divisor <see cref="Vector3d"/>.</param>
 	/// <param name="result">The result of dividing the vectors as an output parameter.</param>
 	public static void Divide(ref Vector3d value1, ref Vector3d value2, out Vector3d result)
 	{
 		result.X = value1.X / value2.X;
 		result.Y = value1.Y / value2.Y;
 		result.Z = value1.Z / value2.Z;
-	}
-
-	/// <summary>
-	/// Divides the components of a <see cref="Vector3d"/> by a scalar.
-	/// </summary>
-	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
-	/// <param name="value2">Divisor scalar.</param>
-	/// <returns>The result of dividing a vector by a scalar.</returns>
-	public static Vector3d Divide(Vector3d value1, Fixed64 value2)
-	{
-		value1.X /= value2;
-		value1.Y /= value2;
-		value1.Z /= value2;
-		return value1;
 	}
 
 	/// <summary>
@@ -439,34 +359,6 @@ public partial struct Vector3d : IFormattable
 	}
 
 	/// <summary>
-	/// Creates a new <see cref="Vector3d"/> that contains a multiplication of two vectors.
-	/// </summary>
-	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
-	/// <param name="value2">Source <see cref="Vector3d"/>.</param>
-	/// <returns>The result of the vector multiplication.</returns>
-	public static Vector3d Multiply(Vector3d value1, Vector3d value2)
-	{
-		value1.X *= value2.X;
-		value1.Y *= value2.Y;
-		value1.Z *= value2.Z;
-		return value1;
-	}
-
-	/// <summary>
-	/// Creates a new <see cref="Vector3d"/> that contains a multiplication of <see cref="Vector3d"/> and a scalar.
-	/// </summary>
-	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
-	/// <param name="scaleFactor">Scalar value.</param>
-	/// <returns>The result of the vector multiplication with a scalar.</returns>
-	public static Vector3d Multiply(Vector3d value1, Fixed64 scaleFactor)
-	{
-		value1.X *= scaleFactor;
-		value1.Y *= scaleFactor;
-		value1.Z *= scaleFactor;
-		return value1;
-	}
-
-	/// <summary>
 	/// Creates a new <see cref="Vector3d"/> that contains a multiplication of <see cref="Vector3d"/> and a scalar.
 	/// </summary>
 	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
@@ -490,17 +382,6 @@ public partial struct Vector3d : IFormattable
 		result.X = value1.X * value2.X;
 		result.Y = value1.Y * value2.Y;
 		result.Z = value1.Z * value2.Z;
-	}
-
-	/// <summary>
-	/// Creates a new <see cref="Vector3d"/> that contains the specified vector inversion.
-	/// </summary>
-	/// <param name="value">Source <see cref="Vector3d"/>.</param>
-	/// <returns>The result of the vector inversion.</returns>
-	public static Vector3d Negate(Vector3d value)
-	{
-		value = new Vector3d(-value.X, -value.Y, -value.Z);
-		return value;
 	}
 
 	/// <summary>
@@ -556,29 +437,6 @@ public partial struct Vector3d : IFormattable
 	/// </summary>
 	/// <param name="vector">Source <see cref="Vector3d"/>.</param>
 	/// <param name="normal">Reflection normal.</param>
-	/// <returns>Reflected vector.</returns>
-	public static Vector3d Reflect(Vector3d vector, Vector3d normal)
-	{
-		/* I is the original array.
-		 * N is the normal of the incident plane.
-		 * R = I - (2 * N * ( DotProduct[ I,N] ))
-		 */
-		Vector3d reflectedVector;
-		// Inline the dotProduct here instead of calling method
-		Fixed64 dotProduct = ((vector.X * normal.X) + (vector.Y * normal.Y)) +
-					(vector.Z * normal.Z);
-		reflectedVector.X = vector.X - ((Fixed64)2.0f * normal.X) * dotProduct;
-		reflectedVector.Y = vector.Y - ((Fixed64)2.0f * normal.Y) * dotProduct;
-		reflectedVector.Z = vector.Z - ((Fixed64)2.0f * normal.Z) * dotProduct;
-
-		return reflectedVector;
-	}
-
-	/// <summary>
-	/// Creates a new <see cref="Vector3d"/> that contains reflect vector of the given vector and normal.
-	/// </summary>
-	/// <param name="vector">Source <see cref="Vector3d"/>.</param>
-	/// <param name="normal">Reflection normal.</param>
 	/// <param name="result">Reflected vector as an output parameter.</param>
 	public static void Reflect(ref Vector3d vector, ref Vector3d normal, out Vector3d result)
 	{
@@ -621,22 +479,6 @@ public partial struct Vector3d : IFormattable
 	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
 	/// <param name="value2">Source <see cref="Vector3d"/>.</param>
 	/// <param name="amount">Weighting value.</param>
-	/// <returns>Cubic interpolation of the specified vectors.</returns>
-	public static Vector3d SmoothStep(Vector3d value1, Vector3d value2, Fixed64 amount)
-	{
-		return new Vector3d(
-			SmoothStep(value1.X, value2.X, amount),
-			SmoothStep(value1.Y, value2.Y, amount),
-			SmoothStep(value1.Z, value2.Z, amount)
-		);
-	}
-
-	/// <summary>
-	/// Creates a new <see cref="Vector3d"/> that contains cubic interpolation of the specified vectors.
-	/// </summary>
-	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
-	/// <param name="value2">Source <see cref="Vector3d"/>.</param>
-	/// <param name="amount">Weighting value.</param>
 	/// <param name="result">Cubic interpolation of the specified vectors as an output parameter.</param>
 	public static void SmoothStep(
 		ref Vector3d value1,
@@ -654,38 +496,12 @@ public partial struct Vector3d : IFormattable
 	/// </summary>
 	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
 	/// <param name="value2">Source <see cref="Vector3d"/>.</param>
-	/// <returns>The result of the vector subtraction.</returns>
-	public static Vector3d Subtract(Vector3d value1, Vector3d value2)
-	{
-		value1.X -= value2.X;
-		value1.Y -= value2.Y;
-		value1.Z -= value2.Z;
-		return value1;
-	}
-
-	/// <summary>
-	/// Creates a new <see cref="Vector3d"/> that contains subtraction of on <see cref="Vector3d"/> from a another.
-	/// </summary>
-	/// <param name="value1">Source <see cref="Vector3d"/>.</param>
-	/// <param name="value2">Source <see cref="Vector3d"/>.</param>
 	/// <param name="result">The result of the vector subtraction as an output parameter.</param>
 	public static void Subtract(ref Vector3d value1, ref Vector3d value2, out Vector3d result)
 	{
 		result.X = value1.X - value2.X;
 		result.Y = value1.Y - value2.Y;
 		result.Z = value1.Z - value2.Z;
-	}
-
-	/// <summary>
-	/// Creates a new <see cref="Vector3d"/> that contains a transformation of 3d-vector by the specified <see cref="Matrix"/>.
-	/// </summary>
-	/// <param name="position">Source <see cref="Vector3d"/>.</param>
-	/// <param name="matrix">The transformation <see cref="Matrix"/>.</param>
-	/// <returns>Transformed <see cref="Vector3d"/>.</returns>
-	public static Vector3d Transform(Vector3d position, Fixed4x4 matrix)
-	{
-		Transform(ref position, ref matrix, out position);
-		return position;
 	}
 
 	/// <summary>
@@ -1079,10 +895,5 @@ public partial struct Vector3d : IFormattable
 	public static Fixed128 Dot128(in Vector3d a, in Vector3d b)
 	{
 		return (Fixed128)a.X * (Fixed128)b.X + (Fixed128)a.Y * (Fixed128)b.Y + (Fixed128)a.Z * (Fixed128)b.Z;
-	}
-
-	public string ToString(string? format, IFormatProvider? formatProvider)
-	{
-		return $"{X.ToString(format, formatProvider)}, {Y.ToString(format, formatProvider)}, {Z.ToString(format, formatProvider)}";
 	}
 }

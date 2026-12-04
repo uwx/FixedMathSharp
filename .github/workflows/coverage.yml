@@ -1,18 +1,15 @@
 name: Coverage
 
 on:
-  push:
+  workflow_run:
+    workflows:
+      - build-and-test
+    types:
+      - completed
     branches:
       - main
-  pull_request:
-    branches:
-      - main
-  workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: coverage-pages
@@ -20,79 +17,113 @@ concurrency:
 
 jobs:
   coverage:
+    permissions:
+      contents: read
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v6
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 1
+          persist-credentials: false
 
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v5
-      with:
-        dotnet-version: 8.0.x
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: |
+            10.0.x
 
-    - name: Cache NuGet packages
-      uses: actions/cache@v5
-      with:
-        path: ~/.nuget/packages
-        key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.slnx') }}
-        restore-keys: |
-          ${{ runner.os }}-nuget-
+      - name: Cache NuGet packages
+        uses: actions/cache@v5
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', '**/*.slnx', 'Directory.Build.props', 'dotnet-tools.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
 
-    - name: Restore dependencies
-      run: dotnet restore
+      - name: Restore dependencies
+        run: dotnet restore FixedMathSharp.slnx --property:Configuration=Release
 
-    - name: Build tests
-      run: dotnet build tests/FixedMathSharp.Tests/FixedMathSharp.Tests.csproj --configuration Debug --no-restore
+      - name: Build solution
+        run: dotnet build FixedMathSharp.slnx --configuration Release --no-restore
 
-    - name: Run tests with coverage
-      run: dotnet test tests/FixedMathSharp.Tests/FixedMathSharp.Tests.csproj --configuration Debug --no-build --collect:"XPlat Code Coverage" --results-directory artifacts/coverage
+      - name: Run tests with coverage
+        run: dotnet test tests/FixedMathSharp.Tests/FixedMathSharp.Tests.csproj --configuration Release --no-build --collect:"XPlat Code Coverage" --settings tests/FixedMathSharp.Tests/coverlet.runsettings --results-directory artifacts/coverage
 
-    - name: Install ReportGenerator
-      run: dotnet tool install --global dotnet-reportgenerator-globaltool
+      - name: Enforce full coverage
+        shell: pwsh
+        run: ./.assets/scripts/assert-full-coverage.ps1 -CoverageDirectory artifacts/coverage
 
-    - name: Add ReportGenerator to PATH
-      run: echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+      - name: Restore local tools
+        run: dotnet tool restore
 
-    - name: Generate coverage report
-      run: |
-        reportgenerator \
-          "-reports:artifacts/coverage/**/coverage.cobertura.xml" \
-          "-targetdir:artifacts/coverage-report" \
-          "-reporttypes:Html;MarkdownSummaryGithub;Badges;JsonSummary"
+      - name: Build documentation site
+        run: |
+          for project in FixedMathSharp FixedMathSharp.Chronicler FixedMathSharp.FluentAssertions; do
+            output="src/$project/bin/Release/net10.0/$project"
+            test -s "$output.dll"
+            test -s "$output.xml"
+          done
+          dotnet tool run docfx docs/site/docfx.json --warningsAsErrors
 
-    - name: Add coverage summary to job
-      run: cat artifacts/coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Install ReportGenerator
+        run: dotnet tool install --global dotnet-reportgenerator-globaltool
 
-    - name: Upload coverage artifact
-      uses: actions/upload-artifact@v7
-      with:
-        name: coverage-report
-        path: artifacts/coverage-report
+      - name: Add ReportGenerator to PATH
+        run: echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Generate coverage report
+        run: |
+          reportgenerator \
+            "-reports:artifacts/coverage/**/coverage.cobertura.xml" \
+            "-targetdir:artifacts/coverage-report" \
+            "-reporttypes:Html;MarkdownSummaryGithub;Badges;JsonSummary" \
+            "-filefilters:-**/MemoryPack.Generator/**;-*.g.cs;-**/obj/**"
+
+      - name: Add coverage summary to job
+        run: cat artifacts/coverage-report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Assemble Pages site
+        run: |
+          mkdir -p artifacts/pages/coverage
+          cp -a docs/site/obj/_site/. artifacts/pages/
+          cp -a artifacts/coverage-report/. artifacts/pages/coverage/
+
+      - name: Check Pages routes and links
+        run: python3 .assets/scripts/check-pages.py artifacts/pages docs/site/guides
+
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: artifacts/coverage-report
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: artifacts/pages
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: coverage
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-    - name: Configure Pages
-      uses: actions/configure-pages@v6
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
 
-    - name: Download coverage artifact
-      uses: actions/download-artifact@v8
-      with:
-        name: coverage-report
-        path: artifacts/coverage-report
-
-    - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v5
-      with:
-        path: artifacts/coverage-report
-
-    - name: Deploy to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

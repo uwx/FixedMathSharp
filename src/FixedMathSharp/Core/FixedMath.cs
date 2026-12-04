@@ -1,4 +1,11 @@
-﻿using System;
+//=======================================================================
+// FixedMath.cs
+//=======================================================================
+// MIT License, Copyright (c) 2024-present David Oravsky (mrdav30)
+// See LICENSE file in the project root for full license information.
+//=======================================================================
+
+using System;
 using System.Runtime.CompilerServices;
 
 namespace FixedMathSharp;
@@ -57,6 +64,9 @@ public static partial class FixedMath
     /// </summary>
     public const long ONE_L = 1L << SHIFT_AMOUNT_I;
 
+    internal const double MIN_RAW_D = -9223372036854775808d;
+    internal const double MAX_RAW_EXCLUSIVE_D = 9223372036854775808d;
+
     // Precomputed scale factors only for performance-critical scenarios to avoid division at runtime
 
     /// <summary>
@@ -96,64 +106,73 @@ public static partial class FixedMath
     /// Represents the smallest possible value that can be represented by the Fixed64 format.
     /// </summary>
     /// <remarks>
-    /// Precision of this type is 2^-SHIFT_AMOUNT, 
+    /// Precision of this type is 2^-SHIFT_AMOUNT,
     /// i.e. 1 / (2^SHIFT_AMOUNT) where SHIFT_AMOUNT defines the fractional bits.
     /// </remarks>
     public const long PRECISION_L = MIN_INCREMENT_L;
 
     /// <summary>
-    ///  The smallest value that a Fixed64 can have different from zero.
+    /// Coarse epsilon of roughly 1E-06 (2^-20) in value space.
     /// </summary>
-    /// <remarks>
-    /// With the following rules:
-    ///      anyValue + Epsilon = anyValue
-    ///      anyValue - Epsilon = anyValue
-    ///      0 + Epsilon = Epsilon
-    ///      0 - Epsilon = -Epsilon
-    ///  A value Between any number and Epsilon will result in an arbitrary number due to truncating errors.
-    /// </remarks>
-    public const long EPSILON_L = 1L << (SHIFT_AMOUNT_I - 20); //~1E-06f
+    public const long EPSILON_L = 1L << (SHIFT_AMOUNT_I - 20);
+
 
     #endregion
 
     #region FixedMath Operations
 
+    /// <summary>Compares the exact products of two pairs of unsigned 64-bit integers.</summary>
+    /// <param name="leftFirst">First factor of the left product.</param>
+    /// <param name="leftSecond">Second factor of the left product.</param>
+    /// <param name="rightFirst">First factor of the right product.</param>
+    /// <param name="rightSecond">Second factor of the right product.</param>
+    /// <returns>A negative value if the left product is smaller, zero if the products are equal,
+    /// or a positive value if the left product is larger. The comparison retains all 128 product bits.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int CompareUnsignedProducts(ulong leftFirst, ulong leftSecond, ulong rightFirst, ulong rightSecond)
+    {
+        Fixed64.Multiply64To128(leftFirst, leftSecond, out ulong leftHigh, out ulong leftLow);
+        Fixed64.Multiply64To128(rightFirst, rightSecond, out ulong rightHigh, out ulong rightLow);
+        return leftHigh == rightHigh ? leftLow.CompareTo(rightLow) : leftHigh.CompareTo(rightHigh);
+    }
+
     /// <summary>
     /// Produces a value with the magnitude of the first argument and the sign of the second argument.
     /// </summary>
+    /// <param name="x">The value supplying the magnitude.</param>
+    /// <param name="y">The value supplying the sign. Zero selects the nonnegative magnitude.</param>
+    /// <returns>The signed magnitude. The magnitude of <see cref="Fixed64.MinValue"/> saturates to <see cref="Fixed64.MaxValue"/> before the sign is applied.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 CopySign(Fixed64 x, Fixed64 y)
-    {
-        return y >= Fixed64.Zero ? x.Abs() : -x.Abs();
-    }
+    public static Fixed64 CopySign(Fixed64 x, Fixed64 y) =>
+        y >= Fixed64.Zero ? x.Abs() : -x.Abs();
 
     /// <summary>
     /// Clamps value between 0 and 1 and returns value.
     /// </summary>
-    /// <param name="value"></param>
-    /// <returns></returns>
+    /// <param name="value">The value to clamp.</param>
+    /// <returns>The value limited to the inclusive interval [0, 1].</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 Clamp01(Fixed64 value)
-    {
-        return value < Fixed64.Zero ? Fixed64.Zero : value > Fixed64.One ? Fixed64.One : value;
-    }
+    public static Fixed64 Clamp01(Fixed64 value) =>
+        value < Fixed64.Zero ? Fixed64.Zero : value > Fixed64.One ? Fixed64.One : value;
 
     /// <summary>
     /// Clamps a fixed-point value between the given minimum and maximum values.
     /// </summary>
+    /// <param name="f1">The value to clamp.</param>
+    /// <param name="min">The inclusive minimum. Use a value less than or equal to <paramref name="max"/>.</param>
+    /// <param name="max">The inclusive maximum.</param>
+    /// <returns>The minimum if the input is below it, the maximum if the input is above it, or the input otherwise.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 Clamp(Fixed64 f1, Fixed64 min, Fixed64 max)
-    {
-        return f1 < min ? min : f1 > max ? max : f1;
-    }
+    public static Fixed64 Clamp(Fixed64 f1, Fixed64 min, Fixed64 max) =>
+        f1 < min ? min : f1 > max ? max : f1;
 
     /// <summary>
     /// Clamps a value to the inclusive range [min, max].
     /// </summary>
-    /// <typeparam name="T">The type of the value, must implement IComparable&lt;T&gt;.</typeparam>
+    /// <typeparam name="T">The type of the value, must implement <see cref="IComparable{T}"/>.</typeparam>
     /// <param name="value">The value to clamp.</param>
-    /// <param name="min">The minimum allowed value.</param>
-    /// <param name="max">The maximum allowed value.</param>
+    /// <param name="min">The inclusive minimum. Use a value that compares less than or equal to <paramref name="max"/>.</param>
+    /// <param name="max">The inclusive maximum.</param>
     /// <returns>The clamped value.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static T Clamp<T>(T value, T min, T max) where T : IComparable<T>
@@ -169,14 +188,14 @@ public static partial class FixedMath
     /// <param name="f1">The Fixed64 value to clamp.</param>
     /// <returns>Returns a value clamped between -1 and 1.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 ClampOne(Fixed64 f1)
-    {
-        return f1 > Fixed64.One ? Fixed64.One : f1 < -Fixed64.One ? -Fixed64.One : f1;
-    }
+    public static Fixed64 ClampOne(Fixed64 f1) =>
+         f1 > Fixed64.One ? Fixed64.One : f1 < -Fixed64.One ? -Fixed64.One : f1;
 
     /// <summary>
     /// Returns the absolute value of a Fixed64 number.
     /// </summary>
+    /// <param name="value">The signed input.</param>
+    /// <returns>The nonnegative magnitude, saturated to <see cref="Fixed64.MaxValue"/> for <see cref="Fixed64.MinValue"/>.</returns>
     public static Fixed64 Abs(Fixed64 value)
     {
         // For the minimum value, return the max to avoid overflow
@@ -189,46 +208,99 @@ public static partial class FixedMath
     }
 
     /// <summary>
-    /// Returns the smallest integral value that is greater than or equal to the specified number.
+    /// Rounds a fixed-point value toward positive infinity.
     /// </summary>
+    /// <param name="value">The value to round.</param>
+    /// <returns>The ceiling, or <see cref="Fixed64.MaxValue"/> if the ceiling exceeds the representable range.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 Ceiling(Fixed64 value)
+    public static Fixed64 Ceil(Fixed64 value)
     {
         bool hasFractionalPart = (value.rawValue & MAX_SHIFTED_AMOUNT_UI) != 0;
         return hasFractionalPart ? value.Floor() + Fixed64.One : value;
     }
 
     /// <summary>
-    /// Returns the largest integer less than or equal to the specified number (floor function).
+    /// Rounds a fixed-point value toward negative infinity.
     /// </summary>
+    /// <param name="value">The value to round.</param>
+    /// <returns>The largest integer less than or equal to <paramref name="value"/>.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 Floor(Fixed64 value)
-    {
-        // Efficiently zeroes out the fractional part
-        return Fixed64.FromRaw((long)((ulong)value.rawValue & FixedMath.MASK_UL));
-    }
+    public static Fixed64 Floor(Fixed64 value) =>
+        Fixed64.FromRaw((long)((ulong)value.rawValue & MASK_UL));
 
     /// <summary>
     /// Returns the larger of two fixed-point values.
     /// </summary>
+    /// <param name="a">The first value.</param>
+    /// <param name="b">The second value.</param>
+    /// <returns>The greater value, or either value when they are equal.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 Max(Fixed64 f1, Fixed64 f2)
-    {
-        return f1 >= f2 ? f1 : f2;
-    }
+    public static Fixed64 Max(Fixed64 a, Fixed64 b) => a > b ? a : b;
 
     /// <summary>
     /// Returns the smaller of two fixed-point values.
     /// </summary>
+    /// <param name="a">The first value.</param>
+    /// <param name="b">The second value.</param>
+    /// <returns>The lesser value, or either value when they are equal.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 Min(Fixed64 a, Fixed64 b)
+    public static Fixed64 Min(Fixed64 a, Fixed64 b) => a < b ? a : b;
+
+    /// <summary>
+    /// Returns the arithmetic average of three fixed-point values without intermediate overflow.
+    /// </summary>
+    /// <param name="first">The first value.</param>
+    /// <param name="second">The second value.</param>
+    /// <param name="third">The third value.</param>
+    /// <returns>The arithmetic mean rounded to the nearest representable value.</returns>
+    /// <remarks>
+    /// The exact raw Q32.32 sum is divided by three and rounded to the nearest raw value.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Fixed64 Average(Fixed64 first, Fixed64 second, Fixed64 third)
     {
-        return (a < b) ? a : b;
+        long quotient = first.rawValue / 3
+            + second.rawValue / 3
+            + third.rawValue / 3;
+        int remainder = (int)(
+            first.rawValue % 3
+            + second.rawValue % 3
+            + third.rawValue % 3);
+
+        quotient += remainder / 3;
+        int residual = remainder % 3;
+        if (residual == 2)
+            quotient++;
+        else if (residual == -2)
+            quotient--;
+
+        return Fixed64.FromRaw(quotient);
     }
 
     /// <summary>
-    /// Rounds a fixed-point number to the nearest integral value, based on the specified rounding mode.
+    /// Returns the arithmetic midpoint of two fixed-point values without intermediate overflow.
     /// </summary>
+    /// <param name="left">The first value.</param>
+    /// <param name="right">The second value.</param>
+    /// <returns>The representable value nearest the midpoint.</returns>
+    /// <remarks>
+    /// A midpoint exactly between two raw Q32.32 values is rounded to the nearest even raw value.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Fixed64 Midpoint(Fixed64 left, Fixed64 right)
+    {
+        long floor = (left.rawValue & right.rawValue)
+            + ((left.rawValue ^ right.rawValue) >> 1);
+        long tieToEvenCorrection = (left.rawValue ^ right.rawValue) & floor & 1L;
+        return Fixed64.FromRaw(floor + tieToEvenCorrection);
+    }
+
+    /// <summary>
+    /// Rounds a fixed-point number to the nearest integer.
+    /// </summary>
+    /// <param name="value">The value to round.</param>
+    /// <param name="mode">The tie rule. <see cref="MidpointRounding.AwayFromZero"/> rounds ties away from zero. All other modes round ties to even.</param>
+    /// <returns>The rounded value, or <see cref="Fixed64.MaxValue"/> if the rounded integer exceeds the representable range.</returns>
     public static Fixed64 Round(Fixed64 value, MidpointRounding mode = MidpointRounding.ToEven)
     {
         long fractionalPart = value.rawValue & MAX_SHIFTED_AMOUNT_UI;
@@ -242,23 +314,46 @@ public static partial class FixedMath
         // When value is exactly Fixed64.Halfway between two numbers
         return mode switch
         {
-            MidpointRounding.AwayFromZero => value.rawValue > 0 ? integralPart + Fixed64.One : integralPart,// For negative midpoints, Floor() is already away from zero
-            _ => (integralPart.rawValue & ONE_L) == 0 ? integralPart : integralPart + Fixed64.One,// Rounds to the nearest even number (default behavior)
+            // For negative midpoints, Floor() is already away from zero
+            MidpointRounding.AwayFromZero => value.rawValue > 0 ? integralPart + Fixed64.One : integralPart,
+            // Rounds to the nearest even number (default behavior)
+            _ => (integralPart.rawValue & ONE_L) == 0 ? integralPart : integralPart + Fixed64.One,
         };
     }
 
     /// <summary>
-    /// Rounds a fixed-point number to a specific number of decimal places.
+    /// Rounds a fixed-point number to the nearest value on a decimal grid.
     /// </summary>
+    /// <param name="value">The value to round.</param>
+    /// <param name="decimalPlaces">The number of decimal places, from zero through nine.</param>
+    /// <param name="mode">The decimal midpoint rule. <see cref="MidpointRounding.AwayFromZero"/> rounds ties away from zero. All other modes round ties to even.</param>
+    /// <returns>The decimal-grid result encoded in Q32.32, with saturation at the representable limits.</returns>
+    /// <remarks>Decimal rounding uses the exact stored value. Conversion back to Q32.32 rounds to the nearest raw unit, with ties to even.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="decimalPlaces"/> is outside the supported range.</exception>
     public static Fixed64 RoundToPrecision(Fixed64 value, int decimalPlaces, MidpointRounding mode = MidpointRounding.ToEven)
     {
         if (decimalPlaces < 0 || decimalPlaces >= Pow10Lookup.Length)
             throw new ArgumentOutOfRangeException(nameof(decimalPlaces), "Decimal places out of range.");
+        if (decimalPlaces == 0)
+            return Round(value, mode);
 
-        int factor = Pow10Lookup[decimalPlaces];
-        Fixed64 scaled = value * factor;
-        long rounded = Round(scaled, mode).rawValue;
-        return new Fixed64(rounded + (factor / 2)) / factor;
+        ulong factor = (ulong)Pow10Lookup[decimalPlaces];
+        long raw = value.rawValue;
+        ulong magnitude = Fixed64.AbsToUInt64(raw);
+
+        // Scaling the whole and fractional words separately keeps each product within 64 bits.
+        ulong scaledFraction = (magnitude & MAX_SHIFTED_AMOUNT_UI) * factor;
+        ulong decimalUnits = (magnitude >> SHIFT_AMOUNT_I) * factor + (scaledFraction >> SHIFT_AMOUNT_I);
+        ulong fraction = scaledFraction & MAX_SHIFTED_AMOUNT_UI;
+        ulong half = (ulong)Fixed64.Half.rawValue;
+        if (fraction > half || (fraction == half && (mode == MidpointRounding.AwayFromZero || (decimalUnits & 1UL) != 0UL)))
+            decimalUnits++;
+
+        // The 2^31 magnitude limit lies on every decimal grid, so the raw quotient is at most 2^63.
+        ulong quotient = Fixed64.Divide128By64(decimalUnits >> (64 - SHIFT_AMOUNT_I),
+            decimalUnits << SHIFT_AMOUNT_I, factor, out ulong remainder);
+        ulong complement = factor - remainder;
+        return Fixed64.RoundAndApplySign(quotient, remainder >= complement, remainder != complement, raw < 0L, out _);
     }
 
     /// <summary>
@@ -267,36 +362,168 @@ public static partial class FixedMath
     /// <param name="value">The Fixed64 value to square.</param>
     /// <returns>The squared value.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 Squared(Fixed64 value)
-    {
-        return value * value;
-    }
+    public static Fixed64 Squared(Fixed64 value) => value * value;
 
     /// <summary>
-    /// Adds two fixed-point numbers without performing overflow checking.
-    /// </summary>  
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 FastAdd(Fixed64 x, Fixed64 y)
-    {
-        return Fixed64.FromRaw(x.rawValue + y.rawValue);
-    }
-
-    /// <summary>
-    /// Subtracts two fixed-point numbers without performing overflow checking.
+    /// Performs a smooth step interpolation using a cubic Hermite curve between two values.
     /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 FastSub(Fixed64 x, Fixed64 y)
+    /// <remarks>
+    /// The interpolation follows a cubic Hermite curve where the function starts at <paramref name="a"/>,
+    /// accelerates, and then decelerates towards <paramref name="b"/>, ensuring smooth transitions.
+    /// </remarks>
+    /// <param name="a">The starting value.</param>
+    /// <param name="b">The ending value.</param>
+    /// <param name="t">A value between 0 and 1 that represents the interpolation factor.</param>
+    /// <returns>The interpolated value between <paramref name="a"/> and <paramref name="b"/>.</returns>
+    public static Fixed64 SmoothStep(Fixed64 a, Fixed64 b, Fixed64 t)
     {
-        return Fixed64.FromRaw(x.rawValue - y.rawValue);
+        if (t.rawValue <= 0)
+            return a;
+        if (t.rawValue >= ONE_L)
+            return b;
+
+        Fixed64 t2 = t * t;
+        Fixed64 t3 = t2 * t;
+        return a + (b - a) * (Fixed64.Three * t2 - Fixed64.Two * t3);
     }
 
     /// <summary>
-    /// Multiplies two fixed-point numbers without overflow checking for performance-critical scenarios.
+    /// Performs cubic interpolation between two points with tangents at those points.
     /// </summary>
+    /// <param name="p0">The first point.</param>
+    /// <param name="p1">The second point.</param>
+    /// <param name="m0">The tangent at <paramref name="p0"/>.</param>
+    /// <param name="m1">The tangent at <paramref name="p1"/>.</param>
+    /// <param name="t">A value between 0 and 1 that represents the interpolation factor.</param>
+    /// <returns>The interpolated value between <paramref name="p0"/> and <paramref name="p1"/>.</returns>
+    public static Fixed64 CubicInterpolate(Fixed64 p0, Fixed64 p1, Fixed64 m0, Fixed64 m1, Fixed64 t)
+    {
+        Fixed64 t2 = t * t;
+        Fixed64 t3 = t2 * t;
+        return (Fixed64.Two * p0 - Fixed64.Two * p1 + m0 + m1) * t3
+             + (-Fixed64.Three * p0 + Fixed64.Three * p1 - Fixed64.Two * m0 - m1) * t2
+             + m0 * t + p0;
+    }
+
+    /// <summary>
+    /// Linearly interpolates between two fixed-point values based on a given interpolation factor.
+    /// </summary>
+    /// <param name="from">The starting value.</param>
+    /// <param name="to">The ending value.</param>
+    /// <param name="t">A value between 0 and 1 that represents the interpolation factor.</param>
+    /// <returns>The interpolated value between <paramref name="from"/> and <paramref name="to"/>.</returns>
+    /// <remarks>
+    /// The interpolation is clamped between <paramref name="from"/> and <paramref name="to"/> based on the value of <paramref name="t"/>.
+    /// If <paramref name="t"/> is less than 0, the result is <paramref name="from"/>. If <paramref name="t"/> is greater than 1, the result is <paramref name="to"/>.
+    /// </remarks>
+    public static Fixed64 Lerp(Fixed64 from, Fixed64 to, Fixed64 t) =>
+        Fixed64.LerpFullDomain(from, to, t);
+
+    /// <summary>
+    /// Computes the interpolated point along a Catmull-Rom spline given four control points.
+    /// </summary>
+    /// <param name="p0">The first control point.</param>
+    /// <param name="p1">The second control point.</param>
+    /// <param name="p2">The third control point.</param>
+    /// <param name="p3">The fourth control point.</param>
+    /// <param name="t">Interpolation factor between 0 and 1.</param>
+    /// <returns>The interpolated point on the spline.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Fixed64 CatmullRom(Fixed64 p0, Fixed64 p1, Fixed64 p2, Fixed64 p3, Fixed64 t)
+    {
+        Fixed64 t2 = t * t;
+        Fixed64 t3 = t2 * t;
+        return ((-t3 + 2 * t2 - t) * p0 +
+             (3 * t3 - 5 * t2 + 2) * p1 +
+             (-3 * t3 + 4 * t2 + t) * p2 +
+             (t3 - t2) * p3) / 2;
+    }
+
+    /// <summary>
+    /// Performs a Hermite interpolation between two Fixed64 values, using the specified tangents and interpolation amount.
+    /// </summary>
+    /// <param name="value1">The first value.</param>
+    /// <param name="tangent1">The tangent at the first value.</param>
+    /// <param name="value2">The second value.</param>
+    /// <param name="tangent2">The tangent at the second value.</param>
+    /// <param name="amount">The interpolation amount.</param>
+    /// <returns>The Hermite spline interpolated value.</returns>
+    public static Fixed64 HermiteSpline(
+        Fixed64 value1,
+        Fixed64 tangent1,
+        Fixed64 value2,
+        Fixed64 tangent2,
+        Fixed64 amount)
+    {
+        if ((amount - Fixed64.Zero).LessThanEpsilon())
+            return value1;
+
+        if ((amount - Fixed64.One).LessThanEpsilon())
+            return value2;
+
+        Fixed64 v1 = value1, v2 = value2, t1 = tangent1, t2 = tangent2, s = amount;
+        Fixed64 sCubed = s * s * s;
+        Fixed64 sSquared = s * s;
+        Fixed64 result = (
+            ((2 * v1 - 2 * v2 + t2 + t1) * sCubed) +
+            ((3 * v2 - 3 * v1 - 2 * t1 - t2) * sSquared) +
+            (t1 * s) +
+            v1
+        );
+
+        return result;
+    }
+
+    /// <summary>
+    /// Adds two fixed-point numbers by adding their raw Q32.32 payloads without saturation.
+    /// </summary>
+    /// <param name="x">The first addend.</param>
+    /// <param name="y">The second addend.</param>
+    /// <returns>The raw sum interpreted as a Q32.32 value.</returns>
+    /// <remarks>
+    /// This is an unchecked hot-path helper. Use it only when the raw sum is known to fit in
+    /// <see cref="long"/> or raw wraparound is an intentional part of the algorithm. Use
+    /// <see cref="Fixed64.op_Addition(Fixed64, Fixed64)"/> for the public saturating add contract.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Fixed64 FastAdd(Fixed64 x, Fixed64 y) => Fixed64.FromRaw(x.rawValue + y.rawValue);
+
+    /// <summary>
+    /// Subtracts two fixed-point numbers by subtracting their raw Q32.32 payloads without saturation.
+    /// </summary>
+    /// <param name="x">The minuend.</param>
+    /// <param name="y">The subtrahend.</param>
+    /// <returns>The raw difference interpreted as a Q32.32 value.</returns>
+    /// <remarks>
+    /// This is an unchecked hot-path helper. Use it only when the raw difference is known to fit in
+    /// <see cref="long"/> or raw wraparound is an intentional part of the algorithm. Use
+    /// <see cref="Fixed64.op_Subtraction(Fixed64, Fixed64)"/> for the public saturating subtract contract.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Fixed64 FastSub(Fixed64 x, Fixed64 y) => Fixed64.FromRaw(x.rawValue - y.rawValue);
+
+    /// <summary>
+    /// Multiplies two fixed-point numbers using unchecked Q32.32 partial products.
+    /// </summary>
+    /// <param name="x">The first factor.</param>
+    /// <param name="y">The second factor.</param>
+    /// <returns>The product with the low fractional bits discarded. A product outside the representable range wraps.</returns>
+    /// <remarks>
+    /// This is an unchecked hot-path helper. It skips the full-width overflow/saturation path used by
+    /// <see cref="Fixed64.op_Multiply(Fixed64, Fixed64)"/> and truncates discarded fractional bits instead
+    /// of applying the operator's round-half-to-even behavior. Use it only when inputs are constrained and
+    /// that precision tradeoff is acceptable. Integral operands take a direct raw multiplication path.
+    /// </remarks>
     public static Fixed64 FastMul(Fixed64 x, Fixed64 y)
     {
         long xl = x.rawValue;
         long yl = y.rawValue;
+
+        if ((xl & MAX_SHIFTED_AMOUNT_UI) == 0)
+            return Fixed64.FromRaw((xl >> SHIFT_AMOUNT_I) * yl);
+
+        if ((yl & MAX_SHIFTED_AMOUNT_UI) == 0)
+            return Fixed64.FromRaw((yl >> SHIFT_AMOUNT_I) * xl);
 
         // Split values into high and low bits for long multiplication
         ulong xlo = (ulong)(xl & MAX_SHIFTED_AMOUNT_UI);
@@ -321,70 +548,56 @@ public static partial class FixedMath
     }
 
     /// <summary>
-    /// Fast modulus without the checks performed by the '%' operator.
+    /// Divides two fixed-point numbers with an optimized path for known-positive divisors.
     /// </summary>
+    /// <param name="x">The dividend.</param>
+    /// <param name="y">The divisor.</param>
+    /// <returns>The quotient rounded to the nearest representable value with ties to even and saturated at the representable endpoints.</returns>
+    /// <exception cref="DivideByZeroException"><paramref name="y"/> is zero.</exception>
+    /// <remarks>
+    /// This helper preserves the same deterministic rounding, divide-by-zero, and saturation semantics
+    /// as <see cref="Fixed64.op_Division(Fixed64, Fixed64)"/>. The fast path is only used when
+    /// <paramref name="y"/> is positive; non-positive divisors fall back to the guarded division operator.
+    /// Prefer the operator unless the divisor positivity invariant is already proven by the caller.
+    /// </remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 FastMod(Fixed64 x, Fixed64 y)
+    public static Fixed64 FastDiv(Fixed64 x, Fixed64 y)
     {
-        return Fixed64.FromRaw(x.rawValue % y.rawValue);
+        long xl = x.rawValue;
+        long yl = y.rawValue;
+
+        if (yl <= 0)
+            return x / y;
+
+        return Fixed64.DivideMagnitude(
+            Fixed64.AbsToUInt64(xl),
+            (ulong)yl,
+            xl < 0);
     }
 
     /// <summary>
-    /// Performs a smooth step interpolation between two values.
+    /// Computes the raw remainder of two fixed-point numbers without special-case guards.
     /// </summary>
+    /// <param name="x">The dividend.</param>
+    /// <param name="y">The divisor.</param>
+    /// <returns>The raw signed remainder interpreted as a Q32.32 value.</returns>
+    /// <exception cref="DivideByZeroException"><paramref name="y"/> is zero.</exception>
+    /// <exception cref="OverflowException"><paramref name="x"/> is <see cref="Fixed64.MinValue"/> and <paramref name="y"/> is negative one raw unit.</exception>
     /// <remarks>
-    /// The interpolation follows a cubic Hermite curve where the function starts at `a`,
-    /// accelerates, and then decelerates towards `b`, ensuring smooth transitions.
+    /// This is an unchecked hot-path helper. It delegates directly to the raw <see cref="long"/> remainder
+    /// operation, so raw zero divisors and integer edge cases follow runtime integer remainder behavior.
+    /// Use <see cref="Fixed64.op_Modulus(Fixed64, Fixed64)"/> for the public guarded remainder contract.
     /// </remarks>
-    /// <param name="a">The starting value.</param>
-    /// <param name="b">The ending value.</param>
-    /// <param name="t">A value between 0 and 1 that represents the interpolation factor.</param>
-    /// <returns>The interpolated value between `a` and `b`.</returns>
-    public static Fixed64 SmoothStep(Fixed64 a, Fixed64 b, Fixed64 t)
-    {
-        t = t * t * (Fixed64.Three - Fixed64.Two * t);
-        return LinearInterpolate(a, b, t);
-    }
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Fixed64 FastMod(Fixed64 x, Fixed64 y) => Fixed64.FromRaw(x.rawValue % y.rawValue);
 
     /// <summary>
-    /// Performs a cubic Hermite interpolation between two points, using specified tangents.
+    /// Steps a fixed-point value toward a target.
     /// </summary>
-    /// <remarks>
-    /// This method interpolates smoothly between `p0` and `p1` while considering the tangents `m0` and `m1`.
-    /// It is useful for animation curves and smooth motion transitions.
-    /// </remarks>
-    /// <param name="p0">The first point.</param>
-    /// <param name="p1">The second point.</param>
-    /// <param name="m0">The tangent (slope) at `p0`.</param>
-    /// <param name="m1">The tangent (slope) at `p1`.</param>
-    /// <param name="t">A value between 0 and 1 that represents the interpolation factor.</param>
-    /// <returns>The interpolated value between `p0` and `p1`.</returns>
-    public static Fixed64 CubicInterpolate(Fixed64 p0, Fixed64 p1, Fixed64 m0, Fixed64 m1, Fixed64 t)
-    {
-        Fixed64 t2 = t * t;
-        Fixed64 t3 = t2 * t;
-        return (Fixed64.Two * p0 - Fixed64.Two * p1 + m0 + m1) * t3
-               + (-Fixed64.Three * p0 + Fixed64.Three * p1 - Fixed64.Two * m0 - m1) * t2
-               + m0 * t + p0;
-    }
-
-    /// <summary>
-    /// Performs linear interpolation between two fixed-point values based on the interpolant t (0 greater or equal to `t` and less than or equal to 1).
-    /// </summary>
-    public static Fixed64 LinearInterpolate(Fixed64 from, Fixed64 to, Fixed64 t)
-    {
-        if (t.rawValue >= ONE_L)
-            return to;
-        if (t.rawValue <= 0)
-            return from;
-
-        return (to * t) + (from * (Fixed64.One - t));
-    }
-
-    /// <summary>
-    /// Moves a value from 'from' to 'to' by a maximum step of 'maxAmount'. 
-    /// Ensures the value does not exceed 'to'.
-    /// </summary>
+    /// <param name="from">The current value.</param>
+    /// <param name="to">The target value.</param>
+    /// <param name="maxAmount">The maximum step in the same units as the input. Use a nonnegative amount to approach the target.</param>
+    /// <returns>The stepped value, limited at the target. A negative step moves away from a distinct target subject to saturation.</returns>
     public static Fixed64 MoveTowards(Fixed64 from, Fixed64 to, Fixed64 maxAmount)
     {
         if (from < to)
@@ -401,33 +614,6 @@ public static partial class FixedMath
         }
 
         return Fixed64.FromRaw(from.rawValue);
-    }
-
-    /// <summary>
-    /// Adds two <see cref="long"/> values and checks for overflow.
-    /// If an overflow occurs during addition, the <paramref name="overflow"/> parameter is set to true.
-    /// </summary>
-    /// <param name="x">The first operand to add.</param>
-    /// <param name="y">The second operand to add.</param>
-    /// <param name="overflow">
-    /// A reference parameter that is set to true if an overflow is detected during the addition.
-    /// The existing value of <paramref name="overflow"/> is preserved if already true.
-    /// </param>
-    /// <returns>The sum of <paramref name="x"/> and <paramref name="y"/>.</returns>
-    /// <remarks>
-    /// Overflow is detected by checking for a change in the sign bit that indicates a wrap-around.
-    /// Additionally, a special check is performed for adding <see cref="Fixed64.MIN_VALUE"/> and -1, 
-    /// as this is a known edge case for overflow.
-    /// </remarks>
-    public static long AddOverflowHelper(long x, long y, ref bool overflow)
-    {
-        long sum = x + y;
-        // Check for overflow using sign bit changes
-        overflow |= ((x ^ y ^ sum) & MIN_VALUE_L) != 0;
-        // Special check for the case when x is long.Fixed64.MinValue and y is negative
-        if (x == long.MinValue && y == -1)
-            overflow = true;
-        return sum;
     }
 
     #endregion

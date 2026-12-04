@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <Configurations>Debug;Release;ReleaseLean</Configurations>
+    <OutputType>Exe</OutputType>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'ReleaseLean'">
+    <DisableMemoryPack>true</DisableMemoryPack>
+    <DefineConstants>$(DefineConstants);FIXEDMATHSHARP_DISABLE_MEMORYPACK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseLocalLsfStack)' == 'true'">
+    <ProjectReference Include="..\..\..\Chronicler\src\Chronicler\Chronicler.csproj"
+                      AdditionalProperties="Configuration=$(Configuration);$(LocalLsfChroniclerProperties)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\FixedMathSharp.Tests\Support\FixedMathTestHelper.cs" Link="Support\FixedMathTestHelper.cs" />
+    <ProjectReference Include="..\..\src\FixedMathSharp\FixedMathSharp.csproj">
+      <AdditionalProperties Condition="'$(UseLocalLsfStack)' == 'true'">Configuration=$(Configuration);$(LocalLsfFixedMathSharpProperties)</AdditionalProperties>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\FixedMathSharp.Chronicler\FixedMathSharp.Chronicler.csproj">
+      <AdditionalProperties Condition="'$(UseLocalLsfStack)' == 'true'">Configuration=$(Configuration);$(LocalLsfFixedMathSharpProperties)</AdditionalProperties>
+    </ProjectReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.6.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="coverlet.collector" Version="10.0.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.v3.runner.console" Version="3.2.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

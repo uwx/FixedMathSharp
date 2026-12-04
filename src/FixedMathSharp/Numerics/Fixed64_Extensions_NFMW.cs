@@ -1,91 +1,15 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
-#if MEMORYPACK_ENABLED
-using MemoryPack;
-#endif
-#if MESSAGEPACK_ENABLED
-using MessagePack;
-#endif
 
 namespace FixedMathSharp;
 
-public partial struct Fixed64 : ISpanFormattable
+public partial struct Fixed64
 {
     private static readonly Fixed64 MachineEpsilonFloat = Fixed64.Epsilon;
 
-#if MESSAGEPACK_ENABLED
-[IgnoreMember]
-#endif
-#if MEMORYPACK_ENABLED
-[MemoryPackIgnore]
-#endif
-    public static Fixed64 MaxValue => new(FixedMath.MAX_VALUE_L);
-#if MESSAGEPACK_ENABLED
-[IgnoreMember]
-#endif
-#if MEMORYPACK_ENABLED
-[MemoryPackIgnore]
-#endif
-    public static Fixed64 MinValue => new(FixedMath.MIN_VALUE_L);
+    public static Fixed64 DegToRad => Deg2Rad;
+    public static Fixed64 RadToDeg => Rad2Deg;
 
-#if MESSAGEPACK_ENABLED
-[IgnoreMember]
-#endif
-#if MEMORYPACK_ENABLED
-[MemoryPackIgnore]
-#endif
-    public static Fixed64 Pi => FixedMath.PI;
-#if MESSAGEPACK_ENABLED
-[IgnoreMember]
-#endif
-#if MEMORYPACK_ENABLED
-[MemoryPackIgnore]
-#endif
-    public static Fixed64 HalfPi => FixedMath.PiOver2;
-#if MESSAGEPACK_ENABLED
-[IgnoreMember]
-#endif
-#if MEMORYPACK_ENABLED
-[MemoryPackIgnore]
-#endif
-    public static Fixed64 TwoPi => FixedMath.TwoPI;
-#if MESSAGEPACK_ENABLED
-[IgnoreMember]
-#endif
-#if MEMORYPACK_ENABLED
-[MemoryPackIgnore]
-#endif
-    public static Fixed64 PiOver4 => FixedMath.PiOver4;
-
-#if MESSAGEPACK_ENABLED
-[IgnoreMember]
-#endif
-#if MEMORYPACK_ENABLED
-[MemoryPackIgnore]
-#endif
-    public static Fixed64 DegToRad => FixedMath.Deg2Rad;
-#if MESSAGEPACK_ENABLED
-[IgnoreMember]
-#endif
-#if MEMORYPACK_ENABLED
-[MemoryPackIgnore]
-#endif
-    public static Fixed64 RadToDeg => FixedMath.Rad2Deg;
-
-    public static bool operator ==(Fixed64 f1, int f2) => f1 == (Fixed64)f2;
-    public static bool operator !=(Fixed64 f1, int f2) => f1 != (Fixed64)f2;
-    public static bool operator <(Fixed64 f1, int f2) => f1 < (Fixed64)f2;
-    public static bool operator >(Fixed64 f1, int f2) => f1 > (Fixed64)f2;
-    public static bool operator <=(Fixed64 f1, int f2) => f1 <= (Fixed64)f2;
-    public static bool operator >=(Fixed64 f1, int f2) => f1 >= (Fixed64)f2;
-    public static bool operator ==(int f1, Fixed64 f2) => (Fixed64)f1 == f2;
-    public static bool operator !=(int f1, Fixed64 f2) => (Fixed64)f1 != f2;
-    public static bool operator <(int f1, Fixed64 f2) => (Fixed64)f1 < f2;
-    public static bool operator >(int f1, Fixed64 f2) => (Fixed64)f1 > f2;
-    public static bool operator >=(int f1, Fixed64 f2) => (Fixed64)f1 >= f2;
-    public static bool operator <=(int f1, Fixed64 f2) => (Fixed64)f1 <= f2;
-    public static Fixed64 operator %(Fixed64 f1, int f2) => f1 % (Fixed64)f2;
-    public static Fixed64 operator %(int f1, Fixed64 f2) => (Fixed64)f1 % f2;
 
     public static bool operator <(Fixed64 f1, long f2) => f1 < (Fixed64)f2;
     public static bool operator >(Fixed64 f1, long f2) => f1 > (Fixed64)f2;
@@ -120,7 +44,7 @@ public partial struct Fixed64 : ISpanFormattable
 
     public static Fixed64 Floor(Fixed64 f) => (FixedMath.Floor(f));
 
-    public static Fixed64 Ceiling(Fixed64 f) => (FixedMath.Ceiling(f));
+    public static Fixed64 Ceiling(Fixed64 f) => (FixedMath.Ceil(f));
 
     public static Fixed64 Hypot(Fixed64 a, Fixed64 b) => Sqrt(a * a + b * b);
 
@@ -245,17 +169,5 @@ public partial struct Fixed64 : ISpanFormattable
     public static Fixed64 CreateRaw(long value)
     {
         return new Fixed64(value);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public string ToString(string? format, IFormatProvider? formatProvider)
-    {
-        return ((double)this).ToString(format, formatProvider);
-    }
-
-    public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format,
-        IFormatProvider? provider)
-    {
-        return ((double)this).TryFormat(destination, out charsWritten, format, provider);
     }
 }

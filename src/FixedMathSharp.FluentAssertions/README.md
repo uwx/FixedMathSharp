@@ -1,18 +1,17 @@
-# FixedMathSharp.FluentAssertions
+# Fixed-point assertions
 
-`FixedMathSharp.FluentAssertions` adds custom FluentAssertions helpers for `FixedMathSharp` types.
+Write readable assertions for fixed-point tests. Check scalars, 2D and 3D
+vectors, quaternions, and matrices with explicit numeric tolerances.
 
-Main library:
-[FixedMathSharp on GitHub](https://github.com/mrdav30/FixedMathSharp)
+## Install
 
-It includes assertions for:
+| Profile  | .NET CLI                                                  |
+| -------- | --------------------------------------------------------- |
+| Standard | `dotnet add package FixedMathSharp.FluentAssertions`      |
+| Lean     | `dotnet add package FixedMathSharp.FluentAssertions.Lean` |
 
-- `Fixed64`
-- `Vector2d`
-- `Vector3d`
-- `FixedQuaternion`
-- `Fixed3x3`
-- `Fixed4x4`
+Match the assertions profile to the core math package your tests use. Both
+variants target .NET Standard 2.1 and .NET 10.
 
 ## Example
 
@@ -20,17 +19,17 @@ It includes assertions for:
 using FixedMathSharp;
 using FixedMathSharp.Assertions;
 
-new Fixed64(1.25).Should().BeApproximately(new Fixed64(1.25));
-
-var rotation = FixedQuaternion.FromAxisAngle(Vector3d.Up, FixedMath.PiOver2);
-rotation.Should().BeNormalized();
-
-var matrix = Fixed4x4.ScaleRotateTranslate(
-    new Vector3d(1, 2, 3),
-    rotation,
-    new Vector3d(2, 2, 2));
-
-matrix.Should().HaveTranslationApproximately(new Vector3d(1, 2, 3));
-matrix.Should().HaveRotationApproximately(rotation);
-matrix.Should().HaveScaleApproximately(new Vector3d(2, 2, 2));
+var actual = Fixed64.FromDecimal(1.2501m);
+var expected = Fixed64.FromDecimal(1.25m);
+var tolerance = Fixed64.FromDecimal(0.001m);
+actual.Should().BeApproximately(
+    expected, tolerance);
 ```
+
+Use a tolerance that matches the operation's error budget. Approximate
+assertions that accept an omitted tolerance use `Fixed64.Epsilon`.
+
+- [Getting started](https://mrdav30.github.io/FixedMathSharp/guides/getting-started.html)
+- [Assertions API reference](https://mrdav30.github.io/FixedMathSharp/api/FixedMathSharp.Assertions.html)
+- [Fixed64 representation guide](https://mrdav30.github.io/FixedMathSharp/guides/fixed64-representation.html)
+- [MIT License](https://github.com/mrdav30/FixedMathSharp/blob/main/LICENSE)

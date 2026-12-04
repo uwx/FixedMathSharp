@@ -1,31 +1,22 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <LangVersion>11.0</LangVersion>
+    <LangVersion>latest</LangVersion>
     <TargetFramework>net11.0</TargetFramework>
-    <SemVer Condition="'$(GitVersion_FullSemVer)' != ''">$(GitVersion_FullSemVer)</SemVer>
-    <SemVer Condition="'$(SemVer)' == ''">0.0.0</SemVer>
-    <InfoVer Condition="'$(GitVersion_InformationalVersion)' != ''">$(GitVersion_InformationalVersion)</InfoVer>
-    <InfoVer Condition="'$(InfoVer)' == ''">$(SemVer)</InfoVer>
-    <AssemblySemVer Condition="'$(GitVersion_AssemblySemVer)' != ''">$(GitVersion_AssemblySemVer)</AssemblySemVer>
-    <AssemblySemVer Condition="'$(AssemblySemVer)' == ''">$(SemVer).0</AssemblySemVer>
-    <AssemblySemFileVer Condition="'$(GitVersion_AssemblySemFileVer)' != ''">$(GitVersion_AssemblySemFileVer)</AssemblySemFileVer>
-    <AssemblySemFileVer Condition="'$(AssemblySemFileVer)' == ''">$(AssemblySemVer)</AssemblySemFileVer>
-    <InformationalVersion>$(InfoVer)</InformationalVersion>
-    <Version>$(SemVer)</Version>
-    <AssemblyVersion>$(AssemblySemVer)</AssemblyVersion>
-    <FileVersion>$(AssemblySemFileVer)</FileVersion>
+    <MemoryPackEnabled Condition="'$(MemoryPackEnabled)' == ''">false</MemoryPackEnabled>
+    <DisableMemoryPack Condition="'$(MemoryPackEnabled)' != 'true'">true</DisableMemoryPack>
+    <DisableMemoryPack Condition="'$(DisableMemoryPack)' == ''">false</DisableMemoryPack>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IncludeSymbols>true</IncludeSymbols>
     <DebugType>portable</DebugType>
     <Deterministic>true</Deterministic>
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
-    <Configurations>Debug;Release;ReleaseNoMemoryPack</Configurations>
+    <Configurations>Debug;Release;ReleaseLean</Configurations>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <AssemblyName>FixedMathSharp.FluentAssertions</AssemblyName>
     <RootNamespace>FixedMathSharp.Assertions</RootNamespace>
-    <PackageId>FixedMathSharp.FluentAssertions</PackageId>
     <Authors>mrdav30</Authors>
     <Description>FluentAssertions extensions for FixedMathSharp types, including Fixed64, vectors, quaternions, and matrices.</Description>
     <PackageTags>fixed-point;math;precision;deterministic;assertions;fluentassertions;testing;dotnet;game-development</PackageTags>
@@ -33,12 +24,25 @@
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <NoWarn>1591</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'ReleaseLean'">
+    <DisableMemoryPack>true</DisableMemoryPack>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(DisableMemoryPack)' == 'true'">
+    <PackageId>FixedMathSharp.FluentAssertions.Lean</PackageId>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(DisableMemoryPack)' != 'true'">
+    <PackageId>FixedMathSharp.FluentAssertions</PackageId>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\FixedMathSharp\FixedMathSharp.csproj" />
-    <PackageReference Include="FluentAssertions" Version="8.11.0" />
+    <ProjectReference Include="..\FixedMathSharp\FixedMathSharp.csproj">
+      <AdditionalProperties Condition="'$(UseLocalLsfStack)' == 'true'">Configuration=$(Configuration);$(LocalLsfFixedMathSharpProperties)</AdditionalProperties>
+    </ProjectReference>
+    <PackageReference Include="FluentAssertions" Version="8.10.0" />
   </ItemGroup>
 
   <ItemGroup>

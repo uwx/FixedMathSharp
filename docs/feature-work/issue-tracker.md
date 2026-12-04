@@ -1,0 +1,133 @@
+# Feature Work Issue Tracker
+
+Track correctness, determinism, API, documentation, and tooling issues outside
+active plans. File measured performance and allocation signals in the
+[benchmark backlog](benchmark-signal-hardening-backlog.md).
+
+## Intake rules
+
+- Assign the next issue ID. Order active issues by priority (Critical, High,
+  Medium, Low), then oldest first. Preserve IDs through closure.
+- Record the affected contract and impact, revision and environment, and a
+  minimal failing test, input, or portable reproduction command. Use tracked
+  evidence so a future reader can continue without ignored artifacts.
+- Name the smallest next action and link any active implementation plan.
+- On closure, retain the ID, date, outcome, and verification or reopening
+  criteria. Distinguish fixes, mitigations, and unreproduced investigations.
+  Verify release status separately before recording it.
+
+<a id="active-issues"></a>
+
+## Active queue
+
+**Next issue ID:** `FMS-Issue-046`
+
+No active issues.
+
+<a id="resolved-issues"></a>
+
+## Resolved
+
+Dates and linked evidence reflect each investigation at closure.
+
+<a id="fms-issue-045--debug-whole-hull-assertion-conflicts-with-incomplete-topology-rejection-test"></a>
+<a id="fms-issue-041-fixed-point-rounding-and-vector-or-quaternion-edge-behavior"></a>
+<a id="fms-issue-041-decimal-rounding-introduces-raw-bias-and-can-reverse-sign"></a>
+<a id="fms-issue-042-vector3dangle-loses-scale-invariance-under-saturation"></a>
+<a id="fms-issue-043-vector4d-interpolation-misses-representable-endpoints"></a>
+<a id="fms-issue-044-epsilon-predicate-changes-meaning-across-vector-dimensions"></a>
+
+| Issue                                                                                                      | Resolved/closed | Outcome                                                                                                                                                                                                   | Evidence                                                                                             |
+| ---------------------------------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| FMS-Issue-045                                                                                              | 2026-11-22      | Aligned raw finite-witness rejection in Debug with Release, preserved the validated whole-hull assertion, and removed repeated box-topology allocation.                                                   | [Resolution](#fms-issue-045-resolution)                                                              |
+| FMS-Issue-044                                                                                              | 2026-11-16      | Made the epsilon predicate use the same strict component magnitude test in 2D, 3D, and 4D.                                                                                                                | [Record](done/2026-11-16-vector-epsilon-parity.md)                                                   |
+| FMS-Issue-043                                                                                              | 2026-11-16      | Fixed full-range 4D clamped interpolation and made the unclamped endpoint at one exact.                                                                                                                   | [Record](done/2026-11-16-vector4d-interpolation.md)                                                  |
+| FMS-Issue-042                                                                                              | 2026-11-16      | Corrected saturated 3D angle inputs with scale-safe normalization and preserved the small-length-product behavior.                                                                                        | [Record](done/2026-11-16-vector3d-angle-saturation.md)                                               |
+| FMS-Issue-041                                                                                              | 2026-11-16      | Fixed decimal rounding bias and sign wrap with exact scaling and final saturation.                                                                                                                        | [Record](done/2026-11-16-decimal-rounding.md)                                                        |
+| FMS-Issue-039                                                                                              | 2026-11-15      | Verified caller requirements and preserved normalization and comparison contracts with characterization tests and guidance.                                                                               | [Record](done/2026-11-15-matrix-normalization-and-comparison.md)                                     |
+| FMS-Issue-040                                                                                              | 2026-11-15      | Fixed nearest box faces, saturated ray slabs, affine sphere underbounds and plane normalization. Preserved the conservative frustum query and box corner scan.                                            | [Record](done/2026-11-15-geometry-query-reliability.md)                                              |
+| FMS-Issue-038                                                                                              | 2026-11-15      | Corrected rotated camera view mapping, perspective coefficients, and rounded half-angle validation.                                                                                                       | [Record](done/2026-11-15-camera-view-and-perspective.md)                                             |
+| FMS-Issue-037                                                                                              | 2026-10-31      | Aligned Chronicler and shim source/package identities to 1.0.0; reproduced the companion load failure and passed source/package Release and Lean validation.                                              | [Record](done/2026-10-31-chronicler-v1-dependency-alignment.md)                                      |
+| <a id="fms-issue-036-spherecapsule-prism-witnesses-can-miss-the-opposing-finite-support"></a>FMS-Issue-036 | 2026-10-25      | Matched finite sphere/capsule prism supports, completed missing rim/vertex contacts and retained exact radial scaling; downstream torque/replay and coordinated coverage pass.                            | [Record](done/2026-10-25-prism-capsule-finite-witnesses.md)                                          |
+| FMS-Issue-035                                                                                              | 2026-10-20      | Corrected contained sphere/capsule prism exit orientation and paired support signs; whole-shape clearance and downstream host response/replay pass, with separate finite witness matching tracked as 036. | [Record](done/2026-10-20-contained-prism-exit-orientation.md)                                        |
+| FMS-Issue-034                                                                                              | 2026-10-20      | Completed exact cone/cylinder-prism minimum depth, normal and finite witnesses; bounded throughput refinements are committed, with residual penetrating oblique cost tracked in the benchmark backlog.    | [Record](done/2026-10-19-curved-prism-contact-depth.md)                                              |
+| FMS-Issue-033                                                                                              | 2026-10-19      | Completed closed cylinder/cone-prism admission; the separate contact depth/normal defect was resolved under FMS-Issue-034.                                                                                | [Record](done/2026-10-19-curved-prism-admission.md)                                                  |
+| FMS-Issue-031                                                                                              | 2026-10-14      | Preserved finite point/segment polygon extents and rejected false containment and initial sweep overlap.                                                                                                  | [Record](done/2026-10-14-degenerate-convex-relations.md)                                             |
+| FMS-Issue-030                                                                                              | 2026-10-14      | Preserved convex sweep normals and exact witnesses independently of polygon-origin placement.                                                                                                             | [Record](done/2026-10-14-convex-sweep-normal-witness.md)                                             |
+| FMS-Issue-029                                                                                              | 2026-10-14      | Made strict scaled-rotation decomposition scale-aware while retaining shear, perspective and representability rejection.                                                                                  | [Record](done/2026-10-14-scaled-rotation-decomposition.md)                                           |
+| FMS-Issue-028                                                                                              | 2026-10-11      | Rematched finite hull/capsule and box/capsule support witnesses to remove tangential disagreement.                                                                                                        | [7ca6c70](https://github.com/mrdav30/FixedMathSharp/commit/7ca6c707173eabe50582c6d660a77600e5002f5c) |
+| FMS-Issue-027                                                                                              | 2026-09-28      | Completed triangle/capsule-slab finite cap/rim/edge contacts, retaining positive-core and zero-core geometry.                                                                                             | [3f7a606](https://github.com/mrdav30/FixedMathSharp/commit/3f7a606c000b032d22e42022051ea1a44b0cd9ea) |
+| FMS-Issue-026                                                                                              | 2026-09-24      | Bounded exact cylinder-pair depth rounding with a midpoint-proven binary-search fallback; geometric completeness was separate issue 024.                                                                  | [Record](done/2026-09-24-cylinder-pair-depth-rounding.md)                                            |
+| FMS-Issue-025                                                                                              | 2026-09-27      | Completed exact box/cylinder contacts, including cap-clipped radial separation.                                                                                                                           | [fd1cb8f](https://github.com/mrdav30/FixedMathSharp/commit/fd1cb8ff014c64af2863f6c0b5a6d4fa80c9a2ce) |
+| FMS-Issue-024                                                                                              | 2026-09-26      | Completed finite-cylinder pair cap/rim contact classification, depth ranking and witnesses.                                                                                                               | [Record](done/2026-09-25-cylinder-pair-contact-design.md)                                            |
+| FMS-Issue-023                                                                                              | 2026-09-25      | Completed cylinder/capsule cap-rim classification, minimum depth and finite witness selection.                                                                                                            | [Record](done/2026-09-24-cylinder-capsule-contact-design.md)                                         |
+| FMS-Issue-022                                                                                              | 2026-09-21      | Rematched capsule-side witnesses to opposing polygon features, eliminating tangential anchor offsets.                                                                                                     | [Record](done/2026-09-21-capsule-side-contact-witness.md)                                            |
+| FMS-Issue-021                                                                                              | 2026-09-21      | Closed an unreproduced capsule benchmark crash investigation; no runtime fix or native-cause claim.                                                                                                       | [Record](done/2026-09-21-capsule-benchmark-crash.md)                                                 |
+| FMS-Issue-020                                                                                              | 2026-09-21      | Retained exact capsule/convex projection axes through closed admission before final contact rounding.                                                                                                     | [Record](done/2026-09-21-exact-capsule-convex-contacts.md)                                           |
+| FMS-Issue-019                                                                                              | 2026-09-21      | Mitigated .NET 8 background-GC allocation-counter artifacts in the test host while preserving strict zero-byte guards.                                                                                    | [Record](done/2026-09-21-allocation-counter-accounting.md)                                           |
+| FMS-Issue-018                                                                                              | 2026-09-21      | Closed unreproduced containment benchmark crashes and fixed launcher failure reporting; original native/NRE cause remains unattributed.                                                                   | [Record](done/2026-09-11-convex-point-containment-performance.md#2026-09-21-fms-issue-018-closure)   |
+| FMS-Issue-017                                                                                              | 2026-07-21      | Completed exact finite-cone segment intervals, point containment and conservative bounds.                                                                                                                 | [aa2ad5a](https://github.com/mrdav30/FixedMathSharp/commit/aa2ad5a0c9efa366045ba9592b6d276ef3aafd8a) |
+| FMS-Issue-016                                                                                              | 2026-07-20      | Hardened area/box centers, sizes and extents, atomic failures and explicit domain-clipped factories.                                                                                                      | [a5a406c](https://github.com/mrdav30/FixedMathSharp/commit/a5a406cccf4b966fbd2ba4d6f37c344e0808587d) |
+| FMS-Issue-015                                                                                              | 2026-07-20      | Made sphere construction/merge containment-conservative across the full domain, with explicit overflow rejection.                                                                                         | [390b0d2](https://github.com/mrdav30/FixedMathSharp/commit/390b0d217e9e73c1725caba8aca5e414f5274cbc) |
+| FMS-Issue-014                                                                                              | 2026-07-19      | Added exact finite-axis capsule/cylinder intervals with wide clipping before final rounding; committed 2026-07-20.                                                                                        | [8effdb1](https://github.com/mrdav30/FixedMathSharp/commit/8effdb12b4147034ea2290f08afa9d708bd5f450) |
+| FMS-Issue-013                                                                                              | 2026-07-18      | Completed full-domain radial predicates, bounded ray intervals and sphere/slab cross-section queries.                                                                                                     | [Record](done/2026-07-18-full-domain-radial-query-plan.md)                                           |
+| FMS-Issue-012                                                                                              | 2026-06-30      | Closed broad in-process benchmark crash investigation; adopted out-of-process smoke checks without claiming a runtime fix or proven native cause.                                                         | [9ce101e](https://github.com/mrdav30/FixedMathSharp/commit/9ce101e16b2f01181300341359a7a6516eb3460d) |
+| FMS-Issue-011                                                                                              | 2026-06-08      | Guarded floating-point conversion range/rounding and retired obsolete floating-point APIs.                                                                                                                | [e7ca0bc](https://github.com/mrdav30/FixedMathSharp/commit/e7ca0bc767bfa426bd747bb671c15235c10613bd) |
+| FMS-Issue-010                                                                                              | 2026-06-06      | Removed ambiguous long arithmetic overloads and bounded explicit integer conversion.                                                                                                                      | [5b62303](https://github.com/mrdav30/FixedMathSharp/commit/5b623032a4ff70d8c4a9fd560e0e38d807cebc29) |
+| FMS-Issue-009                                                                                              | 2026-06-05      | Aligned matrix point transforms, quaternion conversion and composition with the row-vector affine convention.                                                                                             | [7877e01](https://github.com/mrdav30/FixedMathSharp/commit/7877e01df5804b25d9deaf7bec2337d9923365ea) |
+| FMS-Issue-008                                                                                              | 2026-06-04      | Isolated restore/intermediate outputs by host and configuration, retaining the benchmark-generated-project exception.                                                                                     | [Record](2026-06-04-benchmark-regression-followups.md)                                               |
+| FMS-Issue-007                                                                                              | 2026-06-03      | Retired FixedThrowHelper in favor of direct guarded throws that defer message construction.                                                                                                               | [Record](done/2026-06-03-benchmark-hot-path-followups.md)                                            |
+| FMS-Issue-006                                                                                              | 2026-06-04      | Resolved Lean MemoryPack shim warnings caused by stale conditional assets, using matching restore and output isolation.                                                                                   | [Record](2026-06-04-benchmark-regression-followups.md)                                               |
+| FMS-Issue-005                                                                                              | 2026-06-04      | Mitigated Coverlet restoration failures by making local coverage opt-in; no upstream-engine fix claimed.                                                                                                  | [Record](2026-06-04-benchmark-regression-followups.md)                                               |
+| FMS-Issue-004                                                                                              | 2026-06-03      | Reused static Pow10Lookup backing storage behind the existing span API.                                                                                                                                   | [Record](done/2026-06-03-benchmark-hot-path-followups.md)                                            |
+| FMS-Issue-003                                                                                              | 2026-06-03      | Removed eager diagnostic-message allocations from valid scalar/trigonometry paths.                                                                                                                        | [Record](done/2026-06-03-benchmark-hot-path-followups.md)                                            |
+| FMS-Issue-002                                                                                              | 2026-06-03      | Corrected Vector3d.Direction pitch/yaw documentation and signed-direction regressions.                                                                                                                    | [9c288c8](https://github.com/mrdav30/FixedMathSharp/commit/9c288c8245be6e8b7d8d80afbb45261762f64460) |
+| FMS-Issue-001                                                                                              | 2026-06-03      | Fixed backward-direction quaternion construction with deterministic antiparallel handling.                                                                                                                | [c02069e](https://github.com/mrdav30/FixedMathSharp/commit/c02069eae77ba2eca190f520978f59c9166bb9b6) |
+
+**Reserved historical ID:** `FMS-Issue-032`.
+[Commit 9145a7a](https://github.com/mrdav30/FixedMathSharp/commit/9145a7a20fcaae500eaf8c568ebfc2351d6bfacc)
+advances the counter from 032 to 033, but no committed numbered entry or
+verified identity survives. Keep this slot reserved; do not infer a fix or
+assign it to an unrelated closed diagnostic.
+
+### FMS-Issue-045 resolution
+
+- **Cause and fix:** At `0a81be7b59920d367692eff35e19d4dda1bb2b4b`, Debug
+  reproduced the incomplete-topology assertion failure first recorded at
+  `b501340558c6132484be2f40957233c1b3d29cab`. The raw
+  `ConvexHullCylinderContact.TryGetContact` correctly declines a missing finite
+  witness, but a misplaced `Debug.Fail` interrupted its false/default return.
+  Removed that failure assertion and documented the raw rejection contract. The
+  validated closed-hull wrapper's `Debug.Assert(found)` remains. Both Gravitas
+  production callers require closed convex topology before using it.
+- **Regression:**
+  `IncompleteTopology_DeclinesMissingFiniteWitnessWithoutFabricatingContact`
+  verifies a complete-hull contact first, then requires incomplete topology to
+  return false and clear the previous contact.
+- **Related allocation fix:** The existing cylinder-polytope guard's 576 B came
+  from eight box queries at 72 B each. Debug constant-span initialization
+  materialized fresh runtime field-handle objects. Caching the existing
+  canonical topology behind its read-only span removes that repeated cost; the
+  retained 36-integer array costs 168 B under the x64 object layout.
+  `CylinderPolytope_AllocatesNothingAfterWarmup` remains unchanged and passes at
+  0 B in Debug, Release and ReleaseLean.
+- **Validation:** Windows x64, SDK 10.0.302 / runtime 10.0.10. FixedMathSharp
+  passes 7,461 Debug / 7,461 Release / 7,439 Lean core tests plus 49 companion
+  tests per configuration. Frozen sibling-source Gravitas passes 8,572 Release /
+  8,495 Lean tests. Both libraries retain 100% reported Release/Lean line,
+  branch and executable-method coverage. All 184 `Debug.Assert` sites executed
+  in the baseline; partial predicate coverage did not identify unhit assertions.
+  CI and coverage acceptance remain Release/ReleaseLean.
+- **Reopen when:** The raw incomplete-topology query asserts, reports a contact,
+  or leaves stale output, or the warmed box query allocates again.
+
+## Issue template
+
+```markdown
+### FMS-Issue-### — Concise title
+
+- **Priority and status:** Critical | High | Medium | Low, with current state
+- **Impact:** Affected API or workflow and observable effect
+- **Evidence and reproduction:** Revision, environment, inputs, and command
+- **Next action:** Smallest useful investigation or fix
+```

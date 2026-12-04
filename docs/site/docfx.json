@@ -1,0 +1,54 @@
+{
+  "metadata": [
+    {
+      "src": [
+        {
+          "files": [
+            "src/FixedMathSharp/bin/Release/net10.0/FixedMathSharp.dll",
+            "src/FixedMathSharp.Chronicler/bin/Release/net10.0/FixedMathSharp.Chronicler.dll",
+            "src/FixedMathSharp.FluentAssertions/bin/Release/net10.0/FixedMathSharp.FluentAssertions.dll"
+          ],
+          "src": "../.."
+        }
+      ],
+      "dest": "obj/api"
+    }
+  ],
+  "build": {
+    "content": [
+      {
+        "files": ["index.md", "toc.yml"]
+      },
+      {
+        "files": ["guides/**/*.md"]
+      },
+      {
+        "files": ["**/*.yml"],
+        "src": "obj/api",
+        "dest": "api"
+      }
+    ],
+    "resource": [
+      {
+        "files": ["icon_128x128.png"],
+        "src": "../../.assets",
+        "dest": "assets"
+      }
+    ],
+    "overwrite": [
+      {
+        "files": ["overrides/*.md"]
+      }
+    ],
+    "output": "obj/_site",
+    "template": ["default", "modern", "templates/fixedmathsharp"],
+    "globalMetadata": {
+      "_appName": "FixedMathSharp",
+      "_appTitle": "FixedMathSharp documentation",
+      "_enableSearch": true,
+      "_enableNewTab": true,
+      "_appLogoPath": "assets/icon_128x128.png",
+      "_appFaviconPath": "assets/icon_128x128.png"
+    }
+  }
+}
