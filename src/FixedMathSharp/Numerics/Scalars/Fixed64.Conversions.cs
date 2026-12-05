@@ -222,10 +222,10 @@ public partial struct Fixed64
     /// Parses a decimal string to create a Fixed64 instance.
     /// </summary>
     /// <param name="s">A decimal number with optional sign, whitespace, exponent, and group separators. Parsing uses the invariant culture.</param>
-    /// <returns>The parsed value rounded to the nearest representable value with ties to even.</returns>
+    /// <returns>The single-precision parse of the text, rounded to the nearest representable value with ties to even.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="s"/> is null.</exception>
-    /// <exception cref="FormatException">The text cannot be parsed as a decimal number.</exception>
-    /// <exception cref="OverflowException">The parsed decimal rounds outside the Q32.32 range.</exception>
+    /// <exception cref="FormatException">The text cannot be parsed as a finite number.</exception>
+    /// <exception cref="OverflowException">The parsed value is outside the Q32.32 range.</exception>
     public static Fixed64 Parse(string s) => Parse(s, CultureInfo.InvariantCulture);
 
     /// <summary>
@@ -233,18 +233,27 @@ public partial struct Fixed64
     /// </summary>
     /// <param name="s">A decimal number with optional sign, whitespace, exponent, and group separators.</param>
     /// <param name="formatProvider">The provider for the text format. Null selects the invariant culture.</param>
-    /// <returns>The parsed value rounded to the nearest representable value with ties to even.</returns>
+    /// <returns>The single-precision parse of the text, rounded to the nearest representable value with ties to even.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="s"/> is null.</exception>
-    /// <exception cref="FormatException">The text cannot be parsed as a decimal number.</exception>
-    /// <exception cref="OverflowException">The parsed decimal rounds outside the Q32.32 range.</exception>
+    /// <exception cref="FormatException">The text cannot be parsed as a finite number.</exception>
+    /// <exception cref="OverflowException">The parsed value is outside the Q32.32 range.</exception>
+    /// <remarks>
+    /// NFMW: intentionally parses through <see cref="float"/> rather than exactly, which diverges from upstream.
+    /// Content parsed here (car stats, stage values) is hashed into stock radpacks and replays, and
+    /// upstream's exact decimal parse changes the low bits of values like 1.3 (<c>0x14ccccc00</c> as a float,
+    /// <c>0x14ccccccd</c> exactly), which changed every stock car and stage hash and split their leaderboards.
+    /// Do not "fix" this to match upstream without versioning the replays and stock hashes.
+    /// Use <see cref="FromDecimal(decimal)"/> when an exact decimal conversion is wanted.
+    /// </remarks>
     public static Fixed64 Parse(string s, IFormatProvider? formatProvider)
     {
         ChronicleGuard.ThrowIfNull(s, nameof(s));
 
-        if (!decimal.TryParse(s, NumberStyles.Float | NumberStyles.AllowThousands, formatProvider ?? CultureInfo.InvariantCulture, out decimal value))
+        var value = float.Parse(s, NumberStyles.Float | NumberStyles.AllowThousands, formatProvider ?? CultureInfo.InvariantCulture);
+        if (!float.IsFinite(value))
             throw new FormatException($"Invalid format: {s}");
 
-        return FromDecimal(value);
+        return (Fixed64)value;
     }
 
     /// <summary>
@@ -269,7 +278,7 @@ public partial struct Fixed64
     /// </summary>
     /// <param name="s">A decimal number with optional sign, whitespace, exponent, and group separators. Parsing uses the invariant culture.</param>
     /// <param name="result">The parsed value on success, or <see cref="Zero"/> on failure.</param>
-    /// <returns><see langword="true"/> if the text can be parsed and rounded to a Q32.32 value, otherwise <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if the text is a finite number within the Q32.32 range, otherwise <see langword="false"/>.</returns>
     public static bool TryParse(string? s, out Fixed64 result) => TryParse(s, CultureInfo.InvariantCulture, out result);
 
     /// <summary>
@@ -278,19 +287,21 @@ public partial struct Fixed64
     /// <param name="s">A decimal number with optional sign, whitespace, exponent, and group separators.</param>
     /// <param name="formatProvider">The provider for the text format. Null selects the invariant culture.</param>
     /// <param name="result">The parsed value on success, or <see cref="Zero"/> on failure.</param>
-    /// <returns><see langword="true"/> if the text can be parsed and rounded to a Q32.32 value, otherwise <see langword="false"/>.</returns>
+    /// <returns><see langword="true"/> if the text is a finite number within the Q32.32 range, otherwise <see langword="false"/>.</returns>
+    /// <remarks>Parses through <see cref="float"/> on purpose; see <see cref="Parse(string, IFormatProvider?)"/>.</remarks>
     public static bool TryParse(string? s, IFormatProvider? formatProvider, out Fixed64 result)
     {
         result = Zero;
         if (string.IsNullOrEmpty(s))
             return false;
 
-        if (!decimal.TryParse(s, NumberStyles.Float | NumberStyles.AllowThousands, formatProvider ?? CultureInfo.InvariantCulture, out decimal value))
+        if (!float.TryParse(s, NumberStyles.Float | NumberStyles.AllowThousands, formatProvider ?? CultureInfo.InvariantCulture, out var value)
+            || !float.IsFinite(value))
             return false;
 
         try
         {
-            result = FromDecimal(value);
+            result = (Fixed64)value;
             return true;
         }
         catch (OverflowException)
