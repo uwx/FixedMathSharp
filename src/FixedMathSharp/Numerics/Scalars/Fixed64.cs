@@ -90,11 +90,11 @@ public readonly partial struct Fixed64 : IEquatable<Fixed64>, IComparable<Fixed6
     /// <value>The number of degrees in half a turn.</value>
     public static Fixed64 OneEighty => new(180);
     /// <summary>Gets the degrees-to-radians scale factor.</summary>
-    /// <value>The rounded ratio of <see cref="Pi"/> to <see cref="OneEighty"/>.</value>
-    public static Fixed64 Deg2Rad => Pi / OneEighty;
+    /// <value>The fork's rounded π/180 (raw 0x477D1A9).</value>
+    public static Fixed64 Deg2Rad => FromRaw(0x477D1A9L);
     /// <summary>Gets the radians-to-degrees scale factor.</summary>
-    /// <value>The rounded ratio of <see cref="OneEighty"/> to <see cref="Pi"/>.</value>
-    public static Fixed64 Rad2Deg => OneEighty / Pi;
+    /// <value>The fork's rounded 180/π (raw 0x394BB834C8). Dividing <see cref="OneEighty"/> by <see cref="Pi"/> gives a value 9 raw units lower, which NFMW's recorded physics does not use.</value>
+    public static Fixed64 Rad2Deg => FromRaw(0x394BB834C8L);
 
     /// <summary>Gets the fixed-point approximation of the natural logarithm of two.</summary>
     /// <value>The fixed-point approximation of ln(2).</value>

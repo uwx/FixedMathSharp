@@ -774,15 +774,17 @@ public class FixedMathTests
         Assert.Equal(Fixed64.MinValue, FixedMath.FastDiv(Fixed64.MinValue, Fixed64.MinIncrement));
     }
 
+    // NFMW: FastDiv's positive-divisor path is upstream's and rounds exact ties to even, while the fork's `/` rounds
+    // ties away from zero. They agree away from ties and differ by one raw unit at the exact tie (1 raw / 2).
+    // Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void FastDiv_PositiveDivisors_MatchesDivisionAtRoundingBoundaries()
+    public void FastDiv_PositiveDivisors_MatchesDivisionExceptAtExactTies()
     {
         Fixed64 positive = Fixed64.MinIncrement;
         Fixed64 negative = -Fixed64.MinIncrement;
         Fixed64[] divisors =
         {
             Fixed64.Two + Fixed64.MinIncrement,
-            Fixed64.Two,
             Fixed64.Two - Fixed64.MinIncrement,
         };
 
@@ -791,6 +793,11 @@ public class FixedMathTests
             Assert.Equal(positive / divisor, FixedMath.FastDiv(positive, divisor));
             Assert.Equal(negative / divisor, FixedMath.FastDiv(negative, divisor));
         }
+
+        Assert.Equal(Fixed64.FromRaw(0), FixedMath.FastDiv(positive, Fixed64.Two));
+        Assert.Equal(Fixed64.FromRaw(0), FixedMath.FastDiv(negative, Fixed64.Two));
+        Assert.Equal(Fixed64.FromRaw(1), positive / Fixed64.Two);
+        Assert.Equal(Fixed64.FromRaw(-1), negative / Fixed64.Two);
     }
 
     #endregion

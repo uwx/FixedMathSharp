@@ -372,9 +372,14 @@ public sealed class WidePlanarProjectionTests
             new Vector2d((Fixed64)(-2), (Fixed64)2),
             Fixed64.One,
             Vector3d.Zero,
-            FixedQuaternion.FromAxisAngle(
-                Vector3d.UnitZ,
-                -Fixed64.HalfPi),
+            // NFMW: the fork's HalfPi is its original raw 0x1921FB545 (one unit above upstream's), so
+            // FromAxisAngle(UnitZ, -HalfPi) is no longer an exactly horizontal cone axis. Use the exact
+            // quarter turn (z = -w, rational basis needs no normalisation). Intentional; see AGENTS.md "FixedMath".
+            new FixedQuaternion(
+                Fixed64.Zero,
+                Fixed64.Zero,
+                -Fixed64.One,
+                Fixed64.One),
             (Fixed64)4,
             Fixed64.One,
             out PlanarProjectionRelation horizontal));

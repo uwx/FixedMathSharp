@@ -53,14 +53,14 @@ public static partial class FixedMath
     /// <summary>
     /// Represents the mathematical constant natural logarithm of 2 (ln(2)).
     /// </summary>
-    /// <remarks>The value is approximately 0.6931471805599453.</remarks>
-    internal const long LN2_LONG = (long)(LN2_DOUBLE * ONE_L);
+    /// <remarks>The value is approximately 0.6931471805599453, rounded to the nearest raw unit as the fork always did (upstream truncates).</remarks>
+    internal const long LN2_LONG = 0xB17217F8L;
 
-    // Asin Padé approximations
+    // Asin Padé approximations, rounded to the nearest raw unit as the fork always did (upstream truncates).
     internal const double PADE_A1_DOUBLE = 0.183320102d;
-    internal const long PADE_A1_LONG = (long)(PADE_A1_DOUBLE * ONE_L);
+    internal const long PADE_A1_LONG = 0x2EEE10F3L;
     internal const double PADE_A2_DOUBLE = 0.0218804099d;
-    internal const long PADE_A2_LONG = (long)(PADE_A2_DOUBLE * ONE_L);
+    internal const long PADE_A2_LONG = 0x599F45DL;
 
     // Minimax sine coefficients for [0, pi/4].
     internal const long SIN_COEFF_3_LONG = 715827922L;
@@ -452,19 +452,17 @@ public static partial class FixedMath
     /// Converts a value in radians to degrees.
     /// </summary>
     /// <param name="rad">The angle in radians.</param>
-    /// <returns>The equivalent angle in degrees, saturated at the representable endpoints.</returns>
+    /// <returns>The product with <see cref="Fixed64.Rad2Deg"/>, as the fork always computed it.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 RadToDeg(Fixed64 rad) =>
-        Fixed64.MultiplyDivide(rad, Fixed64.OneEighty, Fixed64.Pi, out _);
+    public static Fixed64 RadToDeg(Fixed64 rad) => rad * Fixed64.Rad2Deg;
 
     /// <summary>
     /// Converts a value in degrees to radians.
     /// </summary>
     /// <param name="deg">The angle in degrees.</param>
-    /// <returns>The equivalent angle in radians.</returns>
+    /// <returns>The product with <see cref="Fixed64.Deg2Rad"/>, as the fork always computed it.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Fixed64 DegToRad(Fixed64 deg) =>
-        Fixed64.MultiplyDivide(deg, Fixed64.Pi, Fixed64.OneEighty, out _);
+    public static Fixed64 DegToRad(Fixed64 deg) => deg * Fixed64.Deg2Rad;
 
     /// <summary>
     /// Computes the sine of a given angle in radians using the fork's
@@ -671,15 +669,22 @@ public static partial class FixedMath
         else if (x > Fixed64.HalfPi)
             x -= Fixed64.Pi;
 
-        bool flip = x < Fixed64.Zero;
-        if (flip)
-            x = -x;
+        // NFMW: the fork's continued fraction, kept bit-for-bit (upstream uses sine over cosine).
+        Fixed64 x2 = x * x;
+        Fixed64 numerator = x;
+        Fixed64 denominator = Fixed64.One;
 
-        Fixed64 sin = SinReduced(x);
-        Fixed64 cos = SinReduced(Fixed64.HalfPi - x);
-        Fixed64 result = sin / cos;
+        Fixed64 prevDenominator = denominator;
+        int start = x.Abs() > Fixed64.PiOver6 ? 19 : 13;
+        for (int i = start; i >= 1; i -= 2)
+        {
+            denominator = (Fixed64)i - (x2 / denominator);
+            if ((denominator - prevDenominator).Abs() < Fixed64.Precision)
+                break;
+            prevDenominator = denominator;
+        }
 
-        return flip ? -result : result;
+        return numerator / denominator;
     }
 
     /// <summary>
@@ -784,21 +789,18 @@ public static partial class FixedMath
         bool neg = z < Fixed64.Zero;
         if (neg) z = -z;
 
-
+        // NFMW: the fork's original series, kept bit-for-bit (upstream added a 1/z branch and a coarser
+        // stopping threshold). Recorded time trials depend on these exact results.
         Fixed64 adjustedResult;
-        // Adjust series for z > 1 using the identity atan(z) = π/2 - atan(1/z)
-        if (z > Fixed64.One)
-            adjustedResult = Fixed64.HalfPi - Atan(Fixed64.One / z);
-        // For z in (0.5, 1], use a transformation to improve convergence: atan(z) = π/4 - atan((1 - z) / (1 + z))
-        else if (z > Fixed64.Half)
+        if (z > Fixed64.Half)
         {
-
+            // Apply the identity: atan(z) = π/4 - atan((1 - z) / (1 + z))
             Fixed64 transformedZ = (Fixed64.One - z) / (Fixed64.One + z);
             adjustedResult = Fixed64.PiOver4 - Atan(transformedZ);
         }
-        // For z in (0, 0.5], use the standard Taylor series expansion around 0 for better precision on small values.
         else
         {
+            // Use extended Taylor series directly for better precision on small z.
             Fixed64 zSq = z * z;
 
             Fixed64 result = z;
@@ -809,7 +811,7 @@ public static partial class FixedMath
             {
                 term *= zSq;
                 Fixed64 nextTerm = term / i;
-                if (nextTerm.Abs() < Fixed64.Epsilon)
+                if (nextTerm.Abs() < Fixed64.Precision)
                     break;
 
                 result += nextTerm * sign;

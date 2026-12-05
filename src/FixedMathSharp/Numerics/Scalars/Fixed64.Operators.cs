@@ -88,13 +88,18 @@ public partial struct Fixed64
          new Fixed64((long)x << FixedMath.SHIFT_AMOUNT_I) - y;
 
     /// <summary>
-    /// Multiplies two Fixed64 numbers using the hardware 128-bit product
-    /// and round-half-to-even semantics on the discarded fractional bits.
+    /// Multiplies two Fixed64 numbers using the hardware 128-bit product, rounding to nearest with exact ties rounded up.
     /// </summary>
     /// <param name="x">The first factor.</param>
     /// <param name="y">The second factor.</param>
-    /// <returns>The product rounded to the nearest representable value with ties to even and saturated at the representable endpoints.</returns>
-    /// <remarks>Bit-identical to <see cref="MulPrecise(Fixed64, Fixed64)"/>; this form avoids the magnitude conversion.</remarks>
+    /// <returns>The product rounded to the nearest representable value with exact ties toward positive infinity, saturated at the representable endpoints.</returns>
+    /// <remarks>
+    /// NFMW: intentionally keeps the fork's original rounding (the half bit rounds up), which diverges from upstream's
+    /// ties-to-even and from <see cref="MulPrecise(Fixed64, Fixed64)"/>. A tie is any product whose discarded bits are
+    /// exactly one half, e.g. an odd raw value times <see cref="Half"/>, which physics does constantly. Recorded time
+    /// trials depend on it; <c>Fixed64RoundingTests</c> pins it. Use <see cref="MulPrecise(Fixed64, Fixed64)"/> when
+    /// ties-to-even is wanted.
+    /// </remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Fixed64 operator *(Fixed64 x, Fixed64 y)
     {
@@ -106,12 +111,10 @@ public partial struct Fixed64
         if (signCheck != 0 && signCheck != -1)
             return new Fixed64(high < 0 ? FixedMath.MIN_VALUE_L : FixedMath.MAX_VALUE_L);
 
-        // Floor shift by SHIFT_AMOUNT_I; the discarded remainder is the low SHIFT_AMOUNT_I bits (always non-negative).
+        // Floor shift by SHIFT_AMOUNT_I; the highest discarded bit is the half bit.
         long result = (high << (64 - FixedMath.SHIFT_AMOUNT_I)) | (long)((ulong)low >> FixedMath.SHIFT_AMOUNT_I);
-        ulong remainder = (ulong)low & ((1UL << FixedMath.SHIFT_AMOUNT_I) - 1);
-        const ulong half = 1UL << (FixedMath.SHIFT_AMOUNT_I - 1);
 
-        if (remainder > half || (remainder == half && (result & 1) != 0))
+        if (((ulong)low & (1UL << (FixedMath.SHIFT_AMOUNT_I - 1))) != 0)
         {
             if (result == long.MaxValue)
                 return new Fixed64(FixedMath.MAX_VALUE_L);
@@ -199,8 +202,14 @@ public partial struct Fixed64
     /// </summary>
     /// <param name="x">The dividend.</param>
     /// <param name="y">The divisor.</param>
-    /// <returns>The quotient rounded to the nearest representable value with ties to even and saturated at the representable endpoints.</returns>
+    /// <returns>The quotient rounded to the nearest representable value with exact ties rounded away from zero, saturated at the representable endpoints.</returns>
     /// <exception cref="DivideByZeroException"><paramref name="y"/> is zero.</exception>
+    /// <remarks>
+    /// NFMW: intentionally keeps the fork's original rounding, which diverges from upstream's ties-to-even
+    /// (an exact tie, such as an odd raw value halved, rounds up here and to even upstream). Car physics divides
+    /// by 2, 4, 8, 100 everywhere, so one ulp here desyncs recorded time trials. Do not "fix" this to match
+    /// upstream without versioning the replays; <c>Fixed64DivisionTests</c> pins it.
+    /// </remarks>
     public static Fixed64 operator /(Fixed64 x, Fixed64 y)
     {
         long xl = x.rawValue;
@@ -209,10 +218,50 @@ public partial struct Fixed64
         if (yl == 0)
             throw new DivideByZeroException($"Attempted to divide {x} by zero.");
 
-        return DivideMagnitude(
-            AbsToUInt64(xl),
-            AbsToUInt64(yl),
-            (xl ^ yl) < 0);
+        ulong remainder = (ulong)(xl < 0 ? -xl : xl);
+        ulong divider = (ulong)(yl < 0 ? -yl : yl);
+        ulong quotient = 0UL;
+        int bitPos = FixedMath.SHIFT_AMOUNT_I + 1;
+
+        // If the divider is divisible by 2^n, take advantage of it.
+        while ((divider & 0xF) == 0 && bitPos >= 4)
+        {
+            divider >>= 4;
+            bitPos -= 4;
+        }
+
+        while (remainder != 0 && bitPos >= 0)
+        {
+            int shift = System.Numerics.BitOperations.LeadingZeroCount(remainder);
+            if (shift > bitPos)
+                shift = bitPos;
+
+            remainder <<= shift;
+            bitPos -= shift;
+
+            ulong div = remainder / divider;
+            remainder %= divider;
+            quotient += div << bitPos;
+
+            // Detect overflow
+            if ((div & ~(0xFFFFFFFFFFFFFFFF >> bitPos)) != 0)
+                return ((xl ^ yl) & FixedMath.MIN_VALUE_L) == 0
+                    ? FromRaw(FixedMath.MAX_VALUE_L)
+                    : FromRaw(FixedMath.MIN_VALUE_L);
+
+            remainder <<= 1;
+            --bitPos;
+        }
+
+        // The lowest quotient bit is the half bit: set rounds up.
+        if ((quotient & 0x1) != 0)
+            quotient += 1;
+
+        long result = (long)(quotient >> 1);
+        if (((xl ^ yl) & FixedMath.MIN_VALUE_L) != 0)
+            result = -result;
+
+        return FromRaw(result);
     }
 
     /// <summary>

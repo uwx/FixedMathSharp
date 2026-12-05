@@ -17,9 +17,15 @@ public class FixedBoundBoxRigidFiniteAxisTests
             : Fixed64.MinValue;
         Fixed64 inwardTwo = Fixed64.FromRaw(maximumFace ? -2L : 2L);
         Vector3d center = new(face, Fixed64.Zero, Fixed64.Zero);
-        FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(
-            Vector3d.UnitZ,
-            maximumFace ? -Fixed64.HalfPi : Fixed64.HalfPi);
+        // NFMW: the fork keeps the original low-order SinPrecise/CosPrecise (~1e-7 accurate), so FromAxisAngle's
+        // quarter turn is not exact and leaves a 1 raw Y residue at the face. Use the exact quarter-turn quaternion
+        // instead. Intentional; see AGENTS.md "FixedMath".
+        Fixed64 quarter = Fixed64.FromRaw(3037000500L);
+        FixedQuaternion rotation = new(
+            Fixed64.Zero,
+            Fixed64.Zero,
+            maximumFace ? -quarter : quarter,
+            quarter);
         Vector3d expectedMin = maximumFace
             ? new Vector3d(face + inwardTwo, Fixed64.Zero, Fixed64.Zero)
             : center;

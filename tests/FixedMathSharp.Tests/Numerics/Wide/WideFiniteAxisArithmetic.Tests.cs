@@ -1146,14 +1146,25 @@ public sealed class WideFiniteAxisArithmeticTests
         Assert.Equal(
             new Vector2d(Fixed64.FromRaw(4), Fixed64.FromRaw(3)).Normalized,
             WideNormalization.GetNormalized(ToSigned320(4), ToSigned320(3)));
-        Assert.Equal(
-            new Vector3d(Fixed64.FromRaw(3), Fixed64.FromRaw(4), Fixed64.FromRaw(12)).Normalized,
-            WideNormalization.GetNormalized(ToSigned320(3), ToSigned320(4), ToSigned320(12)));
-        Assert.Equal(
-            new Vector3d(Fixed64.FromRaw(4), Fixed64.FromRaw(3), Fixed64.FromRaw(1)).Normalized,
-            WideNormalization.GetNormalized(ToSigned320(4), ToSigned320(3), ToSigned320(1)));
+        // NFMW: the fork keeps the original Vector3d.Normalized, which squares the components in fixed point, so a
+        // raw-unit vector squares to zero and normalizes to zero. Upstream's Normalized gave the true direction and
+        // this test compared against it. The exact route is WideNormalization, so assert the true direction
+        // (within one raw unit) instead. Intentional; see AGENTS.md "FixedMath".
+        AssertDirectionWithinOneRaw(
+            WideNormalization.GetNormalized(ToSigned320(3), ToSigned320(4), ToSigned320(12)), 3, 4, 12);
+        AssertDirectionWithinOneRaw(
+            WideNormalization.GetNormalized(ToSigned320(4), ToSigned320(3), ToSigned320(1)), 4, 3, 1);
         Assert.Equal(Vector4d.Zero, WideNormalization.GetNormalized(Vector4d.Zero));
         Assert.Equal(FixedQuaternion.Identity, WideNormalization.GetNormalized(default(FixedQuaternion)));
+    }
+
+    private static void AssertDirectionWithinOneRaw(Vector3d actual, long x, long y, long z)
+    {
+        double length = Math.Sqrt((double)x * x + (double)y * y + (double)z * z);
+        double unit = Fixed64.One.rawValue;
+        Assert.True(Math.Abs(actual.X.rawValue - x / length * unit) <= 1.0, $"X {actual.X.rawValue}");
+        Assert.True(Math.Abs(actual.Y.rawValue - y / length * unit) <= 1.0, $"Y {actual.Y.rawValue}");
+        Assert.True(Math.Abs(actual.Z.rawValue - z / length * unit) <= 1.0, $"Z {actual.Z.rawValue}");
     }
 
     [Theory]

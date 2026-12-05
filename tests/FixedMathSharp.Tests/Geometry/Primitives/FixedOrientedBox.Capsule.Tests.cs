@@ -152,11 +152,13 @@ public sealed class FixedOrientedBoxCapsuleTests
             Fixed64.Zero,
             Fixed64.FromFraction(3, 4),
             Fixed64.Zero);
+        // NFMW: the fork keeps the original low-order SinPrecise/CosPrecise (~1e-7 accurate) and Deg2Rad, so the -90
+        // degree factory is not an exact quarter turn; the capsule axis is then not parallel to the face and the
+        // exact contact lands at the segment end (offset 0.35 off). The exact quarter-turn quaternion restores the
+        // parallel setup. Intentional; see AGENTS.md "FixedMath".
+        Fixed64 quarter = Fixed64.FromRaw(3037000500L);
         FixedQuaternion capsuleRotation = rotation
-            * FixedQuaternion.FromEulerAnglesInDegrees(
-                Fixed64.Zero,
-                Fixed64.Zero,
-                (Fixed64)(-90));
+            * new FixedQuaternion(Fixed64.Zero, Fixed64.Zero, -quarter, quarter);
         Assert.True(box.TryGetCenteredCapsuleContact(
             capsuleCenter,
             capsuleRotation,

@@ -365,33 +365,23 @@ public class FixedTrigonometryTests
         FixedMathTestHelper.AssertWithinRelativeTolerance(expected, result);
     }
 
+    // NFMW: the fork keeps the original Deg2Rad constant (raw 0x477D1A9) and DegToRad is a plain `x * Deg2Rad`. It no
+    // longer matches upstream's big-integer exact `x * Pi / 180` (a different constant, saturating only on final
+    // overflow). Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void DegToRad_MatchesFullDomainBigIntegerOracle()
+    public void DegToRad_IsPlainMultiplicationByTheForksDeg2RadConstant()
     {
-        long evenMidpointRaw = 77_309_411_328L;
-        long oddMidpointRaw = 25_769_803_776L;
-        AssertExactHalfRemainder(
-            evenMidpointRaw,
-            Fixed64.Pi.rawValue,
-            Fixed64.OneEighty.rawValue,
-            expectedLowerQuotientEven: true);
-        AssertExactHalfRemainder(
-            oddMidpointRaw,
-            Fixed64.Pi.rawValue,
-            Fixed64.OneEighty.rawValue,
-            expectedLowerQuotientEven: false);
+        Assert.Equal(0x477D1A9L, Fixed64.Deg2Rad.rawValue);
 
         long[] degreeRawValues =
         {
             0L,
+            1L,
+            -1L,
             Fixed64.OneEighty.rawValue,
             -Fixed64.OneEighty.rawValue,
-            evenMidpointRaw - 1L,
-            evenMidpointRaw,
-            evenMidpointRaw + 1L,
-            oddMidpointRaw - 1L,
-            oddMidpointRaw,
-            oddMidpointRaw + 1L,
+            77_309_411_328L,
+            25_769_803_776L,
             new Fixed64(1_000_000).rawValue,
             long.MinValue,
             long.MaxValue,
@@ -399,40 +389,29 @@ public class FixedTrigonometryTests
 
         foreach (long degreeRaw in degreeRawValues)
         {
-            Fixed64 expected = MultiplyDivideOracle(
-                degreeRaw,
-                Fixed64.Pi.rawValue,
-                Fixed64.OneEighty.rawValue);
+            Fixed64 expected = MultiplyHalfUpOracle(degreeRaw, Fixed64.Deg2Rad.rawValue);
 
             Assert.Equal(expected, FixedMath.DegToRad(Fixed64.FromRaw(degreeRaw)));
         }
     }
 
+    // NFMW: the fork keeps the original Rad2Deg constant (raw 0x394BB834C8) and RadToDeg is a plain `x * Rad2Deg`, so
+    // pi radians is 180.0000000067521 degrees, not upstream's exactly 180, and saturation goes through `*`.
+    // Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void RadToDeg_MatchesFullDomainBigIntegerOracleAndSaturatesOnlyFinalOverflow()
+    public void RadToDeg_IsPlainMultiplicationByTheForksRad2DegConstant()
     {
-        long closestBelowHalfRaw = 99_212_320L;
-        long closestAboveHalfRaw = 800_323_527L;
-        AssertClosestHalfRemainder(
-            closestBelowHalfRaw,
-            Fixed64.OneEighty.rawValue,
-            Fixed64.Pi.rawValue,
-            expectedAboveHalf: false);
-        AssertClosestHalfRemainder(
-            closestAboveHalfRaw,
-            Fixed64.OneEighty.rawValue,
-            Fixed64.Pi.rawValue,
-            expectedAboveHalf: true);
+        Assert.Equal(0x394BB834C8L, Fixed64.Rad2Deg.rawValue);
 
         long[] radianRawValues =
         {
             0L,
+            1L,
+            -1L,
             Fixed64.Pi.rawValue,
             -Fixed64.Pi.rawValue,
-            closestBelowHalfRaw - 1L,
-            closestBelowHalfRaw,
-            closestBelowHalfRaw + 1L,
-            closestAboveHalfRaw,
+            99_212_320L,
+            800_323_527L,
             new Fixed64(20_000_000).rawValue,
             new Fixed64(-20_000_000).rawValue,
             long.MinValue,
@@ -441,10 +420,7 @@ public class FixedTrigonometryTests
 
         foreach (long radianRaw in radianRawValues)
         {
-            Fixed64 expected = MultiplyDivideOracle(
-                radianRaw,
-                Fixed64.OneEighty.rawValue,
-                Fixed64.Pi.rawValue);
+            Fixed64 expected = MultiplyHalfUpOracle(radianRaw, Fixed64.Rad2Deg.rawValue);
 
             Assert.Equal(expected, FixedMath.RadToDeg(Fixed64.FromRaw(radianRaw)));
         }
@@ -1112,21 +1088,11 @@ public class FixedTrigonometryTests
 
     #endregion
 
-    private static Fixed64 MultiplyDivideOracle(long leftRaw, long rightRaw, long divisorRaw)
+    // The fork's `*`: exact product, half bit rounds up (toward +infinity), saturated at the endpoints.
+    private static Fixed64 MultiplyHalfUpOracle(long leftRaw, long rightRaw)
     {
-        BigInteger numerator = (BigInteger)leftRaw * rightRaw;
-        BigInteger denominator = divisorRaw;
-        bool negative = (numerator.Sign < 0) != (denominator.Sign < 0);
-        numerator = BigInteger.Abs(numerator);
-        denominator = BigInteger.Abs(denominator);
-
-        BigInteger quotient = BigInteger.DivRem(numerator, denominator, out BigInteger remainder);
-        BigInteger twiceRemainder = remainder << 1;
-        if (twiceRemainder > denominator || (twiceRemainder == denominator && !quotient.IsEven))
-            quotient++;
-
-        if (negative)
-            quotient = -quotient;
+        BigInteger product = (BigInteger)leftRaw * rightRaw;
+        BigInteger quotient = (product + (BigInteger.One << 31)) >> 32;
 
         if (quotient > long.MaxValue)
             return Fixed64.MaxValue;
@@ -1134,37 +1100,5 @@ public class FixedTrigonometryTests
             return Fixed64.MinValue;
 
         return Fixed64.FromRaw((long)quotient);
-    }
-
-    private static void AssertExactHalfRemainder(
-        long leftRaw,
-        long rightRaw,
-        long divisorRaw,
-        bool expectedLowerQuotientEven)
-    {
-        BigInteger numerator = BigInteger.Abs((BigInteger)leftRaw * rightRaw);
-        BigInteger divisor = BigInteger.Abs(divisorRaw);
-        BigInteger quotient = BigInteger.DivRem(numerator, divisor, out BigInteger remainder);
-
-        Assert.Equal(divisor, remainder << 1);
-        Assert.Equal(expectedLowerQuotientEven, quotient.IsEven);
-    }
-
-    private static void AssertClosestHalfRemainder(
-        long leftRaw,
-        long rightRaw,
-        long divisorRaw,
-        bool expectedAboveHalf)
-    {
-        BigInteger factor = BigInteger.Abs(rightRaw);
-        BigInteger divisor = BigInteger.Abs(divisorRaw);
-        BigInteger gcd = BigInteger.GreatestCommonDivisor(factor, divisor);
-        BigInteger remainder = BigInteger.Abs((BigInteger)leftRaw * rightRaw) % divisor;
-        BigInteger twiceRemainder = remainder << 1;
-
-        // gcd(180 * 2^32, Pi raw) for the fork's rounded Pi raw (13493037705 = 15 * 899535847).
-        Assert.Equal(new BigInteger(15), gcd);
-        Assert.Equal(gcd, BigInteger.Abs(twiceRemainder - divisor));
-        Assert.Equal(expectedAboveHalf, twiceRemainder > divisor);
     }
 }

@@ -53,9 +53,14 @@ public sealed class CenteredCapsuleAnchor3dTests
                     Fixed64.MaxValue,
                     Fixed64.Zero,
                     Fixed64.Zero),
-                FixedQuaternion.FromAxisAngle(
-                    Vector3d.UnitZ,
-                    -Fixed64.HalfPi),
+                // NFMW: the fork keeps the original low-order SinPrecise/CosPrecise (~1e-7 accurate), so
+                // FromAxisAngle's quarter turn is not exact and the half-raw tie is lost. Use the exact quarter-turn
+                // quaternion instead. Intentional; see AGENTS.md "FixedMath".
+                new FixedQuaternion(
+                    Fixed64.Zero,
+                    Fixed64.Zero,
+                    -Fixed64.FromRaw(3037000500L),
+                    Fixed64.FromRaw(3037000500L)),
                 Fixed64.FromRaw(1L),
                 Fixed64.Zero,
                 Vector3d.Right);
@@ -97,8 +102,10 @@ public sealed class CenteredCapsuleAnchor3dTests
                 Fixed64.Zero,
                 Vector3d.Down);
 
-        Assert.Equal(Fixed64.One.rawValue, positive.ExactLocalTerm.Y);
-        Assert.Equal(-Fixed64.One.rawValue, negative.ExactLocalTerm.Y);
+        // NFMW: the fork's tie-away division splits the odd half length as local +/-1 raw and an opposite 0.5 raw term,
+        // so the terms are -/+ One, not upstream's +/- One. Intentional; see AGENTS.md "FixedMath".
+        Assert.Equal(-Fixed64.One.rawValue, positive.ExactLocalTerm.Y);
+        Assert.Equal(Fixed64.One.rawValue, negative.ExactLocalTerm.Y);
         Assert.True(positive.TryGetPoint(out Vector3d positivePoint));
         Assert.True(negative.TryGetPoint(out Vector3d negativePoint));
         Assert.Equal(Fixed64.FromRaw(2L), positivePoint.Y);
@@ -214,8 +221,11 @@ public sealed class CenteredCapsuleAnchor3dTests
             Vector3d.Up,
             Fixed64.FromFraction(1472, 997));
         Vector3d center = new(3, 4, 5);
-        Vector3d axis = rotation.Rotate(Vector3d.Up).Normalized;
-        Vector3d normal = rotation.Rotate(Vector3d.Right).Normalized;
+        // NFMW: the fork's FromAxisAngle quaternion is a few hundred raw units off unit and its plain Normalized
+        // does not repair that, so the axis would fail the capsule's unit check. Upstream's Normalized guarantees
+        // unit length; here the exact WideNormalization route supplies it. Intentional; see AGENTS.md "FixedMath".
+        Vector3d axis = WideNormalization.GetNormalized(rotation.Rotate(Vector3d.Up));
+        Vector3d normal = WideNormalization.GetNormalized(rotation.Rotate(Vector3d.Right));
 
         FixedPointAnchor anchor =
             FixedSegment.GetSurfaceAnchorOnCenteredCapsule(
@@ -227,7 +237,13 @@ public sealed class CenteredCapsuleAnchor3dTests
                 normal);
 
         Assert.True(anchor.TryGetPoint(out Vector3d point));
-        Assert.Equal(center + normal * Fixed64.Half, point);
+        // NFMW: the anchor rounds its exact point ties-to-even, but operator * now rounds a half-bit tie up,
+        // so the oracle uses MulPrecise (ties-to-even). Intentional; see AGENTS.md "FixedMath".
+        Vector3d expected = center + new Vector3d(
+            Fixed64.MulPrecise(normal.X, Fixed64.Half),
+            Fixed64.MulPrecise(normal.Y, Fixed64.Half),
+            Fixed64.MulPrecise(normal.Z, Fixed64.Half));
+        Assert.Equal(expected, point);
     }
 
     [Fact]
@@ -276,7 +292,9 @@ public sealed class CenteredCapsuleAnchor3dTests
                 out Vector3d normal,
                 out Fixed64 signedDistance));
 
-        Assert.Equal(Fixed64.One.rawValue, anchor.ExactLocalTerm.Y);
+        // NFMW: the fork's tie-away division splits the odd half length as local +1 raw and a -0.5 raw term,
+        // not upstream's local 0 and +0.5 raw term. Intentional; see AGENTS.md "FixedMath".
+        Assert.Equal(-Fixed64.One.rawValue, anchor.ExactLocalTerm.Y);
         Assert.True(anchor.TryGetPoint(out Vector3d point));
         Assert.Equal(Fixed64.FromRaw(2L), point.Y);
         Assert.Equal(Vector3d.Up, normal);

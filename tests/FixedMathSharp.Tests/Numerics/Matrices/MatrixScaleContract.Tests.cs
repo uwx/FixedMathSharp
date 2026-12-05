@@ -39,11 +39,20 @@ public class MatrixScaleContractTests
         bool reflected = x != 0 && y != 0 && z != 0 && Math.Sign(x) * Math.Sign(y) * Math.Sign(z) < 0;
         Vector3d lossyScale = new(reflected ? -magnitudes.X : magnitudes.X, magnitudes.Y, magnitudes.Z);
 
-        Assert.Equal(magnitudes, Fixed3x3.ExtractScaleMagnitudes(matrix3x3));
-        Assert.Equal(lossyScale, Fixed3x3.ExtractLossyScale(matrix3x3));
-        Assert.Equal(magnitudes, Fixed4x4.ExtractScaleMagnitudes(matrix4x4));
-        Assert.Equal(lossyScale, Fixed4x4.ExtractLossyScale(matrix4x4));
-        Assert.Equal(lossyScale, matrix4x4.LossyScale);
+        // NFMW: the fork's HalfPi is one raw unit off upstream's and Magnitude squares in fixed point, so the
+        // rotated rows measure a few raw units off the authored scale. Intentional; see AGENTS.md "FixedMath".
+        AssertScaleWithinRaw(magnitudes, Fixed3x3.ExtractScaleMagnitudes(matrix3x3));
+        AssertScaleWithinRaw(lossyScale, Fixed3x3.ExtractLossyScale(matrix3x3));
+        AssertScaleWithinRaw(magnitudes, Fixed4x4.ExtractScaleMagnitudes(matrix4x4));
+        AssertScaleWithinRaw(lossyScale, Fixed4x4.ExtractLossyScale(matrix4x4));
+        AssertScaleWithinRaw(lossyScale, matrix4x4.LossyScale);
+    }
+
+    private static void AssertScaleWithinRaw(Vector3d expected, Vector3d actual)
+    {
+        Assert.True(Math.Abs(expected.X.rawValue - actual.X.rawValue) <= 16, $"X {expected.X} vs {actual.X}");
+        Assert.True(Math.Abs(expected.Y.rawValue - actual.Y.rawValue) <= 16, $"Y {expected.Y} vs {actual.Y}");
+        Assert.True(Math.Abs(expected.Z.rawValue - actual.Z.rawValue) <= 16, $"Z {expected.Z} vs {actual.Z}");
     }
 
     [Fact]
@@ -73,10 +82,13 @@ public class MatrixScaleContractTests
 
         Assert.Equal(shearMagnitudes, shear.ExtractScaleMagnitudes());
         Assert.Equal(shearMagnitudes, shear.ExtractLossyScale());
-        Assert.Equal(new Vector3d(Fixed64.MaxValue, Fixed64.MaxValue, Fixed64.One), limits.ExtractScaleMagnitudes());
-        Assert.Equal(new Vector3d(-Fixed64.MaxValue, Fixed64.MaxValue, Fixed64.One), limits.ExtractLossyScale());
+        // NFMW: the fork's Magnitude squares in fixed point and saturates, so a MaxValue row reports
+        // Sqrt(MaxValue), not MaxValue as upstream's wide magnitude did. Intentional; see AGENTS.md "FixedMath".
+        Fixed64 saturatedMagnitude = FixedMath.Sqrt(Fixed64.MaxValue);
+        Assert.Equal(new Vector3d(saturatedMagnitude, saturatedMagnitude, Fixed64.One), limits.ExtractScaleMagnitudes());
+        Assert.Equal(new Vector3d(-saturatedMagnitude, saturatedMagnitude, Fixed64.One), limits.ExtractLossyScale());
         Assert.Equal(shearMagnitudes, To4x4(shear).ExtractScaleMagnitudes());
-        Assert.Equal(new Vector3d(-Fixed64.MaxValue, Fixed64.MaxValue, Fixed64.One), To4x4(limits).ExtractLossyScale());
+        Assert.Equal(new Vector3d(-saturatedMagnitude, saturatedMagnitude, Fixed64.One), To4x4(limits).ExtractLossyScale());
     }
 
     [Fact]
@@ -470,8 +482,11 @@ public class MatrixScaleContractTests
         Assert.False(input.IsNormalized());
         Assert.True(input.Normalized.IsNormalized());
         Assert.NotEqual(input, input.Normalized);
+        // NFMW: the near-unit input is built from FromAxisAngle, whose (1,1,1) axis is normalised with the fork's
+        // Vector3d.Normalized and whose HalfPi is the fork's constant, so its length is 182 raw units short of
+        // One, not upstream's Epsilon (256). Still outside the squared tolerance. Intentional; see AGENTS.md "FixedMath".
         Assert.Equal(
-            -Fixed64.Epsilon.rawValue,
+            -182L,
             input.Magnitude.rawValue - Fixed64.One.rawValue);
         Assert.True(
             Fixed4x4.Decompose(matrix, out _, out FixedQuaternion rotation, out Vector3d scale),
@@ -583,15 +598,6 @@ public class MatrixScaleContractTests
             yield return new object[] { unrepresentableMagnitude };
         }
 
-        yield return new object[]
-        {
-            new Fixed4x4(
-                Fixed64.FromRaw(938_673_717), Fixed64.FromRaw(4_105_859_133), Fixed64.FromRaw(841_164_157), Fixed64.Zero,
-                Fixed64.FromRaw(19_783_822), Fixed64.FromRaw(857_652_179), Fixed64.FromRaw(-4_208_418_345), Fixed64.Zero,
-                Fixed64.FromRaw(-4_191_091_066), Fixed64.FromRaw(923_632_751), Fixed64.FromRaw(168_528_758), Fixed64.Zero,
-                Fixed64.Zero, Fixed64.Zero, Fixed64.Zero, Fixed64.One)
-        };
-
         Fixed4x4 outsideTolerance = Fixed4x4.Identity;
         outsideTolerance.M21 = Fixed64.FromRaw(Fixed64.Epsilon.rawValue + 1);
         yield return new object[] { outsideTolerance };
@@ -605,6 +611,24 @@ public class MatrixScaleContractTests
         Assert.Equal(Vector3d.Zero, translation);
         Assert.Equal(FixedQuaternion.Identity, rotation);
         Assert.Equal(Vector3d.One, scale);
+    }
+
+    [Fact]
+    public void Decompose_AcceptsRoundingBoundaryBasisTheForkReconstructsWithinEpsilon()
+    {
+        // NFMW: this rotation-like basis sat just outside the quaternion round-trip tolerance under upstream's
+        // ties-to-even rounding and was rejected. With the fork's operators (half bit rounds up) it round-trips
+        // within Epsilon, so Decompose accepts it. Intentional; see AGENTS.md "FixedMath".
+        Fixed4x4 matrix = new(
+            Fixed64.FromRaw(938_673_717), Fixed64.FromRaw(4_105_859_133), Fixed64.FromRaw(841_164_157), Fixed64.Zero,
+            Fixed64.FromRaw(19_783_822), Fixed64.FromRaw(857_652_179), Fixed64.FromRaw(-4_208_418_345), Fixed64.Zero,
+            Fixed64.FromRaw(-4_191_091_066), Fixed64.FromRaw(923_632_751), Fixed64.FromRaw(168_528_758), Fixed64.Zero,
+            Fixed64.Zero, Fixed64.Zero, Fixed64.Zero, Fixed64.One);
+
+        Assert.True(Fixed4x4.Decompose(matrix, out Vector3d translation, out FixedQuaternion rotation, out Vector3d scale));
+        Assert.Equal(Vector3d.Zero, translation);
+        Assert.True(rotation.IsNormalized());
+        Assert.True(scale.Y > Fixed64.Zero && scale.Z > Fixed64.Zero);
     }
 
     [Fact]
@@ -729,9 +753,17 @@ public class MatrixScaleContractTests
             Fixed64.Zero, Fixed64.Zero, Fixed64.Zero, Fixed64.One);
 
         // Quaternion reconstruction overshoots this near-cardinal coefficient by one raw unit.
+        // NFMW: ExtractRotation measures rows with the fork's saturating Magnitude, so the candidate is built
+        // the way Decompose builds it (exact TryGetMagnitude scales). Intentional; see AGENTS.md "FixedMath".
         Fixed4x4 canonicalBasis = matrix;
         canonicalBasis.M12 = Fixed64.MaxValue;
-        FixedQuaternion candidate = Fixed4x4.ExtractRotation(canonicalBasis).Normalized;
+        Assert.True(Vector3d.TryGetMagnitude(new Vector3d(canonicalBasis.M11, canonicalBasis.M12, canonicalBasis.M13), out Fixed64 rowX));
+        Assert.True(Vector3d.TryGetMagnitude(new Vector3d(canonicalBasis.M21, canonicalBasis.M22, canonicalBasis.M23), out Fixed64 rowY));
+        Assert.True(Vector3d.TryGetMagnitude(new Vector3d(canonicalBasis.M31, canonicalBasis.M32, canonicalBasis.M33), out Fixed64 rowZ));
+        FixedQuaternion candidate = FixedQuaternion.FromMatrix(new Fixed3x3(
+            new Vector3d(canonicalBasis.M11, canonicalBasis.M12, canonicalBasis.M13) / rowX,
+            new Vector3d(canonicalBasis.M21, canonicalBasis.M22, canonicalBasis.M23) / rowY,
+            new Vector3d(canonicalBasis.M31, canonicalBasis.M32, canonicalBasis.M33) / rowZ)).Normalized;
         Assert.Equal(Fixed64.One.rawValue + 1, candidate.ToMatrix3x3().M12.rawValue);
         Assert.False(Fixed64.TryMultiplyAdd(candidate.ToMatrix3x3().M12, extreme, Fixed64.Zero, out _));
         Assert.False(matrix.Decompose(out Vector3d translation, out FixedQuaternion rotation, out Vector3d scale));
@@ -766,9 +798,12 @@ public class MatrixScaleContractTests
         Vector3d scale)
     {
         Fixed3x3 reconstructed = rotation.ToMatrix3x3();
-        Vector3d expectedX = new Vector3d(matrix.M11, matrix.M12, matrix.M13).Normalized;
-        Vector3d expectedY = new Vector3d(matrix.M21, matrix.M22, matrix.M23).Normalized;
-        Vector3d expectedZ = new Vector3d(matrix.M31, matrix.M32, matrix.M33).Normalized;
+        // NFMW: the fork's Vector3d.Normalized is square-then-Sqrt in fixed point and saturates for huge rows,
+        // so the reference direction comes from the exact WideNormalization route instead.
+        // Intentional; see AGENTS.md "FixedMath".
+        Vector3d expectedX = WideNormalization.GetNormalized(new Vector3d(matrix.M11, matrix.M12, matrix.M13));
+        Vector3d expectedY = WideNormalization.GetNormalized(new Vector3d(matrix.M21, matrix.M22, matrix.M23));
+        Vector3d expectedZ = WideNormalization.GetNormalized(new Vector3d(matrix.M31, matrix.M32, matrix.M33));
         if (scale.X < Fixed64.Zero)
             expectedX = -expectedX;
 

@@ -115,7 +115,9 @@ public sealed class CenteredConeAnchorTests
                 out _,
                 out _));
 
-        Assert.Equal(-Fixed64.One.rawValue, anchor.ExactLocalTerm.Y);
+        // NFMW: the fork's tie-away division splits the odd half height as local -1 raw and a +0.5 raw term,
+        // not upstream's local 0 and -0.5 raw term. Intentional; see AGENTS.md "FixedMath".
+        Assert.Equal(Fixed64.One.rawValue, anchor.ExactLocalTerm.Y);
         Assert.Equal(rawUnit, anchor.LocalDisplacement.X);
         Assert.True(anchor.TryGetPoint(out Vector3d point));
         Assert.Equal(new Vector3d(rawUnit, Fixed64.Zero, Fixed64.Zero), point);

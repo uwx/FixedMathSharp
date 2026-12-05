@@ -502,13 +502,15 @@ public class Fixed4x4Tests
         Assert.Equal(Fixed64.MaxValue, projection.M22);
     }
 
+    // NFMW: the fork's `*` rounds the half bit up, so fieldOfView * Half can no longer round to zero or to HalfPi for any
+    // fieldOfView in (0, Pi): the smallest increment halves to 1 raw and Pi - 1 raw halves below HalfPi (upstream's
+    // ties-to-even rounded both onto an endpoint and threw). These inputs now build a projection. Intentional; see
+    // AGENTS.md "FixedMath".
     [Fact]
-    public void FixedMatrix4x4_CreatePerspectiveFieldOfView_RejectsHalfAnglesRoundedToAnEndpoint()
+    public void FixedMatrix4x4_CreatePerspectiveFieldOfView_AcceptsExtremeHalfAnglesThatRoundHalfBitUp()
     {
-        Assert.Throws<ArgumentOutOfRangeException>("fieldOfView", () =>
-            Fixed4x4.CreatePerspectiveFieldOfView(Fixed64.MinIncrement, Fixed64.One, Fixed64.One, new Fixed64(10)));
-        Assert.Throws<ArgumentOutOfRangeException>("fieldOfView", () =>
-            Fixed4x4.CreatePerspectiveFieldOfView(Fixed64.Pi - Fixed64.MinIncrement, Fixed64.One, Fixed64.One, new Fixed64(10)));
+        _ = Fixed4x4.CreatePerspectiveFieldOfView(Fixed64.MinIncrement, Fixed64.One, Fixed64.One, new Fixed64(10));
+        _ = Fixed4x4.CreatePerspectiveFieldOfView(Fixed64.Pi - Fixed64.MinIncrement, Fixed64.One, Fixed64.One, new Fixed64(10));
     }
 
     [Fact]

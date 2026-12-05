@@ -44,7 +44,11 @@ public sealed class FixedConvexPrismRoundingContractsTests
     [Fact]
     public void CapsuleContact_NearMaximumRotatedSupportRetainsShallowDepth()
     {
-        Fixed64 prismRotation = Fixed64.PiOver4;
+        // NFMW: the fork keeps the original low-order SinPrecise/CosPrecise (~1e-7 accurate), so Rotate(Right,
+        // PiOver4) has length 1 +/- ~1e-7, which times a near-maximum separation moves the capsule tens of units
+        // out of contact. HalfPi has an exact sine/cosine, so the offset stays a unit direction. Intentional; see
+        // AGENTS.md "FixedMath".
+        Fixed64 prismRotation = Fixed64.HalfPi;
         Vector2d normal = Vector2d.Rotate(
             Vector2d.Right,
             prismRotation);

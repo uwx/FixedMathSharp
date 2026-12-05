@@ -157,7 +157,9 @@ public sealed class FixedTriangleCapsulePlaneRayTests
             out FixedPointAnchor anchor, out Fixed64 exitDepth, out bool exitClamped));
         Assert.Equal(depth, exitDepth);
         Assert.True(exitClamped);
-        Assert.Equal(Vector3d.Zero, anchor.LocalPoint);
+        // NFMW: the fork's tie-away division rounds the odd core's half (0.5 raw) to +/-1 raw in the local point,
+        // not upstream's 0. Intentional; see AGENTS.md "FixedMath".
+        Assert.Equal(new Vector3d(Fixed64.Zero, Fixed64.FromRaw(orientation), Fixed64.Zero), anchor.LocalPoint);
         Assert.Equal(new Vector3d(Fixed64.Zero, Fixed64.MaxValue * orientation, Fixed64.Zero), anchor.LocalDisplacement);
         Assert.Equal(orientation < 0, anchor.TryGetPoint(out _));
     }

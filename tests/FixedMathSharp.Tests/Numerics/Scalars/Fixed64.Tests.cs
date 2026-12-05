@@ -122,22 +122,27 @@ public class Fixed64Tests
         Assert.Throws<DivideByZeroException>(() => { var result = a / Fixed64.Zero; });
     }
 
+    // NFMW: the fork keeps the original division, where an exact tie rounds away from zero, so these are
+    // 1, 2, 3 (and negatives), not upstream's 0, 2, 2. Intentional; see AGENTS.md "FixedMath".
     [Theory]
-    [InlineData(1L, 0L)]
+    [InlineData(1L, 1L)]
     [InlineData(3L, 2L)]
-    [InlineData(5L, 2L)]
-    [InlineData(-1L, 0L)]
+    [InlineData(5L, 3L)]
+    [InlineData(-1L, -1L)]
     [InlineData(-3L, -2L)]
-    [InlineData(-5L, -2L)]
-    public void Divide_ByTwo_MidpointsRoundToEven(long inputRaw, long expectedRaw)
+    [InlineData(-5L, -3L)]
+    public void Divide_ByTwo_MidpointsRoundAwayFromZero(long inputRaw, long expectedRaw)
     {
         Fixed64 result = Fixed64.FromRaw(inputRaw) / Fixed64.Two;
 
         Assert.Equal(Fixed64.FromRaw(expectedRaw), result);
     }
 
+    // NFMW: the fork's `*` rounds the half bit up (toward +infinity) while `/` rounds ties away from zero, so they
+    // only agree for non-negative values; negative odd raws differ by one unit. Upstream's (even, even) always agreed.
+    // Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void Divide_ByBinaryPowers_MatchesMultiplicationByExactReciprocal()
+    public void Divide_ByBinaryPowers_RoundsTiesAwayFromZeroAndMatchesMultiplicationWhenNonNegative()
     {
         long[] rawValues =
         {
@@ -168,21 +173,37 @@ public class Fixed64Tests
         {
             Fixed64 value = Fixed64.FromRaw(rawValue);
 
-            Assert.Equal(value * Fixed64.Half, value / Fixed64.Two);
-            Assert.Equal(value * Fixed64.Quarter, value / new Fixed64(4));
-            Assert.Equal(value * Fixed64.Eighth, value / new Fixed64(8));
+            if (rawValue >= 0)
+            {
+                Assert.Equal(value * Fixed64.Half, value / Fixed64.Two);
+                Assert.Equal(value * Fixed64.Quarter, value / new Fixed64(4));
+                Assert.Equal(value * Fixed64.Eighth, value / new Fixed64(8));
+            }
+
+            Assert.Equal(FromRawRoundedAway(rawValue, 1), value / Fixed64.Two);
+            Assert.Equal(FromRawRoundedAway(rawValue, 2), value / new Fixed64(4));
+            Assert.Equal(FromRawRoundedAway(rawValue, 3), value / new Fixed64(8));
         }
     }
 
+    private static Fixed64 FromRawRoundedAway(long raw, int shift)
+    {
+        ulong magnitude = raw < 0 ? (ulong)(-(raw + 1)) + 1UL : (ulong)raw;
+        long quotient = (long)((magnitude + (1UL << (shift - 1))) >> shift);
+        return Fixed64.FromRaw(raw < 0 ? -quotient : quotient);
+    }
+
+    // NFMW: the fork keeps the original division, so the exact tie (1 raw / 2) rounds away from zero to +-1 raw,
+    // not upstream's 0. Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void Divide_AroundMidpoint_RoundsBelowAtAndAboveToNearestEven()
+    public void Divide_AroundMidpoint_RoundsBelowAtAndAboveToNearestAway()
     {
         Fixed64 positive = Fixed64.MinIncrement;
         Fixed64 negative = -Fixed64.MinIncrement;
         (Fixed64 Divisor, long PositiveRaw, long NegativeRaw)[] cases =
         {
             (Fixed64.Two + Fixed64.MinIncrement, 0L, 0L),
-            (Fixed64.Two, 0L, 0L),
+            (Fixed64.Two, 1L, -1L),
             (Fixed64.Two - Fixed64.MinIncrement, 1L, -1L),
         };
 
@@ -254,8 +275,9 @@ public class Fixed64Tests
         }
     }
 
+    // NFMW: the fork's division rounds these exact ties away from zero, not to even. Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void Divide_BinaryDivisorMidpointNeighbors_RoundEvenForBothSigns()
+    public void Divide_BinaryDivisorMidpointNeighbors_RoundAwayForBothSigns()
     {
         // A raw divisor 2^exponent divides the raw dividend by 2^(exponent-32).
         // Visit both even and odd retained quotients, immediately around each tie.
@@ -406,10 +428,12 @@ public class Fixed64Tests
         Assert.Equal(value, result);
     }
 
+    // NFMW: the fork's `*` rounds the half bit up, so the naive intermediate is 1 raw (not upstream's 0) and the
+    // naive quotient is 2 raw. TryMultiplyDivide is exact and still returns 1 raw. Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void TryMultiplyDivide_TwoFactors_RescuesRoundedToZeroIntermediate()
+    public void TryMultiplyDivide_TwoFactors_RescuesRoundedUpIntermediate()
     {
-        Assert.Equal(Fixed64.Zero, (Fixed64.MinIncrement * Fixed64.Half) / Fixed64.Half);
+        Assert.Equal(Fixed64.FromRaw(2), (Fixed64.MinIncrement * Fixed64.Half) / Fixed64.Half);
         Assert.True(Fixed64.TryMultiplyDivide(
             Fixed64.MinIncrement,
             Fixed64.Half,
@@ -524,11 +548,13 @@ public class Fixed64Tests
         Assert.Equal(value, result);
     }
 
+    // NFMW: as above, the fork's `*` rounds the half bit up, so the naive result is 2 raw, not upstream's 0.
+    // Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void TryMultiplyDivide_ThreeFactors_RescuesRoundedToZeroIntermediate()
+    public void TryMultiplyDivide_ThreeFactors_RescuesRoundedUpIntermediate()
     {
         Assert.Equal(
-            Fixed64.Zero,
+            Fixed64.FromRaw(2),
             ((Fixed64.MinIncrement * Fixed64.Half) * Fixed64.One) / Fixed64.Half);
         Assert.True(Fixed64.TryMultiplyDivide(
             Fixed64.MinIncrement,
@@ -1577,12 +1603,15 @@ public class Fixed64Tests
 
     private static void AssertDivisionMatchesOracle(long dividendRaw, long divisorRaw)
     {
-        long expectedRaw = DivideRawToEven(dividendRaw, divisorRaw);
+        long expectedRaw = DivideRaw(dividendRaw, divisorRaw, tiesToEven: false);
+        // NFMW: FastDiv's positive-divisor path is upstream's and still rounds ties to even; `/` (and FastDiv for
+        // non-positive divisors, which delegates to it) rounds ties away from zero. Intentional; see AGENTS.md "FixedMath".
+        long expectedFastRaw = divisorRaw > 0 ? DivideRaw(dividendRaw, divisorRaw, tiesToEven: true) : expectedRaw;
         Fixed64 dividend = Fixed64.FromRaw(dividendRaw);
         Fixed64 divisor = Fixed64.FromRaw(divisorRaw);
 
         Assert.Equal(expectedRaw, (dividend / divisor).rawValue);
-        Assert.Equal(expectedRaw, FixedMath.FastDiv(dividend, divisor).rawValue);
+        Assert.Equal(expectedFastRaw, FixedMath.FastDiv(dividend, divisor).rawValue);
     }
 
     private static void AssertSignedPowerDivisionMatchesOracle(long dividendRaw, int exponent)
@@ -1594,7 +1623,7 @@ public class Fixed64Tests
         AssertDivisionMatchesOracle(dividendRaw, unchecked(-(long)magnitude));
     }
 
-    private static long DivideRawToEven(long dividendRaw, long divisorRaw)
+    private static long DivideRaw(long dividendRaw, long divisorRaw, bool tiesToEven)
     {
         BigInteger divisorMagnitude = BigInteger.Abs(new BigInteger(divisorRaw));
         BigInteger quotient = BigInteger.DivRem(
@@ -1603,7 +1632,7 @@ public class Fixed64Tests
             out BigInteger remainder);
 
         int midpointComparison = (remainder << 1).CompareTo(divisorMagnitude);
-        if (midpointComparison > 0 || (midpointComparison == 0 && !quotient.IsEven))
+        if (midpointComparison > 0 || (midpointComparison == 0 && (!tiesToEven || !quotient.IsEven)))
             quotient++;
 
         bool negative = (dividendRaw < 0) ^ (divisorRaw < 0);
@@ -2114,7 +2143,9 @@ public class Fixed64Tests
         Assert.Equal(new Fixed64(5), fromLong);
         Assert.Equal(new Fixed64(-5), (Fixed64)(-5L));
         Assert.Equal(5L, (long)Fixed64.FromDouble(5.75));
-        Assert.Equal(-5L, (long)Fixed64.FromDouble(-5.75));
+        // NFMW: the fork's (long) conversion floors (arithmetic shift), so this is -6, not upstream's -5.
+        // Intentional; see AGENTS.md "FixedMath".
+        Assert.Equal(-6L, (long)Fixed64.FromDouble(-5.75));
 
         Fixed64 fromInt = (Fixed64)6;
         Assert.Equal(new Fixed64(6), fromInt);

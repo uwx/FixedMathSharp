@@ -1043,7 +1043,11 @@ public sealed class FixedConvex2dRelationsTests
             new Vector2d(
                 -Fixed64.Half,
                 verticalSign * Fixed64.Half),
-            Fixed64.PiOver4,
+            // NFMW: the fork keeps the original low-order SinPrecise/CosPrecise, so a PiOver4 rotation is a few
+            // hundred raw off and the tie against the inner box's own axis breaks (the normal becomes the diagonal
+            // (-0.7071, 0.7071)). HalfPi has an exact sine/cosine, so the outer X/Y depths still tie exactly and
+            // the first authored axis is kept. Intentional; see AGENTS.md "FixedMath".
+            Fixed64.HalfPi,
             innerOffsets,
             firstContacts,
             secondContacts,
@@ -1071,7 +1075,7 @@ public sealed class FixedConvex2dRelationsTests
             new Vector2d(
                 -Fixed64.Half,
                 verticalSign * Fixed64.Half),
-            Fixed64.PiOver4,
+            Fixed64.HalfPi,
             innerOffsets,
             firstContacts,
             secondContacts,

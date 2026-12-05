@@ -318,8 +318,18 @@ public class Vector2dTests
 
         foreach (Vector2d vector in vectors2d)
             Assert.True(vector.Normalized.IsNormalized(), $"2D normalization failed for {vector}.");
+        // NFMW: the fork's Vector3d.Normalized divides by a fixed-point-squared magnitude: tiny vectors (squares round
+        // to zero) normalize to zero and extreme ones saturate, so upstream's "result is normalized" guarantee holds
+        // only for ordinary vectors. The exact route (NormalizeInPlace(out mag)) still normalizes all of them.
+        // Intentional; see AGENTS.md "FixedMath".
+        Assert.Equal(Vector3d.Zero, vectors3d[0].Normalized);
+        Assert.True(vectors3d[1].Normalized.IsNormalized(), $"3D normalization failed for {vectors3d[1]}.");
         foreach (Vector3d vector in vectors3d)
-            Assert.True(vector.Normalized.IsNormalized(), $"3D normalization failed for {vector}.");
+        {
+            Vector3d exact = vector;
+            exact.NormalizeInPlace(out _);
+            Assert.True(exact.IsNormalized(), $"3D exact normalization failed for {vector}.");
+        }
         foreach (Vector4d vector in vectors4d)
             Assert.True(vector.Normalized.IsNormalized(), $"4D normalization failed for {vector}.");
     }
@@ -968,7 +978,10 @@ public class Vector2dTests
             localPoint,
             Fixed64.PiOver4,
             out Vector2d transformed));
-        Assert.True(transformed.X.Abs() <= Fixed64.Epsilon);
+        // NFMW: the fork's PiOver4 differs from upstream's by a raw unit, so CosPrecise and SinPrecise disagree there and
+        // cancelling two MaxValue terms leaves about MaxValue * (cos - sin) in X instead of ~0. Intentional; see AGENTS.md "FixedMath".
+        Assert.True(Math.Abs((double)transformed.X)
+                    <= Math.Abs((double)(FixedMath.CosPrecise(Fixed64.PiOver4) - FixedMath.SinPrecise(Fixed64.PiOver4))) * (double)Fixed64.MaxValue + 8d);
         Assert.True(transformed.Y > Fixed64.Zero);
         Assert.True(transformed.Y < Fixed64.MaxValue);
 
@@ -983,7 +996,9 @@ public class Vector2dTests
             localPoint,
             Fixed64.PiOver4,
             out Vector2d relative));
-        Assert.True(relative.X.Abs() <= Fixed64.Epsilon);
+        // NFMW: same sin/cos mismatch as above.
+        Assert.True(Math.Abs((double)relative.X)
+                    <= Math.Abs((double)(FixedMath.CosPrecise(Fixed64.PiOver4) - FixedMath.SinPrecise(Fixed64.PiOver4))) * (double)Fixed64.MaxValue + 8d);
         Assert.True(relative.Y > Fixed64.Zero);
         Assert.True(relative.Y < Fixed64.MaxValue);
 
@@ -1074,7 +1089,10 @@ public class Vector2dTests
             localPoint,
             Fixed64.PiOver4,
             out Vector2d rotatedCancellation));
-        Assert.True(rotatedCancellation.X.Abs() <= Fixed64.Epsilon);
+        // NFMW: the fork's PiOver4 differs from upstream's by a raw unit, so CosPrecise and SinPrecise disagree there and
+        // cancelling two MaxValue terms leaves about MaxValue * (cos - sin) in X instead of ~0. Intentional; see AGENTS.md "FixedMath".
+        Assert.True(Math.Abs((double)rotatedCancellation.X)
+                    <= Math.Abs((double)(FixedMath.CosPrecise(Fixed64.PiOver4) - FixedMath.SinPrecise(Fixed64.PiOver4))) * (double)Fixed64.MaxValue + 8d);
         Assert.True(rotatedCancellation.Y < Fixed64.Zero);
         Assert.True(rotatedCancellation.Y > Fixed64.MinValue);
 

@@ -553,9 +553,11 @@ public sealed partial class FiniteAxisIntersectionTests
         Assert.True(Vector3d.Distance(
             baseline.FirstAnchor.LocalDisplacement,
             transformed.FirstAnchor.LocalDisplacement) <= Fixed64.Epsilon);
-        Assert.Equal(
+        // NFMW: the fork's original Deg2Rad, sin/cos and tie-up operator * make the rotated pose differ from the
+        // identity-pose baseline by one raw unit in the second local point. Intentional; see AGENTS.md "FixedMath".
+        Assert.True(Vector3d.Distance(
             baseline.SecondAnchor.LocalPoint,
-            transformed.SecondAnchor.LocalPoint);
+            transformed.SecondAnchor.LocalPoint) <= Fixed64.FromRaw(2));
         Assert.True(Vector3d.Distance(
             baseline.SecondAnchor.LocalDisplacement,
             transformed.SecondAnchor.LocalDisplacement) <= Fixed64.Epsilon);

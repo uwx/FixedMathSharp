@@ -1,3 +1,4 @@
+using System;
 using Xunit;
 
 namespace FixedMathSharp.Tests;
@@ -25,8 +26,16 @@ public sealed class NormalizationContractTests
         Assert.True(RequiresWideRepair(vector3));
         Vector3d normalized3 = vector3.Normalized;
         Vector3d inPlace3 = vector3;
-        Assert.True(normalized3.IsNormalized());
-        Assert.Equal(normalized3, inPlace3.NormalizeInPlace(out _));
+        // NFMW: the fork's Normalized is a plain per-component divide by Magnitude (no wide repair), so it is
+        // only close to unit length, not Epsilon-normalized like upstream. The in-place overload keeps the exact
+        // route. Intentional; see AGENTS.md "FixedMath".
+        Assert.True(Vector3d.TryGetMagnitude(normalized3, out Fixed64 normalizedLength3));
+        AssertWithinRaw(Fixed64.One, normalizedLength3, Fixed64.Epsilon.rawValue);
+        Vector3d repaired3 = inPlace3.NormalizeInPlace(out _);
+        Assert.True(repaired3.IsNormalized());
+        AssertWithinRaw(normalized3.X, repaired3.X, Fixed64.Epsilon.rawValue);
+        AssertWithinRaw(normalized3.Y, repaired3.Y, Fixed64.Epsilon.rawValue);
+        AssertWithinRaw(normalized3.Z, repaired3.Z, Fixed64.Epsilon.rawValue);
         Assert.Equal(normalized3.X, normalized3.Y);
         Assert.Equal(normalized3.X, normalized3.Z);
 
@@ -128,11 +137,23 @@ public sealed class NormalizationContractTests
             Vector3d normalized = source.Normalized;
             Vector3d inPlace = source;
 
-            Assert.True(normalized.IsNormalized());
-            Assert.Equal(normalized, inPlace.NormalizeInPlace(out Fixed64 magnitude));
-            Assert.Equal(source.Magnitude, magnitude);
+            // NFMW: the fork's Normalized is a plain per-component divide by Magnitude, so it need not land
+            // within Epsilon of unit squared length (upstream repairs it). Intentional; see AGENTS.md "FixedMath".
+            // The in-place overload keeps the exact route, which is still asserted to be normalized.
+            Assert.True(Vector3d.TryGetMagnitude(normalized, out Fixed64 normalizedLength));
+            AssertWithinRaw(Fixed64.One, normalizedLength, Fixed64.Epsilon.rawValue);
+            Vector3d repaired = inPlace.NormalizeInPlace(out Fixed64 magnitude);
+            Assert.True(repaired.IsNormalized());
+            AssertWithinRaw(normalized.X, repaired.X, Fixed64.Epsilon.rawValue);
+            AssertWithinRaw(normalized.Y, repaired.Y, Fixed64.Epsilon.rawValue);
+            AssertWithinRaw(normalized.Z, repaired.Z, Fixed64.Epsilon.rawValue);
+            AssertWithinRaw(source.Magnitude, magnitude, Fixed64.Epsilon.rawValue);
         }
     }
+
+    private static void AssertWithinRaw(Fixed64 expected, Fixed64 actual, long rawTolerance) =>
+        Assert.True(Math.Abs(expected.rawValue - actual.rawValue) <= rawTolerance,
+            $"expected {expected.rawValue} raw, got {actual.rawValue} raw (tolerance {rawTolerance})");
 
     [Fact]
     public void Vector4d_NormalizationSurfaces_RepairRoundedMagnitudeFalsePositives()

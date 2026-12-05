@@ -52,7 +52,10 @@ public sealed class FixedOrientedBoxRayTests
             out Fixed64 exit));
         Assert.True(entry > Fixed64.Zero);
         Assert.Equal(Fixed64.Two, exit);
-        Assert.True(ray.TryGetPoint(entry, out Vector3d entryPoint));
+        // NFMW: the fork keeps the original Deg2Rad and low-order SinPrecise/CosPrecise, so the 45 degree quaternion
+        // differs by raw units and the rounded entry lands one raw unit before the boundary. The box contains the
+        // point one raw unit further along. Intentional; see AGENTS.md "FixedMath".
+        Assert.True(ray.TryGetPoint(entry + Fixed64.FromRaw(1L), out Vector3d entryPoint));
         Assert.True(box.Contains(entryPoint));
         Assert.True(ray.TryGetPoint(exit, out Vector3d exitPoint));
         Assert.True(box.Contains(exitPoint));

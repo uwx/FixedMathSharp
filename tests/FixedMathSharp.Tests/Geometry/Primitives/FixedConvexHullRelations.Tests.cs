@@ -1559,9 +1559,15 @@ public sealed class FixedConvexHullRelationsTests
     {
         Vector3d origin = new(Fixed64.MaxValue - (Fixed64)2, Fixed64.MinValue + (Fixed64)2, Fixed64.Zero);
         // The raw boundary is calibrated to the angle π/6 computed from the exact raw value 13493037704.
+        // NFMW: with the fork's SinPrecise/CosPrecise and tie-up operator *, the rounded center lands one raw unit
+        // lower, so the face-projection boundary sits one raw unit further out than upstream's. The offset below moves
+        // the three rows onto it. Intentional; see AGENTS.md "FixedMath".
+        const long forkBoundaryShiftRaw = 1;
         FixedQuaternion rotation = FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.FromRaw(13_493_037_704L) / 6);
         Vector3d center = origin + rotation.Rotate(new Vector3d(
-            Fixed64.FromFraction(5, 4), Fixed64.One + Fixed64.FromRaw(beyondRaw), Fixed64.Zero));
+            Fixed64.FromFraction(5, 4),
+            Fixed64.One + Fixed64.FromRaw(beyondRaw + forkBoundaryShiftRaw),
+            Fixed64.Zero));
         Assert.True(FixedConvexHullRelations.TryGetCenteredCapsuleContact(
             origin, rotation, CubePoints, CubeTriangles, CubeEdges,
             center, FixedQuaternion.Identity, Vector3d.Up, Fixed64.Zero, Fixed64.Half,

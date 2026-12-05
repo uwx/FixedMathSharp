@@ -79,8 +79,10 @@ public sealed class CenteredCapsuleAnchorTests
         Assert.NotEqual(
             positive.GetLocalFeatureHash64(),
             negative.GetLocalFeatureHash64());
-        Assert.Equal(Fixed64.One.rawValue, positive.ExactLocalTerm.X);
-        Assert.Equal(-Fixed64.One.rawValue, negative.ExactLocalTerm.X);
+        // NFMW: the fork's tie-away division splits the odd half length as local +/-1 raw and an opposite 0.5 raw term,
+        // so the terms are -/+ One, not upstream's +/- One. Intentional; see AGENTS.md "FixedMath".
+        Assert.Equal(-Fixed64.One.rawValue, positive.ExactLocalTerm.X);
+        Assert.Equal(Fixed64.One.rawValue, negative.ExactLocalTerm.X);
     }
 
     [Fact]

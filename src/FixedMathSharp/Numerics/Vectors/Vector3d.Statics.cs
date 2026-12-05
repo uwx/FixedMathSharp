@@ -640,33 +640,25 @@ public partial struct Vector3d
     /// </summary>
     /// <param name="value">The vector to normalize.</param>
     /// <returns>A normalized (unit) vector with the same direction.</returns>
+    /// <remarks>NFMW: the fork's original per-component division, kept bit-for-bit; see <see cref="GetMagnitude(Vector3d)"/>.</remarks>
     public static Vector3d GetNormalized(Vector3d value)
     {
-        bool magnitudeIsRepresentable = TryGetMagnitude(
-            value,
-            out Fixed64 mag,
-            out bool isNormalized);
+        Fixed64 mag = GetMagnitude(value);
 
         // If magnitude is zero, return a zero vector to avoid divide-by-zero errors
         if (mag == Fixed64.Zero)
             return new Vector3d(Fixed64.Zero, Fixed64.Zero, Fixed64.Zero);
 
-        if (isNormalized)
+        // If already normalized, return as-is
+        if (FixedMath.Abs(mag - Fixed64.One) <= Fixed64.Epsilon)
             return value;
 
-        if (!magnitudeIsRepresentable || mag == Fixed64.One)
-            return WideNormalization.GetNormalized(value);
-
-        if (mag <= FixedMath.ScaleSafeMagnitudeThreshold)
-            return GetScaleNormalized(value);
-
-        var normalized = new Vector3d(
-            FixedMath.FastDiv(value.X, mag),
-            FixedMath.FastDiv(value.Y, mag),
-            FixedMath.FastDiv(value.Z, mag));
-        return normalized.IsNormalized()
-            ? normalized
-            : WideNormalization.GetNormalized(value);
+        // Normalize it exactly
+        return new Vector3d(
+            value.X / mag,
+            value.Y / mag,
+            value.Z / mag
+        );
     }
 
     internal static Vector3d GetScaleNormalized(Vector3d value)
@@ -740,11 +732,22 @@ public partial struct Vector3d
     /// </summary>
     /// <param name="vector">The vector whose magnitude is being calculated.</param>
     /// <returns>The magnitude of the vector.</returns>
+    /// <remarks>
+    /// NFMW: intentionally the fork's original square-then-<c>Sqrt</c> in fixed point, which differs from upstream's
+    /// scaled/wide magnitude by several raw units. Car physics normalises terrain normals through this, so recorded
+    /// time trials depend on the exact bits. Use <see cref="TryGetMagnitude(Vector3d, out Fixed64)"/> for a
+    /// non-saturating result.
+    /// </remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Fixed64 GetMagnitude(Vector3d vector)
     {
-        _ = TryGetMagnitude(vector, out Fixed64 magnitude);
-        return magnitude;
+        Fixed64 mag = (vector.X * vector.X) + (vector.Y * vector.Y) + (vector.Z * vector.Z);
+
+        // Clamp tiny drift around 1 in either direction.
+        if (FixedMath.Abs(mag - Fixed64.One) <= Fixed64.Epsilon)
+            return Fixed64.One;
+
+        return mag != Fixed64.Zero ? FixedMath.Sqrt(mag) : Fixed64.Zero;
     }
 
     /// <summary>
@@ -960,7 +963,7 @@ public partial struct Vector3d
     /// <returns>The midpoint vector.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector3d Midpoint(Vector3d v1, Vector3d v2) =>
-        new(FixedMath.Midpoint(v1.X, v2.X), FixedMath.Midpoint(v1.Y, v2.Y), FixedMath.Midpoint(v1.Z, v2.Z));
+        new((v1.X + v2.X) * Fixed64.Half, (v1.Y + v2.Y) * Fixed64.Half, (v1.Z + v2.Z) * Fixed64.Half);
 
     /// <summary>Computes the distance between two points.</summary>
     /// <param name="start">The first point.</param>

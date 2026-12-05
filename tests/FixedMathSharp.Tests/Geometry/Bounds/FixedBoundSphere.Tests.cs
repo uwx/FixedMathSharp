@@ -300,8 +300,11 @@ public class FixedBoundSphereTests
 
         FixedBoundSphere sphere = FixedBoundSphere.CreateFromBoundingBox(box);
 
-        Assert.Equal(new Vector3d(1_750_000_000, 0, 0), sphere.Center);
-        Assert.Equal(new Fixed64(250_000_000), sphere.Radius);
+        // NFMW: the fork's Midpoint is (a + b) * Half and the sum saturates at MaxValue, so the center is 2^30
+        // and the radius reaches the far corner from there. Upstream guarantees the overflow-free 1.75e9 midpoint;
+        // the fork does not. Intentional; see AGENTS.md "FixedMath".
+        Assert.Equal(new Vector3d(1_073_741_824, 0, 0), sphere.Center);
+        Assert.Equal(new Fixed64(926_258_176), sphere.Radius);
     }
 
     [Fact]
@@ -615,11 +618,15 @@ public class FixedBoundSphereTests
     {
         const long firstMagnitude = 6_521_908_912_666_291_105L;
         const long secondMagnitude = 6_521_908_912_666_491_104L;
+        // NFMW: the fork's Midpoint is (a + b) * Half, whose half bit rounds up. The original pair had odd
+        // coordinate sums, so the center moved to (1, 0) raw and the radius needed MaxValue + 1 (OverflowException).
+        // This pair has even sums, so the center is exactly zero and the radius is exactly MaxValue as before.
+        // Intentional; see AGENTS.md "FixedMath".
         Vector3d[] points =
         {
             new(
-                Fixed64.FromRaw(-firstMagnitude),
-                Fixed64.FromRaw(-(secondMagnitude + 1L)),
+                Fixed64.FromRaw(-(firstMagnitude + 1L)),
+                Fixed64.FromRaw(-secondMagnitude),
                 Fixed64.Zero),
             new(
                 Fixed64.FromRaw(firstMagnitude + 1L),

@@ -905,9 +905,14 @@ public sealed class FixedTriangleRigidContactsTests
             Vector3d.Zero,
             FixedQuaternion.Identity,
             Vector3d.Up * 4,
-            FixedQuaternion.FromAxisAngle(
-                Vector3d.UnitZ,
-                -Fixed64.Pi / Fixed64.Two),
+            // NFMW: the fork keeps the original low-order SinPrecise/CosPrecise (~1e-7 accurate), so
+            // FromAxisAngle's quarter turn gives a capsule axis outside the unit tolerance and the contact query
+            // throws. Use the exact quarter-turn quaternion. Intentional; see AGENTS.md "FixedMath".
+            new FixedQuaternion(
+                Fixed64.Zero,
+                Fixed64.Zero,
+                -Fixed64.FromRaw(3037000500L),
+                Fixed64.FromRaw(3037000500L)),
             Fixed64.One,
             Fixed64.One,
             Vector3d.Up,

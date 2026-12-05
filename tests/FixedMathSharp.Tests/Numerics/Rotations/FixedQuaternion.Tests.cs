@@ -585,15 +585,25 @@ public class FixedQuaternionTests
         Assert.Equal(FixedQuaternion.Identity, FixedQuaternion.FromAxisAngle(Vector3d.Zero, Fixed64.HalfPi));
     }
 
+    // NFMW: the fork's FromAxisAngle normalizes a non-unit axis with a single plain `Normalized` (components divided
+    // by the fork's saturating magnitude). For this extreme axis that magnitude is the saturated square root, so the
+    // axis stays far from unit and the quaternion is not a unit rotation; upstream guaranteed a unit result. The
+    // test pins the fork's single-pass behaviour; the exact route is WideNormalization / TryGetMagnitude (covered in
+    // Vector3d and normalization tests). Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void FixedQuaternion_FromAxisAngle_NormalizesExtremeAxisWithoutSaturatedSquareSum()
+    public void FixedQuaternion_FromAxisAngle_NormalizesExtremeAxisWithSinglePlainNormalization()
     {
         var extreme = new Vector3d(Fixed64.MaxValue, Fixed64.MinValue, Fixed64.MaxValue);
+        Fixed64 halfAngle = Fixed64.PiOver4 / Fixed64.Two;
+        Fixed64 sine = FixedMath.SinPrecise(halfAngle);
+        Vector3d axis = extreme.Normalized;
 
         FixedQuaternion actual = FixedQuaternion.FromAxisAngle(extreme, Fixed64.PiOver4);
-        FixedQuaternion expected = FixedQuaternion.FromAxisAngle(extreme.Normalized, Fixed64.PiOver4);
 
-        AssertRepresentsSameRotation(actual, expected);
+        Assert.Equal(axis.X * sine, actual.X);
+        Assert.Equal(axis.Y * sine, actual.Y);
+        Assert.Equal(axis.Z * sine, actual.Z);
+        Assert.Equal(FixedMath.CosPrecise(halfAngle), actual.W);
     }
 
     [Fact]
@@ -656,13 +666,17 @@ public class FixedQuaternionTests
         Assert.Equal(Vector3d.UnitZ, quaternion.GetWorldForwardInLocalFrame());
     }
 
+    // NFMW: the fork's rounding leaves a few raw units of error in the near-zero component of the rotated forward
+    // vector (upstream's rounding happened to land on exactly zero), so compare absolutely within a tiny tolerance.
+    // Intentional; see AGENTS.md "FixedMath".
     [Fact]
     public void FixedQuaternion_ForwardDirections_DistinguishFramesForQuarterTurnAboutUp()
     {
         var quaternion = FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.HalfPi);
+        Fixed64 tolerance = Fixed64.FromDouble(0.000001);
 
-        Assert.True(quaternion.GetForwardDirection().FuzzyEqual(Vector3d.Right));
-        Assert.True(quaternion.GetWorldForwardInLocalFrame().FuzzyEqual(Vector3d.Left));
+        Assert.True(quaternion.GetForwardDirection().FuzzyEqualAbsolute(Vector3d.Right, tolerance));
+        Assert.True(quaternion.GetWorldForwardInLocalFrame().FuzzyEqualAbsolute(Vector3d.Left, tolerance));
     }
 
     [Fact]
@@ -689,15 +703,18 @@ public class FixedQuaternionTests
         Assert.True(eulerAngles.FuzzyEqual(new Vector3d(0, 90, 0)));
     }
 
+    // NFMW: the fork's DegToRad(90) is 90 * the original rounded Deg2Rad, about 37 raw units (~8.6e-9) above HalfPi,
+    // so the two constructions agree only within that, not bit for bit as upstream's exact conversion did.
+    // Intentional; see AGENTS.md "FixedMath".
     [Fact]
     public void FixedQuaternion_FromAxisAngle_Equals_FromEulerAngles()
     {
         var quaternion = FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.HalfPi);
         var expectedQuaternion = FixedQuaternion.FromEulerAnglesInDegrees(new Fixed64(0), new Fixed64(90), new Fixed64(0));
 
-        Assert.Equal(Fixed64.HalfPi, FixedMath.DegToRad(new Fixed64(90)));
+        Assert.True((FixedMath.DegToRad(new Fixed64(90)) - Fixed64.HalfPi).Abs() <= Fixed64.FromRaw(64));
 
-        Assert.True(quaternion.Equals(expectedQuaternion));
+        AssertRepresentsSameRotation(quaternion, expectedQuaternion);
     }
 
     [Fact]
@@ -890,20 +907,46 @@ public class FixedQuaternionTests
             FixedQuaternion.FromEulerAngles(reduced, Fixed64.PiOver6, -Fixed64.PiOver4));
     }
 
+    // NFMW: the fork's DegToRad is a plain `x * Deg2Rad` with the original rounded constant, so an extreme degree
+    // angle (up to 2^31 degrees, ~3.7e7 rad) carries up to ~0.2 rad of constant error and no longer matches the
+    // modulo-360 reduction done in degrees (upstream converted exactly). The radian route still reduces modulo 2*Pi
+    // (see the ExtremeRadianConstructors test), so the degree constructors must match that route. Intentional; see
+    // AGENTS.md "FixedMath".
     [Theory]
     [InlineData(long.MinValue)]
     [InlineData(long.MaxValue)]
-    public void FixedQuaternion_ExtremeDegreeConstructors_MatchModuloFullTurnReduction(long angleRaw)
+    public void FixedQuaternion_ExtremeDegreeConstructors_MatchDegToRadRoute(long angleRaw)
     {
         Fixed64 angle = Fixed64.FromRaw(angleRaw);
-        Fixed64 reduced = angle % new Fixed64(360);
 
         AssertRepresentsSameRotation(
             FixedQuaternion.AngleAxis(angle, Vector3d.Up),
-            FixedQuaternion.AngleAxis(reduced, Vector3d.Up));
+            FixedQuaternion.FromAxisAngle(Vector3d.Up, FixedMath.DegToRad(angle)));
         AssertRepresentsSameRotation(
             FixedQuaternion.FromEulerAnglesInDegrees(angle, new Fixed64(30), new Fixed64(-45)),
-            FixedQuaternion.FromEulerAnglesInDegrees(reduced, new Fixed64(30), new Fixed64(-45)));
+            FixedQuaternion.FromEulerAngles(
+                FixedMath.DegToRad(angle), FixedMath.DegToRad(new Fixed64(30)), FixedMath.DegToRad(new Fixed64(-45))));
+    }
+
+    // NFMW: the modulo-full-turn reduction in degrees still holds for large but ordinary angles, within the
+    // original Deg2Rad constant's error (about 4e-5 rad here). Intentional; see AGENTS.md "FixedMath".
+    [Theory]
+    [InlineData(360_045L)]
+    [InlineData(-360_045L)]
+    public void FixedQuaternion_LargeDegreeConstructors_MatchModuloFullTurnReduction(long wholeDegrees)
+    {
+        Fixed64 angle = new Fixed64(wholeDegrees);
+        Fixed64 reduced = angle % new Fixed64(360);
+        Fixed64 tolerance = Fixed64.FromDouble(0.001);
+
+        AssertRepresentsSameRotation(
+            FixedQuaternion.AngleAxis(angle, Vector3d.Up),
+            FixedQuaternion.AngleAxis(reduced, Vector3d.Up),
+            tolerance);
+        AssertRepresentsSameRotation(
+            FixedQuaternion.FromEulerAnglesInDegrees(angle, new Fixed64(30), new Fixed64(-45)),
+            FixedQuaternion.FromEulerAnglesInDegrees(reduced, new Fixed64(30), new Fixed64(-45)),
+            tolerance);
     }
 
     #endregion

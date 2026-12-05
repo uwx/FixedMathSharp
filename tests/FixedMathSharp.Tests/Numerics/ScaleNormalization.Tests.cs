@@ -74,7 +74,9 @@ public sealed class ScaleNormalizationTests
             BigInteger.Abs(new BigInteger(raw)) * Fixed64.One.rawValue,
             denominator, out BigInteger remainder);
         int midpoint = (2 * remainder).CompareTo(denominator);
-        if (midpoint > 0 || (midpoint == 0 && !quotient.IsEven))
+        // NFMW: the fork's '/' rounds an exact tie away from zero, not to even like upstream.
+        // Intentional; see AGENTS.md "FixedMath".
+        if (midpoint >= 0)
             quotient++;
         return (long)(raw < 0 ? -quotient : quotient);
     }

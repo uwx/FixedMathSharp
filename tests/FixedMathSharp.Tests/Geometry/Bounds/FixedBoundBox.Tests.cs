@@ -203,11 +203,14 @@ public class FixedBoundBoxTests
             new Vector3d(sameSignMin, Fixed64.FromRaw(1), Fixed64.FromRaw(3)),
             new Vector3d(sameSignMax, Fixed64.FromRaw(2), Fixed64.FromRaw(6)));
 
+        // NFMW: the fork's Center is Midpoint = (min + max) * Half. The same-sign sum saturates at MaxValue (so X is
+        // 2^62 raw, not the exact MaxValue - 2) and the 4.5 raw tie in Z rounds up to 5, not upstream's 4.
+        // Upstream guarantees an overflow-free exact midpoint; the fork does not. Intentional; see AGENTS.md "FixedMath".
         Assert.Equal(
             new Vector3d(
-                Fixed64.FromRaw(long.MaxValue - 2),
+                Fixed64.FromRaw(1L << 62),
                 Fixed64.FromRaw(2),
-                Fixed64.FromRaw(4)),
+                Fixed64.FromRaw(5)),
             sameSign.Center);
         Assert.Equal(
             new Vector3d(Fixed64.FromRaw(2), Fixed64.MinIncrement, Fixed64.FromRaw(3)),
@@ -755,7 +758,10 @@ public class FixedBoundBoxTests
             new Vector3d(2, 2, 2));
         original = box;
 
-        Assert.Throws<OverflowException>(() => box.Resize(new Vector3d(4, 2, 2)));
+        // NFMW: the fork's Center saturates (min + max) near the limit, so this box's center reads 2^62 raw and a
+        // size of 4 no longer overflows. Resizing to MaxValue still does, because the outward half size lands on
+        // the unrepresentable endpoint. Intentional; see AGENTS.md "FixedMath".
+        Assert.Throws<OverflowException>(() => box.Resize(new Vector3d(Fixed64.MaxValue, 2, 2)));
         Assert.Equal(original, box);
         Assert.Throws<OverflowException>(() => box.Orient(
             new Vector3d(Fixed64.MaxValue, Fixed64.Zero, Fixed64.Zero),
@@ -986,7 +992,7 @@ public class FixedBoundBoxTests
     }
 
     [Fact]
-    public void JsonSerialization_FullDomainState_PreservesExactDerivedCenter()
+    public void JsonSerialization_FullDomainState_PreservesDerivedCenter()
     {
         var originalValue = FixedBoundBox.FromMinMax(
             new Vector3d(Fixed64.FromRaw(long.MaxValue - 3), Fixed64.MinValue, -Fixed64.One),
@@ -996,8 +1002,10 @@ public class FixedBoundBoxTests
         FixedBoundBox deserializedValue = JsonSerializer.Deserialize<FixedBoundBox>(json);
 
         Assert.Equal(originalValue, deserializedValue);
+        // NFMW: the fork's Center is (min + max) * Half; the same-sign X sum saturates, so the derived center is 2^62
+        // raw, not the exact MaxValue - 2. Intentional; see AGENTS.md "FixedMath".
         Assert.Equal(
-            new Vector3d(Fixed64.FromRaw(long.MaxValue - 2), Fixed64.Zero, Fixed64.Zero),
+            new Vector3d(Fixed64.FromRaw(1L << 62), Fixed64.Zero, Fixed64.Zero),
             deserializedValue.Center);
     }
 

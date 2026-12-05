@@ -42,20 +42,16 @@ public partial struct Fixed64
     }
 
     /// <summary>
-    /// Converts a Fixed64 value to a 64-bit signed integer by discarding the fractional part.
+    /// Converts a Fixed64 value to a 64-bit signed integer by shifting out the fractional part.
     /// </summary>
     /// <remarks>
-    /// The conversion truncates any fractional component. 
-    /// The result represents the integer portion of the Fixed64 value.</remarks>
+    /// NFMW: this floors (rounds toward negative infinity), as the fork always did; upstream truncates toward zero.
+    /// The <see cref="int"/> conversion truncates, so the two differ for negative fractions.
+    /// </remarks>
     /// <param name="value">The Fixed64 value to convert to a long integer.</param>
-    /// <returns>The value rounded toward zero.</returns>
+    /// <returns>The value rounded toward negative infinity.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static explicit operator long(Fixed64 value)
-    {
-        return value > Zero
-            ? (long)(FixedMath.Floor(value).rawValue >> FixedMath.SHIFT_AMOUNT_I)
-            : (long)(FixedMath.Ceil(value).rawValue >> FixedMath.SHIFT_AMOUNT_I);
-    }
+    public static explicit operator long(Fixed64 value) => value.rawValue >> FixedMath.SHIFT_AMOUNT_I;
 
     /// <summary>
     /// Defines an implicit conversion from a 32-bit signed integer to a Fixed64 value.

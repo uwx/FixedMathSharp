@@ -7,6 +7,17 @@ namespace FixedMathSharp.Tests.Geometry.Primitives;
 
 public sealed class FixedPointAnchorTests
 {
+    // NFMW: the fork keeps the original low-order SinPrecise/CosPrecise (~1e-7 accurate), so
+    // FromAxisAngle(Up, HalfPi) is a few hundred raw off an exact quarter turn and the exact-arithmetic
+    // assertions below would see that error. This quaternion is the exact quarter turn about Up (the rigid
+    // arithmetic is scale-invariant). Intentional; see AGENTS.md "FixedMath".
+    private static FixedQuaternion ExactQuarterTurnAboutUp =>
+        new(
+            Fixed64.Zero,
+            Fixed64.FromRaw(3037000500L),
+            Fixed64.Zero,
+            Fixed64.FromRaw(3037000500L));
+
     [Fact]
     public void TranslatedPointFactory_PreservesCompleteSignedSumAcrossThreeComponentLimits()
     {
@@ -179,7 +190,7 @@ public sealed class FixedPointAnchorTests
     {
         FixedPointAnchor anchor = new(
             new Vector3d(5, -3, 7),
-            FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.HalfPi),
+            ExactQuarterTurnAboutUp,
             new Vector3d(2, 1, -4));
 
         Assert.True(anchor.TryGetPoint(out Vector3d point));
@@ -189,8 +200,7 @@ public sealed class FixedPointAnchorTests
     [Fact]
     public void WithLocalTranslation_PreservesOrdinaryRigidPointSemantics()
     {
-        FixedQuaternion rotation =
-            FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.HalfPi);
+        FixedQuaternion rotation = ExactQuarterTurnAboutUp;
         FixedPointAnchor anchor = new(
             new Vector3d(5, -3, 7),
             rotation,
@@ -401,8 +411,7 @@ public sealed class FixedPointAnchorTests
     public void TryGetOffsetFrom_SameRotatedFrameUsesCompleteLocalDifference()
     {
         Vector3d origin = new(7, -3, 11);
-        FixedQuaternion rotation =
-            FixedQuaternion.FromAxisAngle(Vector3d.Up, Fixed64.HalfPi);
+        FixedQuaternion rotation = ExactQuarterTurnAboutUp;
         FixedPointAnchor first = new(
             origin,
             rotation,
@@ -778,15 +787,11 @@ public sealed class FixedPointAnchorTests
     {
         FixedPointAnchor source = new(
             new Vector3d(5, -3, 7),
-            FixedQuaternion.FromAxisAngle(
-                Vector3d.Up,
-                Fixed64.HalfPi),
+            ExactQuarterTurnAboutUp,
             new Vector3d(2, 1, -4));
         Vector3d frameOrigin = new(1, 2, 3);
         FixedQuaternion frameRotation =
-            FixedQuaternion.FromAxisAngle(
-                Vector3d.Up,
-                Fixed64.HalfPi);
+            ExactQuarterTurnAboutUp;
 
         Assert.True(source.TryReframe(
             frameOrigin,

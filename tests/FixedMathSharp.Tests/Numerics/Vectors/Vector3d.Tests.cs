@@ -226,19 +226,26 @@ public class Vector3dTests
         Assert.Equal(Fixed64.FromDouble(5), vector.Magnitude);
     }
 
+    // NFMW: the fork's Magnitude squares the components in fixed point, so these squares saturate and the magnitude is
+    // Sqrt(MaxValue) (about 46340.95), not upstream's 60000. TryGetMagnitude and Distance (which falls back to the
+    // scaled magnitude) are the exact routes and still give 60000. Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void Magnitude_WhenSquaresSaturate_ReturnsRepresentableLength()
+    public void Magnitude_WhenSquaresSaturate_ReturnsSaturatedSquareRootButExactRoutesStayRepresentable()
     {
         var vector = new Vector3d(20000, 40000, 40000);
 
-        Assert.Equal(new Fixed64(60000), vector.Magnitude);
+        Assert.Equal(FixedMath.Sqrt(Fixed64.MaxValue), vector.Magnitude);
         Assert.True(Vector3d.TryGetMagnitude(vector, out Fixed64 magnitude));
         Assert.Equal(new Fixed64(60000), magnitude);
         Assert.Equal(new Fixed64(60000), Vector3d.Distance(Vector3d.Zero, vector));
     }
 
+    // NFMW: the fork's Normalized saturates for huge vectors: each component is divided by Sqrt(MaxValue), so it is
+    // MaxValue / 46340.95 and the result is not unit length (upstream returned the unit direction). The exact route
+    // (TryGetMagnitude reporting saturation, NormalizeInPlace(out mag)) still returns the unit direction. Intentional;
+    // see AGENTS.md "FixedMath".
     [Fact]
-    public void Normalize_WhenLengthExceedsScalarRange_ReturnsUnitDirectionAndReportsSaturation()
+    public void Normalize_WhenLengthExceedsScalarRange_ReturnsPlainQuotientAndExactRouteReportsSaturation()
     {
         var vector = new Vector3d(Fixed64.MaxValue, Fixed64.MaxValue, Fixed64.MaxValue);
 
@@ -246,13 +253,17 @@ public class Vector3dTests
         Assert.Equal(Fixed64.MaxValue, magnitude);
 
         Vector3d normalized = vector.Normalized;
-        Assert.Equal(normalized.X, normalized.Y);
-        Assert.Equal(normalized.Y, normalized.Z);
-        FixedMathTestHelper.AssertWithinRelativeTolerance(Fixed64.One, normalized.Magnitude);
+        Fixed64 expectedComponent = Fixed64.MaxValue / FixedMath.Sqrt(Fixed64.MaxValue);
+        Assert.Equal(expectedComponent, normalized.X);
+        Assert.Equal(expectedComponent, normalized.Y);
+        Assert.Equal(expectedComponent, normalized.Z);
 
         Vector3d inPlace = vector;
-        Assert.Equal(normalized, inPlace.NormalizeInPlace(out Fixed64 originalMagnitude));
+        Vector3d inPlaceResult = inPlace.NormalizeInPlace(out Fixed64 originalMagnitude);
+        Assert.Equal(inPlaceResult, inPlace);
         Assert.Equal(Fixed64.MaxValue, originalMagnitude);
+        Assert.True(Vector3d.TryGetMagnitude(inPlaceResult, out Fixed64 resultMagnitude));
+        FixedMathTestHelper.AssertWithinRelativeTolerance(Fixed64.One, resultMagnitude);
     }
 
     [Fact]
@@ -1359,8 +1370,10 @@ public class Vector3dTests
         Assert.Equal(new Vector3d(0, 0, 0), result);
     }
 
+    // NFMW: the fork's Midpoint is `(a + b) * Half`, so the sum saturates before halving (X is Max / 2 rather than
+    // upstream's Max) and a raw tie rounds up. Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void Midpoint_WithExtremeAndRawTieComponents_DoesNotSaturateBeforeHalving()
+    public void Midpoint_WithExtremeAndRawTieComponents_SaturatesBeforeHalvingAndRoundsTiesUp()
     {
         var left = new Vector3d(
             Fixed64.MaxValue,
@@ -1374,7 +1387,7 @@ public class Vector3dTests
         Vector3d result = Vector3d.Midpoint(left, right);
 
         Assert.Equal(new Vector3d(
-            Fixed64.MaxValue,
+            new Fixed64(1073741824),
             Fixed64.Zero,
             Fixed64.FromRaw(2)), result);
     }
@@ -1832,8 +1845,11 @@ public class Vector3dTests
         Assert.False(left <= inclusiveRight);
     }
 
+    // NFMW: the fork's Normalized divides by a fixed-point-squared magnitude, so for small components the result is
+    // only near unit length (the squares lose about 1e-5 relative precision here), not within Epsilon as upstream's
+    // scale-safe path guaranteed. Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void Normalized_WithSmallRepresentableComponents_ShouldRemainUnitLength()
+    public void Normalized_WithSmallRepresentableComponents_ShouldStayNearUnitLength()
     {
         var vector = new Vector3d(
             Fixed64.FromRaw(21_011_293),
@@ -1842,31 +1858,43 @@ public class Vector3dTests
 
         Vector3d normalized = vector.Normalized;
 
-        Assert.True(FixedMath.Abs(normalized.Magnitude - Fixed64.One) <= Fixed64.Epsilon);
+        Assert.True(FixedMath.Abs(normalized.Magnitude - Fixed64.One) <= Fixed64.FromDouble(0.001));
     }
 
+    // NFMW: the fork's Normalized squares in fixed point, so a one-raw-unit axis has magnitude 0 and normalizes to
+    // zero instead of upstream's unit direction. The exact route (TryGetMagnitude / NormalizeInPlace(out mag)) still
+    // preserves the direction. Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void MagnitudeAndNormalized_WithMinimumRepresentableAxis_ShouldPreserveDirection()
+    public void MagnitudeAndNormalized_WithMinimumRepresentableAxis_CollapsesToZeroButExactRoutePreservesDirection()
     {
         var vector = new Vector3d(Fixed64.MinIncrement, Fixed64.Zero, Fixed64.Zero);
 
         Assert.True(Vector3d.TryGetMagnitude(vector, out Fixed64 magnitude));
         Assert.Equal(Fixed64.MinIncrement, magnitude);
-        Assert.Equal(Vector3d.Right, vector.Normalized);
+        Assert.Equal(Fixed64.Zero, vector.Magnitude);
+        Assert.Equal(Vector3d.Zero, vector.Normalized);
+
+        var inPlace = vector;
+        Assert.Equal(Vector3d.Right, inPlace.NormalizeInPlace(out Fixed64 inPlaceMagnitude));
+        Assert.Equal(Fixed64.MinIncrement, inPlaceMagnitude);
     }
 
+    // NFMW: the fork's Normalized squares the components in fixed point, so a vector whose squares all round to zero
+    // (here three raw units) has magnitude 0 and normalizes to zero; upstream preserved the direction and promised a
+    // unit result. That guarantee now lives only in the exact route (TryGetMagnitude / NormalizeInPlace(out mag)),
+    // which this test keeps checking. Intentional; see AGENTS.md "FixedMath".
     [Fact]
-    public void Normalized_WithSubSquareResolutionComponents_ShouldPreserveRatio()
+    public void Normalized_WithSubSquareResolutionComponents_CollapsesToZeroButExactRoutePreservesRatio()
     {
         var vector = new Vector3d(Fixed64.MinIncrement, Fixed64.MinIncrement, Fixed64.MinIncrement);
         Vector3d expected = new Vector3d(Fixed64.One, Fixed64.One, Fixed64.One).Normalized;
 
-        Vector3d normalized = vector.Normalized;
+        Assert.Equal(Fixed64.Zero, vector.Magnitude);
+        Assert.Equal(Vector3d.Zero, vector.Normalized);
+
         var inPlace = vector;
         Vector3d inPlaceResult = inPlace.NormalizeInPlace(out Fixed64 inPlaceMagnitude);
 
-        Assert.True(normalized.FuzzyEqualAbsolute(expected, Fixed64.Epsilon));
-        Assert.True(FixedMath.Abs(normalized.Magnitude - Fixed64.One) <= Fixed64.Epsilon);
         Assert.True(Vector3d.TryGetMagnitude(vector, out Fixed64 expectedMagnitude));
         Assert.Equal(expectedMagnitude, inPlaceMagnitude);
         Assert.True(inPlaceResult.FuzzyEqualAbsolute(expected, Fixed64.Epsilon));
